@@ -13,30 +13,30 @@ const events = [
   {
     number: "01",
     label: "SIGNAL",
-    title: "Infrastructure condition detected",
+    title: "Transport degradation detected",
     source: "kernel/rtnetlink",
-    detail: "The runtime receives an infrastructure event.",
+    detail: "The Go transport proxy receives a kernel network signal.",
   },
   {
     number: "02",
     label: "STATE",
-    title: "Runtime state changes",
+    title: "Live stream state preserved",
     source: "runtime/state",
-    detail: "The condition becomes explicit runtime state.",
+    detail: "In-flight checkpoints remain attached to the active stream.",
   },
   {
     number: "03",
     label: "POLICY",
     title: "Recovery action selected",
     source: "policy/engine",
-    detail: "The configured resilience policy determines the response.",
+    detail: "Cluster policy selects the next healthy endpoint.",
   },
   {
     number: "04",
     label: "RECOVERY",
-    title: "Action completes",
+    title: "Connection handoff completes",
     source: "control/recovery",
-    detail: "The result is recorded as a runtime event.",
+    detail: "The Rust/eBPF fast path hot-swaps the transport and emits telemetry.",
   },
 ];
 
@@ -106,7 +106,7 @@ export default function FailureLabPage() {
             </button>
           </div>
 
-          <div className="lab-timeline">
+          <div className="lab-timeline items-stretch">
             {events.map((event, index) => {
               const complete = active >= index;
 
@@ -186,8 +186,8 @@ export default function FailureLabPage() {
             </p>
           </div>
 
-          <div className="developer-grid">
-            <div className="dev-card">
+          <div className="developer-grid items-stretch">
+            <div className="dev-card h-full p-6">
               <span className="card-number">01</span>
               <h3>Observe</h3>
               <p>
@@ -195,7 +195,7 @@ export default function FailureLabPage() {
               </p>
             </div>
 
-            <div className="dev-card">
+            <div className="dev-card h-full p-6">
               <span className="card-number">02</span>
               <h3>Decide</h3>
               <p>
@@ -204,7 +204,7 @@ export default function FailureLabPage() {
               </p>
             </div>
 
-            <div className="dev-card">
+            <div className="dev-card h-full p-6">
               <span className="card-number">03</span>
               <h3>Recover</h3>
               <p>
@@ -216,7 +216,7 @@ export default function FailureLabPage() {
       </section>
 
       <section className="section section-tight">
-        <div className="container cta-panel">
+        <div className="failure-lab-cta">
           <div>
             <span className="section-label">OPEN SOURCE</span>
             <h2>Run the runtime yourself.</h2>

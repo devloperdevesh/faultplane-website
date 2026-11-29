@@ -1,42 +1,43 @@
 ﻿"use client";
 
-import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import Logo from "./Logo";
 
 export default function SiteNav() {
   return (
     <nav className="site-nav">
-      <div className="nav-shell">
+      <div aria-hidden="true" className="nav-spectrum-bar" />
+      <div className="nav-shell max-w-[1160px] mx-auto px-6">
 
-        <Link href="/" className="wordmark" aria-label="FaultPlane home">
-          <Image
-            src="/logo/logo.png"
-            alt=""
-            width={40}
-            height={40}
-            className="wordmark-logo"
-          />
-          <span>FaultPlane</span>
-        </Link>
+        <Logo />
 
         <div className="nav-links">
-          <Link href="/#product">Product</Link>
-          <Link href="/failure-lab">Demo</Link>
           <Link href="/architecture">Architecture</Link>
-          <Link href="/quickstart">Docs</Link>
-          <Link href="/commercial">Teams</Link>
+          <Link href="/#evidence">Benchmarks</Link>
+          <Link href="/#comparison">Compare</Link>
+          <a
+            href="https://github.com/devloperdevesh/FaultPlane"
+            target="_blank"
+            rel="noreferrer"
+          >
+            GitHub
+          </a>
         </div>
 
-        <a
-          href="https://github.com/devloperdevesh/FaultPlane"
-          target="_blank"
-          rel="noreferrer"
-          className="nav-github"
-        >
-          GitHub
-          <ArrowUpRight size={14} />
-        </a>
+        <div className="nav-actions">
+          <a
+            href="https://faultplane.vercel.app/login"
+            className="h-9 px-4 inline-flex items-center text-sm font-medium text-stone-600 hover:text-stone-900"
+          >
+            Sign in
+          </a>
+          <a
+            href="https://faultplane.vercel.app/login"
+            className="h-9 px-4 rounded-lg inline-flex items-center justify-center bg-[#1A73E8] hover:bg-[#1557B0] text-white text-sm font-medium shadow-sm"
+          >
+            Get Started Free
+          </a>
+        </div>
 
       </div>
     </nav>

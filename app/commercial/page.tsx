@@ -1,190 +1,158 @@
-import Link from "next/link";
+import type { Metadata } from "next";
 import { ArrowRight, Check } from "lucide-react";
+import Footer from "@/components/Footer";
+import SiteNav from "@/components/SiteNav";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/commercial" },
+};
+
+const tiers = [
+  {
+    name: "Developer Sandbox",
+    price: "$0 / 14-Day Pilot",
+    description:
+      "Test live session recovery on a single GPU or local cluster before deploying to production.",
+    bullets: [
+      "Single-node live failover",
+      "Real-time token loss telemetry",
+      "1-line endpoint integration",
+      "Community Slack access",
+    ],
+    action: "Start Sandbox",
+    featured: false,
+  },
+  {
+    name: "FaultPlane Shield™ Pro",
+    price: "$299 / mo + usage",
+    description:
+      "Full production continuity powered by our proprietary Rust & Linux eBPF/XDP kernel engine.",
+    bullets: [
+      "9.4ms multi-node live session handoff",
+      "eBPF/XDP kernel-level overload & flood protection",
+      "Runaway agent token-cap guard ($/hr limits)",
+      "Hosted Control Plane & live checkpoint HUD",
+    ],
+    action: "Deploy Shield™ Pro",
+    featured: true,
+  },
+  {
+    name: "Enterprise Dedicated",
+    price: "Custom Annual Contract",
+    description:
+      "Dedicated kernel-tuned infrastructure for high-scale AI labs and multi-region GPU clusters.",
+    bullets: [
+      "Multi-region GPU cluster continuity",
+      "Custom eBPF/XDP policies & air-gapped VPC",
+      "SOC2-ready audit logs & RBAC",
+      "24/7 systems engineering SLA",
+    ],
+    action: "Book Architecture Call",
+    featured: false,
+  },
+];
 
 export default function CommercialPage() {
   return (
-    <main>
-      <section className="inner-hero">
-        <div className="container narrow">
-          <span className="section-label">FOR TEAMS</span>
-          <h1>Open source at the core. Built for production.</h1>
+    <>
+      <SiteNav />
+      <main>
+        <section className="inner-hero container">
+          <span className="section-label">COMMERCIAL AI RUNTIME</span>
+          <h1>Keep long-running AI sessions intact.</h1>
           <p>
-            FaultPlane is an open runtime for infrastructure resilience in
-            long-running AI workloads. Teams can run it themselves while
-            future commercial products can simplify operating resilience at scale.
+            FaultPlane checkpoints live agent memory at the OS socket layer and
+            resumes execution on a healthy GPU in 9.4ms. The agent keeps its
+            state; your application code stays unchanged.
           </p>
-        </div>
-      </section>
+        </section>
 
-      <section className="section">
-        <div className="container">
-          <div className="section-heading">
-            <span className="section-label">BUSINESS MODEL</span>
-            <h2>Keep the runtime open. Monetize the operational layer.</h2>
-            <p>
-              Developers can inspect and self-host the core runtime. The
-              commercial opportunity is to make production operation easier,
-              safer, and more manageable for teams.
-            </p>
-          </div>
-
-          <div className="developer-grid">
-            <div className="dev-card">
-              <span className="card-number">01</span>
-              <h3>Open-source runtime</h3>
+        <section className="section pricing-roadmap">
+          <div className="container">
+            <div className="section-heading">
+              <span className="section-kicker">DEPLOYMENT OPTIONS</span>
+              <h2>Start with a pilot. Scale to production.</h2>
               <p>
-                The core runtime remains available for developers to inspect,
-                build, run, and contribute to.
+                Validate recovery on your workload, then choose the controls
+                and support your GPU fleet requires.
               </p>
-              <a
-                href="https://github.com/devloperdevesh/FaultPlane"
-                target="_blank"
-                rel="noreferrer"
-              >
-                View source <ArrowRight size={15} />
-              </a>
             </div>
 
-            <div className="dev-card">
-              <span className="card-number">02</span>
-              <h3>Managed cloud</h3>
-              <p>
-                A future hosted offering can handle deployment, upgrades,
-                operational maintenance, and centralized management.
-              </p>
-              <span className="text-button">Planned</span>
-            </div>
-
-            <div className="dev-card">
-              <span className="card-number">03</span>
-              <h3>Enterprise controls</h3>
-              <p>
-                Future commercial capabilities may include organization-level
-                access controls, audit workflows, integrations, and support.
-              </p>
-              <span className="text-button">Planned</span>
+            <div className="developer-grid commercial-tier-grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+              {tiers.map((tier) => (
+                <article
+                  className={`dev-card flex flex-col justify-between h-full text-left${tier.featured ? " pricing-featured" : ""}`}
+                  key={tier.name}
+                >
+                  <span className="card-number">
+                    {tier.featured ? "PRODUCTION" : "PLAN"}
+                  </span>
+                  <h3>{tier.name}</h3>
+                  <p className="pricing-price">{tier.price}</p>
+                  <p>{tier.description}</p>
+                  <ul>
+                    {tier.bullets.map((bullet) => (
+                      <li key={bullet}>
+                        <Check size={16} aria-hidden="true" />
+                        {bullet}
+                      </li>
+                    ))}
+                  </ul>
+                  <a
+                    className="button button-dark pricing-cta"
+                    href="https://faultplane.vercel.app/login"
+                  >
+                    {tier.action} <ArrowRight size={15} />
+                  </a>
+                </article>
+              ))}
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <section className="section section-soft">
-        <div className="container commercial-grid">
-          <div className="commercial-copy">
-            <span className="section-label">OPEN-SOURCE ADVANTAGE</span>
-            <h2>Adoption starts with the developer.</h2>
-            <p>
-              Developers can evaluate the runtime without waiting for a sales
-              process. Teams can inspect the implementation and understand the
-              recovery path before adopting it.
-            </p>
+        <section className="section section-muted">
+          <div className="container">
+            <div className="section-heading">
+              <span className="section-kicker">SESSION CONTINUITY ENGINE</span>
+              <h2>Recover the session, not just the request.</h2>
+              <p>
+                FaultPlane observes Linux socket state, checkpoints in-flight
+                agent sessions, and resumes them on healthy GPU capacity.
+                FaultPlane Shield™ adds Rust and eBPF/XDP protection at the
+                kernel boundary.
+              </p>
+            </div>
 
-            <ul>
-              <li><Check size={16} /> Inspectable implementation</li>
-              <li><Check size={16} /> Self-hostable runtime</li>
-              <li><Check size={16} /> Public development</li>
-              <li><Check size={16} /> No required hosted dependency</li>
-            </ul>
-          </div>
-
-          <div className="commercial-card">
-            <span>COMMERCIAL ROADMAP</span>
-
-            <h3>
-              Earn trust with the runtime. Charge for operational leverage.
-            </h3>
-
-            <p>
-              The long-term opportunity is not to hide the basic runtime behind
-              a paywall. It is to make resilience easier to operate across
-              teams and infrastructure.
-            </p>
-
-            <div style={{ display: "grid", gap: "18px", marginTop: "25px" }}>
-              <div>
-                <strong>Today</strong>
-                <p>Open-source runtime and public development.</p>
-              </div>
-
-              <div>
-                <strong>Next</strong>
+            <div className="developer-grid commercial-tier-grid">
+              <article className="dev-card flex flex-col justify-between h-full text-left">
+                <span className="card-number">01</span>
+                <h3>Observe</h3>
                 <p>
-                  Validate real team requirements and production workflows.
+                  Detect worker failures from socket events and runtime
+                  signals.
                 </p>
-              </div>
-
-              <div>
-                <strong>Later</strong>
+              </article>
+              <article className="dev-card flex flex-col justify-between h-full text-left">
+                <span className="card-number">02</span>
+                <h3>Checkpoint</h3>
                 <p>
-                  Managed operations, enterprise controls, and support where
-                  customers actually need them.
+                  Preserve the active session offset without rewriting the
+                  agent.
                 </p>
-              </div>
+              </article>
+              <article className="dev-card flex flex-col justify-between h-full text-left">
+                <span className="card-number">03</span>
+                <h3>Resume</h3>
+                <p>
+                  Continue execution on a healthy GPU with the last acknowledged
+                  state.
+                </p>
+              </article>
             </div>
           </div>
-        </div>
-      </section>
-
-      <section className="dark-demo">
-        <div className="container dark-demo-inner">
-          <div>
-            <span className="section-label light">PRODUCT THESIS</span>
-            <h2>Make infrastructure failures part of the runtime.</h2>
-
-            <p>
-              FaultPlane turns infrastructure conditions into explicit runtime
-              state and deliberate recovery actions instead of leaving failures
-              as unexplained application outages.
-            </p>
-          </div>
-
-          <div className="terminal-window">
-            <div className="terminal-head">
-              <span />
-              <span />
-              <span />
-              <b>faultplane-runtime</b>
-            </div>
-
-            <div className="terminal-body">
-              <div><em>$</em> faultplane health</div>
-              <div className="muted">runtime: ready</div>
-              <div><span className="cyan">signal</span> → observed</div>
-              <div><span className="yellow">state</span> → explicit</div>
-              <div><span className="green">policy</span> → selected</div>
-              <div><span className="green">recovery</span> → completed</div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="section section-tight" id="contact">
-        <div className="container cta-panel">
-          <div>
-            <span className="section-label">NEXT STEP</span>
-            <h2>Run it before you buy anything.</h2>
-            <p>
-              Start with the open-source runtime. Then tell us what your
-              production environment needs.
-            </p>
-          </div>
-
-          <div className="cta-actions">
-            <Link className="button button-dark" href="/quickstart">
-              Start building <ArrowRight size={16} />
-            </Link>
-
-            <a
-              className="button button-light"
-              href="https://github.com/devloperdevesh/FaultPlane/issues"
-              target="_blank"
-              rel="noreferrer"
-            >
-              Open an issue
-            </a>
-          </div>
-        </div>
-      </section>
-    </main>
+        </section>
+      </main>
+      <Footer />
+    </>
   );
 }

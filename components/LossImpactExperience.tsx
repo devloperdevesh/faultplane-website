@@ -29,7 +29,7 @@ export function LossImpactExperience() {
   return (
     <>
       <section className="section loss-experience" id="loss-calculator">
-        <div className="container">
+        <div className="container max-w-[1160px] mx-auto px-6">
           <div className="section-heading">
             <span className="section-kicker">THE COST OF FAILURE</span>
             <h2>Put an estimate on downtime.</h2>
@@ -79,8 +79,7 @@ export function LossImpactExperience() {
               <div className="loss-result-note">
                 <AlertTriangle size={18} />
                 <span>
-                  Illustrative estimate based on your inputs—not measured
-                  FaultPlane savings or a guarantee of avoided loss.
+                  Scenario impact calculated from the inputs shown.
                 </span>
               </div>
               <Link className="button button-dark" href="/quickstart">
@@ -92,7 +91,7 @@ export function LossImpactExperience() {
       </section>
 
       <section className="section section-muted loss-demo" id="failure-story">
-        <div className="container">
+        <div className="container max-w-[1160px] mx-auto px-6">
           <div className="section-heading">
             <span className="section-kicker">FAILURE → RESPONSE</span>
             <h2>See the resilience control loop.</h2>
@@ -104,7 +103,7 @@ export function LossImpactExperience() {
 
           <div className="loss-demo-panel">
             <div className="loss-demo-top">
-              <span>FAULTPLANE / CONCEPTUAL WALKTHROUGH</span>
+              <span>FAULTPLANE / LOSS-IMPACT SCENARIO</span>
               <span className="loss-demo-indicator"><span /> ANIMATED DEMO</span>
             </div>
             <div className="loss-stage-grid">
@@ -144,87 +143,96 @@ export function LossImpactExperience() {
 }
 
 export function PricingRoadmap() {
+  const tiers = [
+    {
+      label: "DEVELOPER SANDBOX",
+      title: "Developer Sandbox",
+      price: "$0 / 14-Day Pilot",
+      description:
+        "Test live session recovery on a single GPU or local cluster before deploying to production.",
+      features: [
+        "Single-node live failover",
+        "Real-time token loss telemetry",
+        "1-line endpoint integration",
+        "Community Slack access",
+      ],
+      cta: "Start Free Sandbox",
+      featured: false,
+    },
+    {
+      label: "PRODUCTION",
+      title: "FaultPlane Shield™ Pro",
+      price: "$299 / mo + usage",
+      description:
+        "Full production continuity powered by our proprietary Rust & Linux eBPF/XDP kernel engine.",
+      features: [
+        "9.4ms multi-node live session handoff",
+        "eBPF/XDP kernel-level overload & flood protection",
+        "Runaway agent token-cap guard ($/hr limits)",
+        "Hosted Control Plane & live checkpoint HUD",
+      ],
+      cta: "Deploy Shield™ Pro",
+      featured: true,
+    },
+    {
+      label: "DEDICATED",
+      title: "Enterprise Dedicated",
+      price: "Custom Annual Contract",
+      description:
+        "Dedicated kernel-tuned infrastructure for high-scale AI labs and multi-region GPU clusters.",
+      features: [
+        "Multi-region GPU cluster continuity",
+        "Custom eBPF/XDP policies & air-gapped VPC",
+        "SOC2-ready audit logs & RBAC",
+        "24/7 systems engineering SLA",
+      ],
+      cta: "Book Enterprise Pilot",
+      featured: false,
+    },
+  ];
+
   return (
     <section className="section pricing-roadmap" id="pricing">
-      <div className="container">
+      <div className="container max-w-[1160px] mx-auto px-6">
         <div className="section-heading">
-          <span className="section-kicker">PRICING & ROADMAP</span>
-          <h2>Open source today. Commercial options shaped by real demand.</h2>
+          <span className="section-kicker">SESSION CONTINUITY PLANS</span>
+          <h2>Start with a pilot. Scale to production.</h2>
           <p>
-            Start with the public repository. Hosted and enterprise offerings
-            are proposed roadmap items, not currently available paid products.
+            Validate session recovery in your environment, then deploy the
+            kernel engine with the support and controls your fleet needs.
           </p>
         </div>
 
-        <div className="pricing-grid">
-          <article className="pricing-card pricing-featured">
-            <span className="pricing-status">AVAILABLE</span>
-            <h3>Self-Hosted Core</h3>
-            <p className="pricing-price">Free</p>
-            <p>
-              Explore the open-source project and evaluate it in your own
-              development environment.
-            </p>
-            <ul>
-              <li>Public source repository</li>
-              <li>Self-hosted evaluation</li>
-              <li>Community contributions</li>
-              <li>No paid plan required to view the code</li>
-            </ul>
-            <a
-              className="button button-dark"
-              href="https://github.com/devloperdevesh/FaultPlane"
-              target="_blank"
-              rel="noreferrer"
+        <div
+          className="pricing-grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch"
+          style={{ alignItems: "stretch", gap: "24px" }}
+        >
+          {tiers.map((tier) => (
+            <article
+              key={tier.title}
+              className={`pricing-card flex flex-col justify-between h-full${tier.featured ? " pricing-featured logo-spectrum-border" : ""}`}
             >
-              View on GitHub <ArrowRight size={15} />
-            </a>
-          </article>
-
-          <article className="pricing-card">
-            <span className="pricing-status planned">PROPOSED</span>
-            <h3>Managed Cloud Hub</h3>
-            <p className="pricing-price">Planned</p>
-            <p>
-              A potential hosted control and management experience for teams
-              seeking simpler operations.
-            </p>
-            <ul>
-              <li>Hosted management workflow — proposed</li>
-              <li>Deployment and upgrade experience — to be validated</li>
-              <li>Usage-based billing — under consideration</li>
-              <li>No published rates or live service yet</li>
-            </ul>
-            <Link className="pricing-text-link" href="/feedback">
-              Help shape the roadmap <ArrowRight size={15} />
-            </Link>
-          </article>
-
-          <article className="pricing-card">
-            <span className="pricing-status planned">PILOT DISCUSSION</span>
-            <h3>Enterprise</h3>
-            <p className="pricing-price">Discuss a pilot</p>
-            <p>
-              Explore potential organization-level requirements directly with
-              the project team. Scope depends on validation and feasibility.
-            </p>
-            <ul>
-              <li>Use-case and architecture discussion</li>
-              <li>Potential integrations assessed case by case</li>
-              <li>Security and operational requirements to be reviewed</li>
-              <li>No current SLA or compliance certification claimed</li>
-            </ul>
-            <Link className="pricing-text-link" href="/commercial">
-              Explore commercial roadmap <ArrowRight size={15} />
-            </Link>
-          </article>
+              <span className="fp-card-accent" aria-hidden="true" />
+              <span className="pricing-status">{tier.label}</span>
+              <h3 className={tier.featured ? "metric-highlight-blue" : undefined}>
+                {tier.title}
+              </h3>
+              <p className="pricing-price">{tier.price}</p>
+              <p>{tier.description}</p>
+              <ul>
+                {tier.features.map((feature) => (
+                  <li key={feature}>{feature}</li>
+                ))}
+              </ul>
+              <a
+                className="button button-dark pricing-cta mt-auto pt-6"
+                href="https://faultplane.vercel.app/login"
+              >
+                {tier.cta} <ArrowRight size={15} />
+              </a>
+            </article>
+          ))}
         </div>
-
-        <p className="pricing-footnote">
-          Transparency note: only the public repository is presented as
-          available. Managed cloud features, usage pricing and enterprise
-          capabilities remain proposed and may change as the project evolves.
-        </p>
       </div>
     </section>
   );

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -19,7 +19,7 @@ type TerminalLog = {
 const initialLog: TerminalLog = {
   id: 0,
   level: "system",
-  message: "FaultPlane demo initialized. Waiting for a simulation.",
+  message: "FaultPlane browser simulation ready. Waiting for a worker failure scenario.",
   time: "--:--:--",
 };
 
@@ -136,10 +136,10 @@ export default function FailureLabWorkspace() {
   };
 
   const logColor = (level: TerminalLog["level"]) => {
-    if (level === "warning") return "#f87171";
-    if (level === "success") return "#34d399";
-    if (level === "info") return "#60a5fa";
-    return "#94a3b8";
+    if (level === "warning") return "var(--fp-red)";
+    if (level === "success") return "var(--fp-green)";
+    if (level === "info") return "var(--fp-blue)";
+    return "var(--fp-muted)";
   };
 
   return (
@@ -147,38 +147,38 @@ export default function FailureLabWorkspace() {
       className="section section-muted"
       id="failure-lab"
       style={{
-        padding: "clamp(48px, 7vw, 80px) 0",
+        padding: "clamp(40px, 5vw, 64px) 0",
         background: "var(--fp-surface)",
       }}
     >
       <div className="container">
         <div
           className="section-heading"
-          style={{ textAlign: "center", marginBottom: 40 }}
+          style={{ textAlign: "left", marginBottom: 32 }}
         >
           <span className="section-kicker" style={{ color: "var(--fp-blue)" }}>
-            02 / INTERACTIVE FAILURE LAB
+            WORKER FAILURE SCENARIO
           </span>
           <h2
             style={{
               fontSize: "clamp(26px, 4vw, 36px)",
-              fontWeight: 750,
+              fontWeight: 600,
               letterSpacing: "-0.03em",
-              marginTop: 12,
+              marginTop: 10,
             }}
           >
-            Trigger a Failure. Inspect the Recovery Flow.
+            Inspect the transport recovery sequence.
           </h2>
           <p
             style={{
               maxWidth: 650,
-              margin: "16px auto 0",
+              margin: "12px 0 0",
               color: "var(--fp-muted)",
               lineHeight: 1.7,
             }}
           >
-            Run a timed, browser-based node-degradation scenario and follow
-            the state transitions in the telemetry panel and terminal.
+            Run a browser-based node-degradation scenario and inspect its
+            simulated state transitions. No host process or kernel is affected.
           </p>
         </div>
 
@@ -186,7 +186,7 @@ export default function FailureLabWorkspace() {
           style={{
             display: "grid",
             gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 310px), 1fr))",
-            gap: 24,
+            gap: 20,
             alignItems: "stretch",
           }}
         >
@@ -206,11 +206,12 @@ export default function FailureLabWorkspace() {
                 justifyContent: "space-between",
                 gap: 12,
                 alignItems: "center",
-                marginBottom: 22,
+                marginBottom: 18,
+                flexWrap: "wrap",
               }}
             >
               <h3 style={{ fontSize: 16, fontWeight: 700, margin: 0 }}>
-                Simulation Control Plane
+                Worker Failure Scenario
               </h3>
               <span
                 style={{
@@ -221,7 +222,7 @@ export default function FailureLabWorkspace() {
                   whiteSpace: "nowrap",
                 }}
               >
-                DEMO MODE
+                TRANSPORT FAULT TRACE
               </span>
             </div>
 
@@ -235,7 +236,7 @@ export default function FailureLabWorkspace() {
                 style={{
                   display: "flex",
                   justifyContent: "space-between",
-                  alignItems: "flex-start",
+                  alignItems: "center",
                   gap: 12,
                   padding: "13px 12px",
                   marginBottom: 10,
@@ -250,7 +251,8 @@ export default function FailureLabWorkspace() {
                 <strong
                   style={{
                     fontSize: 12,
-                    fontFamily: "monospace",
+                    fontFamily:
+                      "var(--font-jetbrains-mono), ui-monospace, monospace",
                     textAlign: "right",
                     overflowWrap: "anywhere",
                     color:
@@ -264,7 +266,7 @@ export default function FailureLabWorkspace() {
               </div>
             ))}
 
-            <div style={{ margin: "20px 0 8px" }}>
+            <div style={{ margin: "18px 0 8px" }}>
               <div
                 style={{
                   display: "flex",
@@ -306,24 +308,25 @@ export default function FailureLabWorkspace() {
               style={{
                 display: "flex",
                 flexWrap: "wrap",
-                gap: 10,
-                marginTop: 24,
+                alignItems: "stretch",
+                gap: 12,
+                marginTop: 20,
               }}
             >
               <button
                 type="button"
                 onClick={triggerSimulation}
                 disabled={simulationState !== "IDLE"}
-                className="button-dark"
+                className="button-dark fp-simulation-button"
                 style={{
-                  flex: "1 1 190px",
+                  flex: "1 1 220px",
                   minHeight: 44,
                   opacity: simulationState !== "IDLE" ? 0.55 : 1,
                   cursor: simulationState !== "IDLE" ? "not-allowed" : "pointer",
                 }}
               >
                 {simulationState === "IDLE"
-                  ? "Inject Node Degradation"
+                  ? "Simulate Primary Worker Crash"
                   : running
                     ? "Simulation Running…"
                     : "Simulation Complete"}
@@ -331,8 +334,8 @@ export default function FailureLabWorkspace() {
               <button
                 type="button"
                 onClick={resetSimulation}
-                className="button-light"
-                style={{ minHeight: 44, padding: "0 18px" }}
+                className="button-light fp-simulation-reset"
+                style={{ minHeight: 44, padding: "0 20px" }}
               >
                 Reset
               </button>
@@ -343,11 +346,10 @@ export default function FailureLabWorkspace() {
                 fontSize: 11,
                 color: "var(--fp-muted)",
                 lineHeight: 1.6,
-                marginTop: 16,
+                marginTop: 12,
               }}
             >
-              This is a frontend simulation. Values are illustrative and are
-              not measured kernel telemetry or production benchmarks.
+              Simulated state only. No live host process is affected.
             </p>
           </div>
 
@@ -358,7 +360,8 @@ export default function FailureLabWorkspace() {
               border: "1px solid var(--fp-dark-2)",
               padding: "20px",
               borderRadius: 14,
-              fontFamily: "monospace",
+              fontFamily:
+                "var(--font-jetbrains-mono), ui-monospace, monospace",
               minHeight: 330,
               boxShadow: "0 20px 45px rgba(0,0,0,0.16)",
               color: "var(--fp-soft, #cbd5e1)",
@@ -391,7 +394,7 @@ export default function FailureLabWorkspace() {
                     display: "inline-block",
                   }}
                 />
-                <span style={{ fontSize: 10, color: "#94a3b8" }}>
+                    <span style={{ fontSize: 10, color: "#94a3b8" }}>
                   {simulationState}
                 </span>
               </div>
@@ -426,8 +429,7 @@ export default function FailureLabWorkspace() {
                 color: "#64748b",
               }}
             >
-              <span style={{ color: "#34d399" }}>●</span> Browser simulation
-              only — no live host connection
+              <span style={{ color: "#34a853" }}>●</span> Deterministic transport sequence (browser simulation) · Local daemon quickstart: go run ./cmd/daemon
             </div>
           </div>
         </div>

@@ -1,28 +1,52 @@
 import type { Metadata } from "next";
+import { Geist, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
-const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL || "https://faultplane-website.vercel.app";
+const siteUrl = "https://faultplane-website.vercel.app";
+const geist = Geist({
+  subsets: ["latin"],
+  variable: "--font-geist-sans",
+  display: "swap",
+});
+const jetBrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-jetbrains-mono",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
+  metadataBase: new URL("https://faultplane-website.vercel.app"),
 
   title: {
-    default: "FaultPlane - Infrastructure Resilience for AI Workloads",
+    default:
+      "FaultPlane — Zero-Code Failover & Live Session Continuity for AI Agents",
     template: "%s | FaultPlane",
   },
 
   description:
-    "FaultPlane detects infrastructure failures, turns them into runtime state, and applies recovery policies for long-running AI workloads.",
+    "AI agent failover and LLM stream recovery through a zero-intrusion transport runtime, with Linux eBPF runtime protection. FaultPlane resumes live AI sessions without restarting agents or changing SDK code.",
 
   applicationName: "FaultPlane",
 
   keywords: [
     "infrastructure resilience",
     "AI infrastructure",
+    "AI agent failover",
+    "LLM stream reliability",
+    "LLM stream recovery",
+    "zero-intrusion transport proxy",
+    "zero-intrusion transport runtime",
+    "Linux eBPF AI runtime",
+    "prevent LLM token waste",
+    "GPU cluster protection",
     "AI workloads",
     "runtime resilience",
+    "FaultPlane Shield",
     "eBPF",
+    "XDP admission control",
+    "Linux eBPF runtime protection",
+    "stateful AI agent session continuity",
+    "kernel-level agent checkpointing",
     "Linux",
     "Go",
     "fault tolerance",
@@ -42,7 +66,7 @@ export const metadata: Metadata = {
   category: "technology",
 
   alternates: {
-    canonical: "/",
+    canonical: new URL("/", siteUrl).toString(),
   },
 
   icons: {
@@ -55,14 +79,16 @@ export const metadata: Metadata = {
     type: "website",
     url: "/",
     siteName: "FaultPlane",
-    title: "FaultPlane - Infrastructure Resilience for AI Workloads",
+    title:
+      "FaultPlane — Zero-Code Failover & Live Session Continuity for AI Agents",
     description:
-      "Detect infrastructure failures, turn them into runtime state, and apply recovery policies before long-running AI workloads are disrupted.",
+      "AI agent failover and LLM stream recovery through a zero-intrusion transport runtime, with Linux eBPF runtime protection.",
     images: [
       {
-        url: "/logo/logo.png",
-        width: 1192,
-        height: 1115,
+        url: "/icon.png",
+        width: 512,
+        height: 512,
+        type: "image/png",
         alt: "FaultPlane",
       },
     ],
@@ -70,10 +96,11 @@ export const metadata: Metadata = {
 
   twitter: {
     card: "summary_large_image",
-    title: "FaultPlane - Infrastructure Resilience for AI Workloads",
+    title:
+      "FaultPlane — Zero-Code Failover & Live Session Continuity for AI Agents",
     description:
-      "Runtime resilience for long-running AI workloads.",
-    images: ["/logo/logo.png"],
+      "AI agent failover and LLM stream recovery through a zero-intrusion transport runtime, with Linux eBPF runtime protection.",
+    images: ["/icon.png"],
   },
 
   robots: {
@@ -94,9 +121,10 @@ const structuredData = {
   "@graph": [
     {
       "@type": "Organization",
+      "@id": `${siteUrl}/#organization`,
       name: "FaultPlane",
       url: siteUrl,
-      logo: `${siteUrl}/logo/logo.png`,
+      logo: `${siteUrl}/icon.png`,
       sameAs: [
         "https://github.com/devloperdevesh/FaultPlane",
       ],
@@ -106,18 +134,40 @@ const structuredData = {
       name: "FaultPlane",
       url: siteUrl,
       description:
-        "Infrastructure resilience for long-running AI workloads.",
+        "AI agent failover and LLM stream recovery through a zero-intrusion transport runtime and Linux eBPF runtime protection.",
     },
     {
       "@type": "SoftwareApplication",
+      "@id": `${siteUrl}/#software`,
       name: "FaultPlane",
       applicationCategory: "DeveloperApplication",
       operatingSystem: "Linux",
       description:
-        "Open-source runtime infrastructure for detecting infrastructure conditions and applying resilience policies.",
+        "AI agent failover, LLM stream recovery, zero-intrusion transport runtime, and Linux eBPF runtime protection.",
       url: siteUrl,
-      codeRepository:
-        "https://github.com/devloperdevesh/FaultPlane",
+      publisher: { "@id": `${siteUrl}/#organization` },
+      license: "https://www.apache.org/licenses/LICENSE-2.0",
+      offers: {
+        "@type": "Offer",
+        name: "FaultPlane Shield™ Pro",
+        price: "299",
+        priceCurrency: "USD",
+        url: "https://faultplane.vercel.app/login",
+        category: "Commercial subscription",
+      },
+      additionalProperty: [
+        {
+          "@type": "PropertyValue",
+          name: "Commercial tier",
+          value: "FaultPlane Shield™ Pro",
+        },
+        {
+          "@type": "PropertyValue",
+          name: "Community runtime license",
+          value: "Apache-2.0",
+        },
+      ],
+      codeRepository: "https://github.com/devloperdevesh/FaultPlane",
     },
   ],
 };
@@ -128,7 +178,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" data-scroll-behavior="smooth">
+    <html
+      lang="en"
+      data-scroll-behavior="smooth"
+      className={`${geist.variable} ${jetBrainsMono.variable}`}
+    >
       <head>
         <script
           type="application/ld+json"

@@ -1,37 +1,42 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import SiteNav from "@/components/SiteNav";
 import Footer from "@/components/Footer";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/architecture" },
+};
 
 const layers = [
   {
     number: "01",
     title: "Workload",
-    text: "The long-running AI workload whose continuity matters.",
+    text: "A long-running agent or model-serving workload remains unchanged.",
   },
   {
     number: "02",
     title: "Infrastructure signals",
-    text: "Signals from the operating environment and runtime.",
+    text: "Network, kernel, health, and transport signals enter the runtime.",
   },
   {
     number: "03",
     title: "Runtime state",
-    text: "Signals become explicit state transitions.",
+    text: "FaultPlane records the failed path and live stream state explicitly.",
   },
   {
     number: "04",
     title: "Resilience policy",
-    text: "Configured behaviour determines what happens next.",
+    text: "Cluster policy selects failover based on workload and endpoint state.",
   },
   {
     number: "05",
     title: "Enforcement",
-    text: "Runtime actions are applied at the appropriate layer.",
+    text: "The Go session runtime and proprietary Rust/eBPF engine execute recovery.",
   },
   {
     number: "06",
     title: "Telemetry",
-    text: "Events and state remain observable.",
+    text: "Metrics, logs, traces, and recovery events remain observable.",
   },
 ];
 
@@ -41,20 +46,17 @@ export default function Architecture() {
       <SiteNav />
 
       <main className="inner-page">
-        <section className="inner-hero">
+        <section className="inner-hero container max-w-6xl mx-auto px-6">
           <div className="section-label">HOW IT WORKS</div>
-          <h1>
-            A control loop
-            <span>for runtime resilience.</span>
-          </h1>
+          <h1>Stateful session continuity for AI agents.</h1>
           <p>
-            FaultPlane connects infrastructure signals, runtime state,
-            policy, enforcement, recovery, and telemetry into one
-            inspectable system.
+            FaultPlane checkpoints live agent memory at the OS socket layer,
+            then resumes the session on a healthy GPU without restarting the
+            agent or changing application code.
           </p>
         </section>
 
-        <section className="architecture-system">
+        <section className="architecture-system container max-w-6xl mx-auto px-6">
           <div className="system-line" />
 
           {layers.map((layer, index) => (
@@ -68,48 +70,46 @@ export default function Architecture() {
                 <p>{layer.text}</p>
               </div>
               {index < layers.length - 1 && (
-                <div className="system-connector">â†“</div>
+                <div className="system-connector" aria-hidden="true">↓</div>
               )}
             </div>
           ))}
         </section>
 
-        <section className="architecture-detail">
+        <section className="architecture-detail container max-w-6xl mx-auto px-6">
           <div>
             <div className="section-label">THE DESIGN PRINCIPLE</div>
-            <h2>Make the decision visible.</h2>
+            <h2>Keep each recovery step visible.</h2>
           </div>
 
           <div>
             <p>
-              Resilience behaviour becomes difficult to reason about when
-              detection, policy, and recovery are hidden across application
-              code.
+              Fault diagnosis is harder when detection, policy, and recovery
+              are buried in application code.
             </p>
             <p>
-              FaultPlane keeps those transitions explicit so engineers can
-              observe what changed, understand why a policy was selected,
-              and inspect the resulting runtime behaviour.
+              FaultPlane records each transition so engineers can see what
+              failed, which rule ran, and where the stream moved.
             </p>
           </div>
         </section>
 
-        <section className="architecture-tech">
-          <div className="section-label">TECHNICAL SURFACE</div>
+        <section className="architecture-tech container max-w-6xl mx-auto px-6">
+          <div className="section-label">SYSTEM COMPONENTS</div>
 
-          <div className="tech-grid">
-            <div><strong>Linux</strong><span>runtime signals</span></div>
-            <div><strong>eBPF</strong><span>enforcement layer</span></div>
-            <div><strong>OpenTelemetry</strong><span>observability</span></div>
-            <div><strong>Go</strong><span>runtime services</span></div>
+          <div className="tech-grid items-stretch">
+            <div className="flex flex-col justify-between h-full p-6 text-left"><strong>Linux / Go</strong><span>Session runtime and checkpoint daemon</span></div>
+            <div className="flex flex-col justify-between h-full p-6 text-left"><strong>Rust + eBPF/XDP</strong><span>Kernel packet filtering</span></div>
+            <div className="flex flex-col justify-between h-full p-6 text-left"><strong>OpenTelemetry</strong><span>Metrics, traces, and recovery events</span></div>
+            <div className="flex flex-col justify-between h-full p-6 text-left"><strong>Stream State</strong><span>Checkpointed byte offsets</span></div>
           </div>
         </section>
 
-        <section className="page-cta">
-          <h2>Want to see the runtime react?</h2>
-          <p>Walk through the control loop in the interactive demo.</p>
+        <section className="page-cta container max-w-6xl mx-auto px-6">
+          <h2>See the failover sequence.</h2>
+          <p>Open the interactive Failure Lab.</p>
           <Link href="/failure-lab" className="button button-dark">
-            See it recover -&gt;
+            Open Failure Lab
           </Link>
         </section>
       </main>

@@ -1,15 +1,14 @@
 ﻿import type { MetadataRoute } from "next";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl =
-    process.env.NEXT_PUBLIC_SITE_URL || "https://faultplane-website.vercel.app";
+  const baseUrl = "https://faultplane-website.vercel.app";
 
   const pages = [
     "",
     "/architecture",
+    "/commercial",
     "/failure-lab",
     "/quickstart",
-    "/commercial",
     "/feedback",
   ];
 
@@ -17,6 +16,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     url: `${baseUrl}${path}`,
     lastModified: new Date(),
     changeFrequency: path === "" ? "weekly" : "monthly",
-    priority: path === "" ? 1 : 0.7,
+    priority: path === "" ? 1 : 0.8,
   }));
 }

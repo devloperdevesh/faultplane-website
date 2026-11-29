@@ -1,50 +1,82 @@
-import Image from "next/image";
 import Link from "next/link";
+import Logo from "./Logo";
+
+const footerSections = [
+  {
+    title: "Product",
+    links: [
+      { label: "Architecture", href: "/architecture" },
+      { label: "Failure Lab", href: "/failure-lab" },
+    ],
+  },
+  {
+    title: "Developers",
+    links: [
+      { label: "Quickstart", href: "/quickstart" },
+      { label: "Feedback", href: "/feedback" },
+    ],
+  },
+  {
+    title: "Resources",
+    links: [
+      { label: "Framework compatibility", href: "/#integrations" },
+      { label: "Apache-2.0 License", href: "https://www.apache.org/licenses/LICENSE-2.0", external: true },
+    ],
+  },
+  {
+    title: "Company",
+    links: [
+      { label: "Commercial", href: "/commercial" },
+      { label: "Workspace login", href: "https://faultplane.vercel.app/login", external: true },
+    ],
+  },
+];
 
 export default function Footer() {
   return (
     <footer className="site-footer">
-      <div className="footer-main">
-
+      <div className="container max-w-[1160px] mx-auto px-6 footer-main">
         <div className="footer-brand-block">
-          <Link href="/" className="footer-brand">
-            <Image src="/logo/logo.png" alt="" width={40} height={40} />
-            <span>FaultPlane</span>
-          </Link>
-
+          <Logo className="footer-brand" />
           <p>
-            Infrastructure resilience for long-running AI workloads.
+            OS-level session continuity and kernel runtime protection for
+            autonomous AI agents.
           </p>
         </div>
 
-        <div className="footer-links">
-
-          <div>
-            <span>Product</span>
-            <Link href="/#product">Overview</Link>
-            <Link href="/failure-lab">Demo</Link>
-            <Link href="/architecture">Architecture</Link>
-          </div>
-
-          <div>
-            <span>Developers</span>
-            <Link href="/quickstart">Docs</Link>
-            <Link href="/feedback">Feedback</Link>
-          </div>
-
-          <div>
-            <span>Teams</span>
-            <Link href="/commercial">Teams</Link>
-          </div>
-
-        </div>
+        <nav className="footer-links" aria-label="Footer navigation">
+          {footerSections.map((section) => (
+            <div className="footer-link-column" key={section.title}>
+              <h2>{section.title}</h2>
+              {section.links.map((link) =>
+                "external" in link && link.external ? (
+                  <a
+                    key={link.label}
+                    href={link.href}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    {link.label}
+                  </a>
+                ) : (
+                  <Link key={link.label} href={link.href}>
+                    {link.label}
+                  </Link>
+                ),
+              )}
+            </div>
+          ))}
+        </nav>
       </div>
 
-      <div className="footer-bottom">
-        <span>Open source infrastructure software.</span>
-        <span>{String.fromCharCode(169)} {new Date().getFullYear()} FaultPlane</span>
+      <div className="container max-w-[1160px] mx-auto px-6 footer-bottom">
+        <span>© 2026 FaultPlane. All rights reserved.</span>
+        <nav className="footer-legal-links" aria-label="Legal">
+          <Link href="/privacy">Privacy Policy</Link>
+          <Link href="/terms">Terms of Service</Link>
+          <Link href="/security">Security</Link>
+        </nav>
       </div>
     </footer>
   );
 }
-
