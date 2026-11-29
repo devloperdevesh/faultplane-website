@@ -17,7 +17,7 @@ export default function LegalNotice({
     <>
       <SiteNav />
       <main className="legal-page">
-        <section className="legal-notice">
+        <section className="legal-notice scroll-mt-24">
           <span className="docs-eyebrow">PRE-LAUNCH NOTICE</span>
           <h1>{title}</h1>
           <p className="legal-notice-lead">{notice}</p>

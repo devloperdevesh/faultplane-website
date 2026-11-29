@@ -73,7 +73,7 @@ export function IntegrationSwitcher() {
   };
 
   return (
-    <section className="section integration-section" id="integration">
+    <section className="section integration-section scroll-mt-24" id="integration">
       <div className="container max-w-[1160px] mx-auto px-6">
         <div className="section-heading">
           <span className="section-kicker">1-LINE DROP-IN INTEGRATION</span>
@@ -147,7 +147,7 @@ export function TokenSavingsCalculator() {
   const annualSavings = crashesPerMonth * wastedCostPerCrash * 12;
 
   return (
-    <section className="section savings-section" id="savings-calculator">
+    <section className="section savings-section scroll-mt-24" id="savings-calculator">
       <div className="container max-w-[1160px] mx-auto px-6">
         <div className="section-heading">
           <span className="section-kicker">TOKEN &amp; GPU SAVINGS</span>

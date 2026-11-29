@@ -28,7 +28,7 @@ export function LossImpactExperience() {
 
   return (
     <>
-      <section className="section loss-experience" id="loss-calculator">
+      <section className="section loss-experience scroll-mt-24" id="loss-calculator">
         <div className="container max-w-[1160px] mx-auto px-6">
           <div className="section-heading">
             <span className="section-kicker">THE COST OF FAILURE</span>
@@ -90,7 +90,7 @@ export function LossImpactExperience() {
         </div>
       </section>
 
-      <section className="section section-muted loss-demo" id="failure-story">
+      <section className="section section-muted loss-demo scroll-mt-24" id="failure-story">
         <div className="container max-w-[1160px] mx-auto px-6">
           <div className="section-heading">
             <span className="section-kicker">FAILURE → RESPONSE</span>
@@ -192,7 +192,7 @@ export function PricingRoadmap() {
   ];
 
   return (
-    <section className="section pricing-roadmap" id="pricing">
+    <section className="section pricing-roadmap scroll-mt-24" id="pricing">
       <div className="container max-w-[1160px] mx-auto px-6">
         <div className="section-heading">
           <span className="section-kicker">SESSION CONTINUITY PLANS</span>

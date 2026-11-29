@@ -57,7 +57,7 @@ export default function CommercialPage() {
     <>
       <SiteNav />
       <main>
-        <section className="inner-hero container">
+        <section className="inner-hero container scroll-mt-24">
           <span className="section-label">COMMERCIAL AI RUNTIME</span>
           <h1>Keep long-running AI sessions intact.</h1>
           <p>
@@ -67,7 +67,7 @@ export default function CommercialPage() {
           </p>
         </section>
 
-        <section className="section pricing-roadmap">
+        <section className="section pricing-roadmap scroll-mt-24">
           <div className="container">
             <div className="section-heading">
               <span className="section-kicker">DEPLOYMENT OPTIONS</span>
@@ -110,7 +110,7 @@ export default function CommercialPage() {
           </div>
         </section>
 
-        <section className="section section-muted">
+        <section className="section section-muted scroll-mt-24">
           <div className="container">
             <div className="section-heading">
               <span className="section-kicker">SESSION CONTINUITY ENGINE</span>

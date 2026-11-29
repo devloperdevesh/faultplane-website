@@ -46,7 +46,7 @@ export default function Architecture() {
       <SiteNav />
 
       <main className="inner-page">
-        <section className="inner-hero container max-w-6xl mx-auto px-6">
+        <section className="inner-hero container max-w-6xl mx-auto px-6 scroll-mt-24">
           <div className="section-label">HOW IT WORKS</div>
           <h1>Stateful session continuity for AI agents.</h1>
           <p>
@@ -56,7 +56,7 @@ export default function Architecture() {
           </p>
         </section>
 
-        <section className="architecture-system container max-w-6xl mx-auto px-6">
+        <section className="architecture-system container max-w-6xl mx-auto px-6 scroll-mt-24">
           <div className="system-line" />
 
           {layers.map((layer, index) => (
@@ -76,7 +76,7 @@ export default function Architecture() {
           ))}
         </section>
 
-        <section className="architecture-detail container max-w-6xl mx-auto px-6">
+        <section className="architecture-detail container max-w-6xl mx-auto px-6 scroll-mt-24">
           <div>
             <div className="section-label">THE DESIGN PRINCIPLE</div>
             <h2>Keep each recovery step visible.</h2>
@@ -94,7 +94,7 @@ export default function Architecture() {
           </div>
         </section>
 
-        <section className="architecture-tech container max-w-6xl mx-auto px-6">
+        <section className="architecture-tech container max-w-6xl mx-auto px-6 scroll-mt-24">
           <div className="section-label">SYSTEM COMPONENTS</div>
 
           <div className="tech-grid items-stretch">
@@ -105,7 +105,7 @@ export default function Architecture() {
           </div>
         </section>
 
-        <section className="page-cta container max-w-6xl mx-auto px-6">
+        <section className="page-cta container max-w-6xl mx-auto px-6 scroll-mt-24">
           <h2>See the failover sequence.</h2>
           <p>Open the interactive Failure Lab.</p>
           <Link href="/failure-lab" className="button button-dark">

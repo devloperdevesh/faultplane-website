@@ -13,7 +13,7 @@ export default function Feedback() {
       <SiteNav />
 
       <main className="inner-page">
-        <section className="inner-hero">
+        <section className="inner-hero scroll-mt-24">
           <div className="section-label">FEEDBACK</div>
           <h1>
             Help shape
@@ -25,7 +25,7 @@ export default function Feedback() {
           </p>
         </section>
 
-        <section className="feedback-grid">
+        <section className="feedback-grid scroll-mt-24">
           <a
             className="feedback-card"
             href="https://github.com/devloperdevesh/FaultPlane/issues"

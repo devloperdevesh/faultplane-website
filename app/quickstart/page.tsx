@@ -18,7 +18,7 @@ export default function Quickstart() {
       <SiteNav />
 
       <main className="docs-page">
-        <section className="docs-hero">
+        <section className="docs-hero scroll-mt-24">
           <span className="docs-eyebrow">FAULTPLANE DOCS / QUICKSTART</span>
           <h1>FaultPlane Documentation</h1>
           <p>
@@ -27,7 +27,7 @@ export default function Quickstart() {
           </p>
         </section>
 
-        <section className="docs-section docs-first-stream" id="send-first-stream">
+        <section className="docs-section docs-first-stream scroll-mt-24" id="send-first-stream">
           <div className="docs-section-heading">
             <span className="docs-eyebrow">THREE STEPS / NO SDK MIGRATION</span>
             <h2>Send Your First Stream</h2>
@@ -91,7 +91,7 @@ export default function Quickstart() {
           </div>
         </section>
 
-        <section className="docs-section docs-deploy-section" id="deploy-anywhere">
+        <section className="docs-section docs-deploy-section scroll-mt-24" id="deploy-anywhere">
           <div className="docs-section-heading">
             <span className="docs-eyebrow">DEPLOYMENT PATTERNS</span>
             <h2>Deploy Anywhere</h2>
@@ -134,7 +134,7 @@ export default function Quickstart() {
           </div>
         </section>
 
-        <section className="docs-section docs-migration-section" id="migration">
+        <section className="docs-section docs-migration-section scroll-mt-24" id="migration">
           <div className="docs-section-heading">
             <span className="docs-eyebrow">MIGRATION / INCREMENTAL CUTOVER</span>
             <h2>Moving from Standard Gateways</h2>

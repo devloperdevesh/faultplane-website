@@ -144,7 +144,7 @@ export default function FailureLabWorkspace() {
 
   return (
     <section
-      className="section section-muted"
+      className="section section-muted scroll-mt-24"
       id="failure-lab"
       style={{
         padding: "clamp(40px, 5vw, 64px) 0",

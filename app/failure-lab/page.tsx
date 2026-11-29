@@ -68,7 +68,7 @@ export default function FailureLabPage() {
 
   return (
     <main>
-      <section className="inner-hero">
+      <section className="inner-hero scroll-mt-24">
         <div className="container narrow">
           <span className="section-label">FAILURE LAB</span>
 
@@ -85,7 +85,7 @@ export default function FailureLabPage() {
         </div>
       </section>
 
-      <section className="section">
+      <section className="section scroll-mt-24">
         <div className="container lab-shell">
           <div className="lab-top">
             <div>
@@ -175,7 +175,7 @@ export default function FailureLabPage() {
         </div>
       </section>
 
-      <section className="section section-soft">
+      <section className="section section-soft scroll-mt-24">
         <div className="container">
           <div className="section-heading">
             <span className="section-label">THE CONTROL LOOP</span>
@@ -215,7 +215,7 @@ export default function FailureLabPage() {
         </div>
       </section>
 
-      <section className="section section-tight">
+      <section className="section section-tight scroll-mt-24">
         <div className="failure-lab-cta">
           <div>
             <span className="section-label">OPEN SOURCE</span>

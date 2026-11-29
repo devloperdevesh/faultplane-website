@@ -504,7 +504,10 @@ function LiveControlPlaneWidget() {
 
 export default function Home() {
   const [heroTokens, setHeroTokens] = useState(24_887);
+  const [activeStep, setActiveStep] = useState<number | null>(null);
+  const [hoveredStep, setHoveredStep] = useState<number | null>(null);
   const reducedMotion = useReducedMotion();
+  const highlightedStep = hoveredStep ?? activeStep;
 
   useEffect(() => {
     if (reducedMotion) return;
@@ -520,7 +523,7 @@ export default function Home() {
     <main>
       <SiteNav />
 
-      <section className="hero">
+      <section className="hero scroll-mt-24">
         <div className="hero-grid" />
 
         <div className="container max-w-[1160px] mx-auto px-6 hero-inner grid grid-cols-1 lg:grid-cols-12 gap-12 items-center py-16">
@@ -649,7 +652,7 @@ export default function Home() {
 
       <section
         aria-label="Framework compatibility"
-        className="compatibility-strip border-y border-stone-200/80 bg-white/60 py-5"
+        className="compatibility-strip scroll-mt-24 border-y border-stone-200/80 bg-white/60 py-5"
         id="integrations"
       >
         <div className="container compatibility-container max-w-[1160px] mx-auto px-6">
@@ -686,7 +689,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="engineering-standard-section">
+      <section className="engineering-standard-section scroll-mt-24">
         <div className="container max-w-[1160px] mx-auto px-6">
           <div className="engineering-standard-heading">
             <span className="section-kicker">TECHNICAL COMPATIBILITY</span>
@@ -715,7 +718,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="section runtime-outcomes" id="runtime-outcomes">
+      <section className="section runtime-outcomes scroll-mt-24" id="runtime-outcomes">
         <div className="container max-w-[1160px] mx-auto px-6">
           <div className="section-heading">
             <span className="section-kicker">PROVEN RUNTIME OUTCOMES</span>
@@ -742,7 +745,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="proof-strip">
+      <section className="proof-strip scroll-mt-24">
         <div className="container max-w-[1160px] mx-auto px-6 proof-inner">
           <span className="proof-label">RUNTIME ENGINEERING</span>
 
@@ -755,7 +758,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="section" id="problem">
+      <section className="section scroll-mt-24" id="problem">
         <div className="container max-w-[1160px] mx-auto px-6">
           <div className="section-heading">
             <span className="section-kicker">SESSION CONTINUITY</span>
@@ -797,7 +800,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="section section-muted" id="why">
+      <section className="section section-muted scroll-mt-24" id="why">
         <div className="container max-w-[1160px] mx-auto px-6 why-grid">
           <div className="section-heading">
             <span className="section-kicker">KERNEL CHECKPOINT LOOP</span>
@@ -846,7 +849,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="section" id="product">
+      <section className="section scroll-mt-24" id="product">
         <div className="container max-w-[1160px] mx-auto px-6">
           <div className="section-heading">
             <span className="section-kicker">LIVE SESSION RECOVERY</span>
@@ -894,7 +897,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="section section-muted" id="comparison">
+      <section className="section section-muted scroll-mt-24" id="comparison">
         <div className="container max-w-[1160px] mx-auto px-6">
           <div className="section-heading">
             <span className="section-kicker">WHY FAULTPLANE IS DIFFERENT</span>
@@ -980,7 +983,7 @@ export default function Home() {
 
       <IntegrationSwitcher />
 
-      <section className="section section-muted" id="control-plane">
+      <section className="section section-muted scroll-mt-24" id="control-plane">
         <div className="container max-w-[1160px] mx-auto px-6">
           <div className="section-heading">
             <span className="section-kicker">CONTROL PLANE &amp; OBSERVABILITY</span>
@@ -995,7 +998,7 @@ export default function Home() {
       </section>
 
 
-      <section className="fp-visual-system">
+      <section className="fp-visual-system scroll-mt-24">
         <div className="fp-visual-container max-w-[1160px] mx-auto px-6">
 
           <div className="fp-visual-heading">
@@ -1157,7 +1160,7 @@ export default function Home() {
       </section>
       <FailureLabWorkspace />
 
-      <section className="section reference-topology-section" id="architecture">
+      <section className="section reference-topology-section scroll-mt-24" id="architecture">
         <div className="container max-w-[1160px] mx-auto px-6">
           <div className="section-heading reference-topology-heading">
             <span className="section-kicker">
@@ -1172,8 +1175,8 @@ export default function Home() {
             </p>
           </div>
 
-          <div className="reference-topology-grid">
-            <div className="reference-topology-layers">
+          <div className="reference-topology-grid grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+            <div className="reference-topology-layers lg:col-span-5 flex flex-col justify-between gap-3">
               {runtimeLayers.map((layer, index) => {
                 const descriptions = [
                   "Coordinates connection admission and failover decisions.",
@@ -1189,9 +1192,22 @@ export default function Home() {
                 ];
 
                 return (
-                  <div
-                    className="reference-topology-layer"
+                  <button
+                    type="button"
+                    className={`reference-topology-layer p-4 rounded-xl border ${
+                      highlightedStep === index ? "is-active" : ""
+                    }`}
                     key={layer}
+                    aria-pressed={activeStep === index}
+                    onMouseEnter={() => setHoveredStep(index)}
+                    onMouseLeave={() => setHoveredStep(null)}
+                    onFocus={() => setHoveredStep(index)}
+                    onBlur={() => setHoveredStep(null)}
+                    onClick={() =>
+                      setActiveStep((current) =>
+                        current === index ? null : index,
+                      )
+                    }
                   >
                     <span className="reference-topology-number">
                       0{index + 1}
@@ -1205,24 +1221,24 @@ export default function Home() {
                         {descriptions[index]}
                       </small>
                     </span>
-                  </div>
+                  </button>
                 );
               })}
             </div>
 
-            <div className="reference-topology-diagram">
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "12px", marginBottom: "12px" }}>
-                <span style={{ color: "#78716c", fontSize: "9px", fontWeight: 800, letterSpacing: ".1em" }}>
+            <div className="reference-topology-diagram lg:col-span-7 h-full flex flex-col justify-between bg-white border border-zinc-200 rounded-2xl p-6 shadow-sm">
+              <div className="reference-topology-header">
+                <span className="reference-topology-label">
                   TRANSPORT TOPOLOGY
                 </span>
-                <span style={{ color: "#a8a29e", fontSize: "9px", fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace" }}>
+                <span className="reference-topology-flow">
                   REFERENCE FLOW
                 </span>
               </div>
 
-              <div style={{ padding: "14px", border: "1px solid #e7e5e4", borderRadius: "12px", background: "#fafaf9", textAlign: "center" }}>
-                <strong style={{ display: "block", color: "#292524", fontSize: "12px" }}>Client AI Agent</strong>
-                <span style={{ display: "block", marginTop: "4px", color: "#78716c", fontSize: "10px" }}>Open Stream · Port 443</span>
+              <div className="reference-topology-node reference-node-client">
+                <strong>Client AI Agent</strong>
+                <span>Open Stream · Port 443</span>
               </div>
 
               <svg aria-hidden="true" width="100%" height="42" viewBox="0 0 400 42" preserveAspectRatio="none">
@@ -1232,12 +1248,24 @@ export default function Home() {
                 </circle>
               </svg>
 
-              <div style={{ padding: "16px", border: "1px solid #a7f3d0", borderRadius: "12px", background: "#f0fdf4" }}>
-                <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", alignItems: "center", gap: "8px" }}>
-                  <strong style={{ color: "#064e3b", fontSize: "12px" }}>FaultPlane Session Runtime</strong>
-                  <span style={{ padding: "5px 8px", borderRadius: "999px", background: "#ecfdf5", color: "#34a853", fontSize: "9px", fontWeight: 800 }}>RING BUFFER SYNCED</span>
+              <div
+                className={`reference-topology-node reference-node-runtime ${
+                  highlightedStep === 0 ? "is-highlighted" : ""
+                }`}
+              >
+                <div className="reference-topology-node-heading">
+                  <strong>FaultPlane Session Runtime</strong>
+                  <span className="reference-topology-state is-green">
+                    RING BUFFER SYNCED
+                  </span>
                 </div>
-                <span style={{ display: "block", marginTop: "5px", color: "#57534e", fontSize: "10px" }}>Linux Socket Boundary</span>
+                <span
+                  className={`reference-topology-socket ${
+                    highlightedStep === 1 ? "is-highlighted" : ""
+                  }`}
+                >
+                  Linux Socket Boundary
+                </span>
               </div>
 
               <svg aria-hidden="true" width="100%" height="60" viewBox="0 0 400 60" preserveAspectRatio="none">
@@ -1249,16 +1277,35 @@ export default function Home() {
               </svg>
 
               <div className="reference-topology-workers">
-                <div style={{ padding: "14px", border: "1px dashed #d6d3d1", borderRadius: "12px", background: "#fafaf9", color: "#78716c" }}>
-                  <strong style={{ display: "block", fontSize: "11px" }}>worker-01</strong>
-                  <span style={{ display: "block", marginTop: "5px", fontSize: "9px" }}>PRIMARY · FAILED</span>
+                <div
+                  className={`reference-topology-worker reference-worker-primary ${
+                    highlightedStep === 2 ? "is-highlighted" : ""
+                  }`}
+                >
+                  <div className="reference-topology-worker-heading">
+                    <strong>worker-01</strong>
+                    <span className="reference-topology-state is-red">
+                      PRIMARY · SIGKILL
+                    </span>
+                  </div>
+                  <span className="reference-topology-worker-detail">
+                    Primary worker
+                  </span>
                 </div>
-                <div style={{ padding: "14px", border: "1px solid #a7f3d0", borderRadius: "12px", background: "#ecfdf5", color: "#34a853" }}>
-                  <strong style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "11px" }}>
-                    <span style={{ width: "6px", height: "6px", borderRadius: "50%", background: "#34a853" }} />
-                    worker-02
-                  </strong>
-                  <span style={{ display: "block", marginTop: "5px", fontSize: "9px" }}>STANDBY · SERVING TRAFFIC</span>
+                <div
+                  className={`reference-topology-worker reference-worker-standby ${
+                    highlightedStep === 3 ? "is-highlighted" : ""
+                  }`}
+                >
+                  <div className="reference-topology-worker-heading">
+                    <strong>worker-02</strong>
+                    <span className="reference-topology-state is-green">
+                      STANDBY · ACTIVE 9.4ms
+                    </span>
+                  </div>
+                  <span className="reference-topology-worker-detail">
+                    Serving the recovered stream
+                  </span>
                 </div>
               </div>
             </div>
@@ -1273,7 +1320,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="section section-muted" id="evidence">
+      <section className="section section-muted scroll-mt-24" id="evidence">
         <div className="container max-w-[1160px] mx-auto px-6">
           <div className="section-heading">
             <span className="section-kicker">ENGINEERING SIGNALS</span>
@@ -1308,7 +1355,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="section section-muted" id="faultplane-shield">
+      <section className="section section-muted scroll-mt-24" id="faultplane-shield">
         <div className="container max-w-[1160px] mx-auto px-6">
           <div className="section-heading">
             <span className="section-kicker">PROPRIETARY COMMERCIAL ENGINE · CLOSED-SOURCE IP</span>
@@ -1420,7 +1467,7 @@ export default function Home() {
 
       <PricingRoadmap />
 
-      <section className="section" id="developers">
+      <section className="section scroll-mt-24" id="developers">
         <div className="container max-w-[1160px] mx-auto px-6 developer-grid">
           <div className="section-heading">
             <span className="section-kicker">FOR DEVELOPERS</span>
@@ -1458,7 +1505,7 @@ go run ./cmd/daemon`}</pre>
         </div>
       </section>
 
-      <section className="section section-muted" id="teams">
+      <section className="section section-muted scroll-mt-24" id="teams">
         <div className="container max-w-[1160px] mx-auto px-6 teams-grid">
           <div className="section-heading">
             <span className="section-kicker">FOR TEAMS</span>
@@ -1501,7 +1548,7 @@ go run ./cmd/daemon`}</pre>
         </div>
       </section>
 
-      <section className="section final-cta">
+      <section className="section final-cta scroll-mt-24">
         <div className="container max-w-[1160px] mx-auto px-6 cta-panel">
           <span className="section-kicker light">
             START WITH THE RUNTIME
