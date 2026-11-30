@@ -34,8 +34,8 @@ const footerSections = [
 
 export default function Footer() {
   return (
-    <footer className="site-footer">
-      <div className="container max-w-[1160px] mx-auto px-6 footer-main">
+    <footer className="site-footer" aria-label="FaultPlane site footer">
+      <div className="container w-full max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8 footer-main">
         <div className="footer-brand-block">
           <Logo className="footer-brand" />
           <p>
@@ -69,7 +69,7 @@ export default function Footer() {
         </nav>
       </div>
 
-      <div className="container max-w-[1160px] mx-auto px-6 footer-bottom">
+      <div className="container w-full max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8 footer-bottom">
         <span>© 2026 FaultPlane. All rights reserved.</span>
         <nav className="footer-legal-links" aria-label="Legal">
           <Link href="/privacy">Privacy Policy</Link>

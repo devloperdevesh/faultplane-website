@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, Activity, AlertTriangle, CheckCircle2, Shield, RotateCcw } from "lucide-react";
+import { ArrowRight, Activity, AlertTriangle, Check, CheckCircle2, Shield, RotateCcw } from "lucide-react";
 import Link from "next/link";
 
 const money = (value: number) =>
@@ -147,7 +147,7 @@ export function PricingRoadmap() {
     {
       label: "DEVELOPER SANDBOX",
       title: "Developer Sandbox",
-      price: "$0 / 14-Day Pilot",
+      price: "$0",
       description:
         "Test live session recovery on a single GPU or local cluster before deploying to production.",
       features: [
@@ -156,13 +156,13 @@ export function PricingRoadmap() {
         "1-line endpoint integration",
         "Community Slack access",
       ],
-      cta: "Start Free Sandbox",
+      cta: "Start Sandbox",
       featured: false,
     },
     {
       label: "PRODUCTION",
       title: "FaultPlane Shield™ Pro",
-      price: "$299 / mo + usage",
+      price: "$299/mo + $29/node",
       description:
         "Full production continuity powered by our proprietary Rust & Linux eBPF/XDP kernel engine.",
       features: [
@@ -177,7 +177,7 @@ export function PricingRoadmap() {
     {
       label: "DEDICATED",
       title: "Enterprise Dedicated",
-      price: "Custom Annual Contract",
+      price: "Custom ACV",
       description:
         "Dedicated kernel-tuned infrastructure for high-scale AI labs and multi-region GPU clusters.",
       features: [
@@ -210,22 +210,31 @@ export function PricingRoadmap() {
           {tiers.map((tier) => (
             <article
               key={tier.title}
-              className={`pricing-card flex flex-col justify-between h-full${tier.featured ? " pricing-featured logo-spectrum-border" : ""}`}
+              className={`pricing-card flex flex-col justify-between h-full${tier.featured ? " pricing-featured logo-spectrum-card" : ""}`}
             >
               <span className="fp-card-accent" aria-hidden="true" />
-              <span className="pricing-status">{tier.label}</span>
+              {tier.featured ? (
+                <span className="pricing-featured-ribbon">
+                  MOST DEPLOYED • PRODUCTION CLUSTERS
+                </span>
+              ) : (
+                <span className="pricing-status">{tier.label}</span>
+              )}
               <h3 className={tier.featured ? "metric-highlight-blue" : undefined}>
                 {tier.title}
               </h3>
               <p className="pricing-price">{tier.price}</p>
               <p>{tier.description}</p>
-              <ul>
+              <ul className="pricing-feature-list">
                 {tier.features.map((feature) => (
-                  <li key={feature}>{feature}</li>
+                  <li key={feature}>
+                    <Check className="pricing-feature-check" size={15} aria-hidden="true" />
+                    <span>{feature}</span>
+                  </li>
                 ))}
               </ul>
               <a
-                className="button button-dark pricing-cta mt-auto pt-6"
+                className="button button-dark pricing-cta mt-auto"
                 href="https://faultplane.vercel.app/login"
               >
                 {tier.cta} <ArrowRight size={15} />
