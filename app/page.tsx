@@ -11,6 +11,10 @@ import {
   BottomConversionBanner,
   EngineeringProof,
 } from "../components/EnterpriseSections";
+import {
+  EngineeringUpdates,
+  ProductShowcase,
+} from "../components/ProductShowcase";
 import Footer from "../components/Footer";
 import {
   IntegrationSwitcher,
@@ -312,7 +316,7 @@ const stackBadges: { kind: StackMarkName; label: string }[] = [
   { kind: "openai", label: "OpenAI SDK" },
   { kind: "anthropic", label: "Anthropic API" },
   { kind: "inference", label: "vLLM & TGI" },
-  { kind: "frameworks", label: "Agent Frameworks" },
+  { kind: "frameworks", label: "LangGraph & LangChain" },
   { kind: "crewai", label: "CrewAI" },
   { kind: "linux", label: "Linux Kernel 5.15+ (eBPF)" },
 ];
@@ -617,7 +621,7 @@ export default function Home() {
               AUTONOMOUS AGENT CONTINUITY · SUB-KERNEL RUNTIME
             </div>
 
-              <h1 className="break-words text-3xl leading-[1.12] tracking-[-0.03em] text-zinc-950 sm:text-4xl lg:text-[46px]">
+              <h1 className="break-words text-3xl leading-[1.08] tracking-[-0.035em] text-zinc-950 sm:text-4xl lg:text-[46px]">
                 Keep AI agents <span className="hero-highlight-alive">alive</span> when underlying servers <span className="hero-highlight-fail">fail</span>.
             </h1>
 
@@ -820,6 +824,8 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      <ProductShowcase />
 
       <section className="section section-muted scroll-mt-24" id="production-economics">
         <div className="container w-full max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-10">
@@ -1541,6 +1547,8 @@ go run ./cmd/daemon`}</pre>
           <GuideCards />
         </div>
       </section>
+
+      <EngineeringUpdates />
 
       <BottomConversionBanner />
       <QuickstartDock />
