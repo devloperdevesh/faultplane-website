@@ -211,7 +211,7 @@ function FeatureLink({
       <span className={`mega-feature-icon mega-feature-icon-${entry.tone}`}>
         <Icon size={18} aria-hidden="true" />
       </span>
-      <span className="mega-feature-copy">
+      <span className="mega-feature-copy min-w-0 flex-1 break-words leading-snug">
         <strong>{entry.label}</strong>
         <small>{entry.description}</small>
       </span>
@@ -220,7 +220,7 @@ function FeatureLink({
 
   return entry.external ? (
     <a
-      className="mega-feature-link"
+      className="mega-feature-link min-w-0 flex items-start gap-3.5 p-3 rounded-xl"
       href={entry.href}
       target="_blank"
       rel="noopener noreferrer"
@@ -230,7 +230,7 @@ function FeatureLink({
     </a>
   ) : (
     <Link
-      className="mega-feature-link"
+      className="mega-feature-link min-w-0 flex items-start gap-3.5 p-3 rounded-xl"
       href={entry.href}
       onClick={onNavigate}
     >
@@ -295,25 +295,27 @@ function MenuPanel({
   if (menu === "solutions") {
     return (
       <div className="mega-panel-grid mega-panel-solutions">
-        <div className="mega-list-column">
-          <span className="mega-card-eyebrow">USE CASES</span>
-          {solutionUseCases.map((entry) => (
-            <FeatureLink
-              key={entry.label}
-              entry={entry}
-              onNavigate={onNavigate}
-            />
-          ))}
-        </div>
-        <div className="mega-list-column">
-          <span className="mega-card-eyebrow">AI ECOSYSTEMS</span>
-          {supportedStacks.map((entry) => (
-            <FeatureLink
-              key={entry.label}
-              entry={entry}
-              onNavigate={onNavigate}
-            />
-          ))}
+        <div className="mega-panel-features mega-panel-solution-features">
+          <div className="mega-list-column">
+            <span className="mega-card-eyebrow">USE CASES</span>
+            {solutionUseCases.map((entry) => (
+              <FeatureLink
+                key={entry.label}
+                entry={entry}
+                onNavigate={onNavigate}
+              />
+            ))}
+          </div>
+          <div className="mega-list-column">
+            <span className="mega-card-eyebrow">AI ECOSYSTEMS</span>
+            {supportedStacks.map((entry) => (
+              <FeatureLink
+                key={entry.label}
+                entry={entry}
+                onNavigate={onNavigate}
+              />
+            ))}
+          </div>
         </div>
         <aside className="mega-highlight-card mega-proof-card">
           <span className="mega-card-eyebrow">OPEN-SOURCE SIMULATOR</span>

@@ -64,7 +64,7 @@ export function IntegrationSwitcher() {
   };
 
   return (
-    <section className="section integration-section scroll-mt-24" id="integration">
+    <section className="section integration-section scroll-mt-24 pt-16 sm:pt-24" id="integration">
       <div className="container w-full max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-10">
         <div className="section-heading">
           <span className="section-kicker">LOCAL GATEWAY API</span>

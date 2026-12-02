@@ -50,9 +50,9 @@ const productionFailureModes = [
 ];
 
 const loopSteps = [
-  ["01", "SIGNAL DETECTION", "Monitor Linux socket transitions, EPOLLRDHUP, TCP_INFO, and upstream token stalls.", "EPOLLRDHUP", "Detect the broken path"],
+  ["01", "SIGNAL DETECTION", "Monitor Linux socket transitions, EPOLLRDHUP, TCP_INFO, and upstream token stalls.", "EPOLLRDHUP · TCP_INFO", "Detect the broken path"],
   ["02", "STATE CHECKPOINTING", "Track SSE frames, tool-call chunks, and stream offsets in the Go transport runtime.", "LOCK-FREE RING BUFFER", "Preserve stream offsets"],
-  ["03", "SUB-KERNEL HOT-SWAP", "Promote a healthy standby and continue from the last acknowledged checkpoint.", "STANDBY PROMOTION", "Promote the standby"],
+  ["03", "SUB-KERNEL HOT-SWAP", "Promote a healthy standby and continue from the last acknowledged checkpoint.", "STANDBY HOT-SWAP", "Promote the standby"],
 ];
 
 const runtimeLayers = [
@@ -808,13 +808,13 @@ export default function Home() {
           <p className="compatibility-heading mb-3 text-center font-mono text-xs uppercase tracking-wider text-stone-400">
             AI INFRASTRUCTURE ECOSYSTEMS
           </p>
-          <div className="compatibility-items">
+          <div className="compatibility-items grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3.5">
             {stackBadges.map(({ kind, label }) => (
-              <span className="compatibility-item transition-buttery" key={kind}>
+              <span className="compatibility-item transition-buttery min-w-0 px-4 py-3.5 flex items-center gap-3" key={kind}>
                 <span className={`compatibility-mark compatibility-mark-${kind}`}>
                   <StackMark kind={kind} />
                 </span>
-                <span>{label}</span>
+                <span className="compatibility-label text-xs font-semibold text-zinc-800 leading-tight">{label}</span>
               </span>
             ))}
           </div>
@@ -977,7 +977,7 @@ export default function Home() {
           >
             {loopSteps.map(([number, title, text, mechanism, headline], index) => (
               <article
-                className={`loop-card runtime-stage-card min-w-0 p-6 sm:p-8 rounded-2xl bg-white border border-zinc-200 shadow-2xs flex flex-col justify-between h-full${runtimeStage === index ? " is-active" : ""}`}
+                className={`loop-card runtime-stage-card min-w-0 p-6 sm:p-7 rounded-2xl bg-white border border-zinc-200/90 shadow-2xs hover:border-zinc-300 transition-all flex flex-col justify-between h-full${runtimeStage === index ? " is-active" : ""}`}
                 key={number}
               >
                 <span className="fp-card-accent" aria-hidden="true" />
@@ -1000,7 +1000,9 @@ export default function Home() {
                 )}
                 <h3>{headline}</h3>
                 <p>{highlightMetrics(text)}</p>
-                <span className="runtime-stage-mechanism">{mechanism}</span>
+                <span className="runtime-stage-mechanism inline-flex items-center px-2.5 py-1 rounded-md bg-zinc-100 border border-zinc-200/80 text-[11px] font-mono font-medium text-zinc-700 w-fit mt-4">
+                  {mechanism}
+                </span>
               </article>
             ))}
           </div>
