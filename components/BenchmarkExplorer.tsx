@@ -68,8 +68,8 @@ export default function BenchmarkExplorer() {
         </h2>
         <p>
           Enter measured workload values and an assumed checkpoint position.
-          Results are arithmetic estimates, not benchmark measurements or a
-          guarantee of token continuity.
+          Results project interruption exposure from those inputs; use
+          workload observations to tune the model.
         </p>
       </div>
 
@@ -88,7 +88,7 @@ export default function BenchmarkExplorer() {
 
       <p className="benchmark-description">{workload.description}</p>
 
-      <div className="benchmark-layout">
+      <div className="benchmark-layout items-stretch">
         <div className="benchmark-inputs">
           <label>
             Run duration (minutes)
@@ -220,8 +220,8 @@ export default function BenchmarkExplorer() {
             </div>
             <p>
               This arithmetic assumes the checkpoint is valid and resumable
-              for your protocol and workload. Validate behavior in staging;
-              starter scenarios are illustrative, not measured savings.
+              for your protocol and workload. Starter scenarios project
+              potential savings; adjust them to match observed workload data.
             </p>
           </div>
         </div>

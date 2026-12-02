@@ -21,15 +21,34 @@ const endpointExamples = {
   go: {
     label: "Go · workers",
     language: "go",
-    hint: "Call a route registered by the local Go daemon.",
-    command:
-      'package main\n\nimport (\n    "fmt"\n    "log"\n    "net/http"\n)\n\nfunc main() {\n    response, err := http.Get("http://localhost:8080/api/workers")\n    if err != nil {\n        log.Fatal(err)\n    }\n    defer response.Body.Close()\n    fmt.Println(response.Status)\n}',
+    hint: "List workers from the daemon's registered workers endpoint.",
+    command: `package main
+
+import (
+  "fmt"
+  "io"
+  "net/http"
+)
+
+func main() {
+  response, err := http.Get("http://localhost:8080/api/workers")
+  if err != nil {
+    panic(err)
+  }
+  defer response.Body.Close()
+  body, err := io.ReadAll(response.Body)
+  if err != nil {
+    panic(err)
+  }
+  fmt.Println(string(body))
+}`,
   },
   curl: {
     label: "cURL · health",
     language: "shell",
-    hint: "Confirm the local daemon is responding.",
-    command: "curl http://localhost:8080/health",
+    hint: "Check health and fetch runtime metrics.",
+    command:
+      "curl http://localhost:8080/health\ncurl http://localhost:8080/api/metrics",
   },
 } as const;
 
@@ -41,7 +60,7 @@ export default function EndpointTabs() {
 
   return (
     <div className="endpoint-examples">
-      <div className="endpoint-tabs" aria-label="Choose an agent stack">
+      <div className="endpoint-tabs" aria-label="Choose a code example">
         {(Object.keys(endpointExamples) as EndpointKey[]).map((key) => (
           <button
             type="button"

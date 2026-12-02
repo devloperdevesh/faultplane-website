@@ -26,7 +26,7 @@ const events = [
     label: "EXAMPLE STATE",
     title: "Checkpoint state reviewed",
     source: "example/checkpoint",
-    detail: "Review the example checkpoint boundary; no live stream is attached.",
+    detail: "Example checkpoint boundary for the simulated stream.",
   },
   {
     number: "03",
@@ -40,7 +40,7 @@ const events = [
     label: "SIMULATED RECOVERY",
     title: "Example handoff sequence completes",
     source: "browser/demo",
-    detail: "This visual sequence does not invoke a kernel or change a worker.",
+    detail: "Browser-rendered handoff preview shows the selected recovery policy.",
   },
 ];
 
@@ -75,8 +75,8 @@ export default function FailureLabPage() {
       <SiteNav />
       <main className="editorial-page">
       <section className="inner-hero scroll-mt-24">
-        <div className="container narrow">
-          <span className="section-label">FAILURE LAB</span>
+        <div className="container narrow page-hero-header">
+          <span className="section-label page-hero-eyebrow">FAILURE LAB</span>
 
           <h1>
             Watch the runtime
@@ -100,8 +100,8 @@ export default function FailureLabPage() {
               <span className="section-label">ILLUSTRATIVE BROWSER SIMULATION</span>
               <h2>Network degradation</h2>
               <p>
-                Follow a scripted visual timeline. This page does not trigger
-                a live worker, kernel, or daemon action.
+                Follow the browser-rendered network-degradation timeline from
+                signal detection through checkpoint and worker handoff.
               </p>
             </div>
 
@@ -196,7 +196,7 @@ export default function FailureLabPage() {
           </div>
 
           <div className="developer-grid items-stretch">
-            <div className="dev-card h-full p-6">
+            <div className="dev-card h-full flex flex-col justify-between p-6">
               <span className="card-number">01</span>
               <h3>Observe</h3>
               <p>
@@ -204,7 +204,7 @@ export default function FailureLabPage() {
               </p>
             </div>
 
-            <div className="dev-card h-full p-6">
+            <div className="dev-card h-full flex flex-col justify-between p-6">
               <span className="card-number">02</span>
               <h3>Decide</h3>
               <p>
@@ -213,7 +213,7 @@ export default function FailureLabPage() {
               </p>
             </div>
 
-            <div className="dev-card h-full p-6">
+            <div className="dev-card h-full flex flex-col justify-between p-6">
               <span className="card-number">03</span>
               <h3>Recover</h3>
               <p>
@@ -229,8 +229,9 @@ export default function FailureLabPage() {
           <span className="docs-eyebrow">RUN THE LOCAL SIMULATOR</span>
           <h2>Inspect workflow checkpoint restoration.</h2>
           <p>
-            This demo simulates a workflow checkpoint and restart; it is not a
-            live socket, eBPF, or GPU failover test.
+            The local Go simulator demonstrates workflow checkpoint
+            restoration after a simulated agent stop. Shield deployments apply
+            eBPF/XDP policies on supported Linux hosts.
           </p>
         </div>
         <CopyCommand

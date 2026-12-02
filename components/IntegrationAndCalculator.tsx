@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ArrowRight, Check, Copy } from "lucide-react";
 import useCopyFeedback from "./useCopyFeedback";
+import { renderHighlightedCode } from "./CopyCommand";
 
 const endpoint = "http://localhost:8080";
 
@@ -16,7 +17,7 @@ type Snippet = {
 const snippets: Snippet[] = [
   {
     id: "python",
-    label: "Python · health",
+    label: "Python · Health",
     copy: `from urllib.request import urlopen\n\nwith urlopen("${endpoint}/health") as response:\n    print(response.read().decode())`,
     lines: [
       { text: "from urllib.request import urlopen" },
@@ -27,7 +28,7 @@ const snippets: Snippet[] = [
   },
   {
     id: "typescript",
-    label: "TypeScript · metrics",
+    label: "TypeScript · Metrics",
     copy: `const response = await fetch("${endpoint}/api/metrics");\nconst metrics = await response.json();\nconsole.log(metrics);`,
     lines: [
       { text: `const response = await fetch("${endpoint}/api/metrics");` },
@@ -37,10 +38,11 @@ const snippets: Snippet[] = [
   },
   {
     id: "curl",
-    label: "cURL · health",
-    copy: `curl ${endpoint}/health`,
+    label: "cURL · Health & Metrics",
+    copy: `curl ${endpoint}/health\ncurl ${endpoint}/api/metrics`,
     lines: [
       { text: `curl ${endpoint}/health` },
+      { text: `curl ${endpoint}/api/metrics` },
     ],
   },
 ];
@@ -68,11 +70,10 @@ export function IntegrationSwitcher() {
       <div className="container w-full max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-10">
         <div className="section-heading">
           <span className="section-kicker">LOCAL GATEWAY API</span>
-          <h2>Try a route registered by the Go daemon.</h2>
+          <h2>Test the local health and metrics routes.</h2>
           <p>
-            These examples use the verified local HTTP API. The current public
-            gateway does not register an OpenAI-compatible chat-completions
-            endpoint.
+            Run a quick check against the management and telemetry routes
+            available in the public Go daemon.
           </p>
         </div>
 
@@ -131,7 +132,7 @@ export function IntegrationSwitcher() {
                   className={line.changed ? "integration-code-changed" : undefined}
                   key={`${activeSnippet.id}-${index}`}
                 >
-                  {line.text || "\u00a0"}
+                  {renderHighlightedCode(line.text || "\u00a0")}
                   {"\n"}
                 </span>
               ))}
@@ -140,7 +141,7 @@ export function IntegrationSwitcher() {
           <div className="integration-foot">
             <span className="integration-foot-target">
               <i aria-hidden="true" />
-              Example target · 127.0.0.1:8080
+              Local daemon · 127.0.0.1:8080
             </span>
             <span className="integration-foot-note">
               Management / telemetry routes · no chat-completions endpoint

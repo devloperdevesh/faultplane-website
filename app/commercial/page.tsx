@@ -62,8 +62,10 @@ export default function CommercialPage() {
     <>
       <SiteNav />
       <main className="editorial-page">
-        <section className="inner-hero container scroll-mt-24">
-          <span className="section-label">COMMERCIAL AI RUNTIME</span>
+        <section className="inner-hero page-hero-header container scroll-mt-24">
+          <span className="section-label page-hero-eyebrow">
+            COMMERCIAL AI RUNTIME
+          </span>
           <h1>
             Keep{" "}
             <span className="editorial-accent editorial-accent-yellow">
@@ -131,10 +133,11 @@ export default function CommercialPage() {
         <section className="inner-code-panel">
           <div>
             <span className="docs-eyebrow">LOCAL VALIDATION</span>
-            <h2>Verify the daemon before a deployment review.</h2>
+            <h2>Confirm daemon health for deployment planning.</h2>
             <p>
-              This health check confirms the local process is responding; it
-              does not measure workload recovery or provider compatibility.
+              Use this health check to confirm local process and API
+              availability. Pair it with deployment tests for provider
+              compatibility and recovery behavior.
             </p>
           </div>
           <CopyCommand
@@ -156,7 +159,7 @@ export default function CommercialPage() {
               </p>
             </div>
 
-            <div className="developer-grid commercial-tier-grid">
+            <div className="developer-grid commercial-tier-grid items-stretch">
               <article className="dev-card flex flex-col justify-between h-full text-left">
                 <span className="card-number">01</span>
                 <h3>Observe</h3>

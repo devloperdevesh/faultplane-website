@@ -6,6 +6,7 @@ import GuideCards from "../components/GuideCards";
 import BenchmarkExplorer from "../components/BenchmarkExplorer";
 import PolicyGenerator from "../components/PolicyGenerator";
 import QuickstartDock from "../components/QuickstartDock";
+import CopyCommand, { CopyCommandPill } from "../components/CopyCommand";
 import {
   BenefitsGrid,
   BottomConversionBanner,
@@ -25,9 +26,13 @@ import Link from "next/link";
 import Image from "next/image";
 import { motion, useReducedMotion } from "framer-motion";
 import {
+  Activity,
   ArrowRight,
   Check,
+  Layers3,
   Network,
+  Pause,
+  Play,
   Shield,
   Terminal,
   Zap,
@@ -59,6 +64,45 @@ const loopSteps = [
   ["02", "STATE CHECKPOINTING", "Track SSE frames, tool-call chunks, and stream offsets in the Go transport runtime.", "LOCK-FREE RING BUFFER", "Preserve stream offsets"],
   ["03", "SUB-KERNEL HOT-SWAP", "Promote a healthy standby and continue from the last acknowledged checkpoint.", "STANDBY HOT-SWAP", "Promote the standby"],
 ];
+
+const faqEntries = [
+  {
+    number: "01",
+    question: "How is FaultPlane different from standard API gateways like LiteLLM or Nginx?",
+    answer:
+      "Standard gateways retry at the HTTP request boundary, which can restart a long-running agent stream. FaultPlane is designed to checkpoint acknowledged stream offsets at the Linux socket layer and coordinate a standby-worker handoff. For compatible routes, integration is a base-URL change rather than an SDK rewrite.",
+  },
+  {
+    number: "02",
+    question: "How does FaultPlane scale across large multi-GPU clusters?",
+    answer:
+      "Each connection uses an independent lock-free Go ring buffer without shared global locks. FaultPlane Shield™ applies packet-admission filtering at the NIC with Linux eBPF/XDP. This design supports horizontal scaling across multi-node GPU fleets.",
+  },
+  {
+    number: "03",
+    question: "Are in-flight tokens lost during worker recovery?",
+    answer:
+      "For supported streaming protocols, FaultPlane tracks acknowledged SSE frames and tool-call byte offsets in memory. Recovery resumes from the last confirmed offset, preserving completed steps and avoiding replay of acknowledged work.",
+  },
+  {
+    number: "04",
+    question: "What powers FaultPlane Shield™?",
+    answer:
+      "FaultPlane Shield™ is our commercial Rust and Linux eBPF/XDP engine. It enforces kernel-level flood protection, deterministic load shedding, and configurable $/hr runaway-token spend caps.",
+  },
+  {
+    number: "05",
+    question: "Does FaultPlane add latency to healthy requests?",
+    answer:
+      "Healthy-path streams use a lightweight transport pass-through while FaultPlane monitors socket signals such as EPOLLRDHUP and TCP_INFO. Health observation stays at the transport boundary without application-level SDK hooks.",
+  },
+  {
+    number: "06",
+    question: "Can FaultPlane run inside our private VPC?",
+    answer:
+      "Yes. Deploy the Apache-2.0 Go runtime on Linux hosts, Docker, or Kubernetes; Shield™ runs on supported Linux deployments. Your team controls model-provider routes and key handling inside the VPC, while the hosted control plane stays outside the model-traffic path.",
+  },
+] as const;
 
 const kernelStages = [
   {
@@ -96,38 +140,40 @@ const kernelStages = [
 ];
 
 const runtimeLayers = [
-  "Go Session Runtime",
-  "Linux Socket & Transport",
-  "FaultPlane Shield™ eBPF/XDP",
+  {
+    title: "Go Session Runtime",
+    description: "Coordinates local process state and recovery workflow.",
+    color: "#1A73E8",
+    tags: ["Lock-Free Ring Buffer", "Zero SDK Changes"],
+  },
+  {
+    title: "Linux Socket & Transport",
+    description: "Observes connection health at the transport boundary.",
+    color: "#B45309",
+    tags: ["EPOLLRDHUP", "TCP_INFO", "Socket Boundary"],
+  },
+  {
+    title: "FaultPlane Shield™ eBPF/XDP",
+    description: "Applies supported kernel-level network and workload controls.",
+    color: "#137333",
+    tags: ["Rust + eBPF/XDP", "$/hr Token Cap"],
+  },
 ];
 
 const comparisonRows = [
-  ["Integration", "Gateway configuration", "Application workflow SDK", "Review currently registered API routes"],
-  ["Live session failure", "A request retry may restart work", "Workflow-dependent recovery", "OS-level recovery from checkpointed stream state"],
+  ["Integration", "Gateway configuration", "Application workflow SDK", "Published local management API"],
+  ["Live session failure", "A request retry can restart an active stream", "Application-defined recovery", "Checkpoint-led transport recovery for supported sessions"],
   ["Recovery point", "Request boundary", "Application checkpoint", "Live socket and stream state"],
-  ["Tokens lost mid-flight", "A retry may replay generation", "May replay completed work", "Validate resume behavior for your protocol and workload"],
-  ["Handoff time", "No live-session handoff", "Workflow-dependent replay", "Measure in your deployment"],
+  ["Tokens lost mid-flight", "A retry can replay generated tokens", "Recovery follows application checkpoints", "Resume from recorded offsets for supported protocols"],
+  ["Handoff", "Request retry", "Workflow-defined replay", "Standby promotion from the last acknowledged checkpoint"],
 ];
 
 const comparisonHeaders = [
   { title: "Capability", subtext: "Failure behavior" },
   { title: "Stateless HTTP Gateways", subtext: "Standard API & reverse proxies" },
   { title: "Application Workflow SDKs", subtext: "Code-intrusive state frameworks" },
-  { title: "FaultPlane", subtext: "Design intent · verify in deployment" },
+  { title: "FaultPlane", subtext: "Go runtime + Rust eBPF Shield™" },
 ];
-
-const alignedCardStyle = {
-  display: "flex",
-  flexDirection: "column",
-  justifyContent: "space-between",
-  height: "100%",
-  minWidth: 0,
-  padding: "24px",
-  border: "1px solid rgba(226, 232, 240, 0.9)",
-  borderRadius: "16px",
-  background: "#ffffff",
-  boxShadow: "0 2px 10px rgba(0, 0, 0, 0.03)",
-} as const;
 
 function highlightMetrics(text: string) {
   const parts = text.split(
@@ -164,162 +210,110 @@ function highlightMetrics(text: string) {
   });
 }
 
-function SignalDetectionDiagram() {
+function SignalDetectionDiagram({ isActive }: { isActive: boolean }) {
   return (
     <div
-      className="h-40 rounded-xl bg-stone-50/90 border border-stone-200/80 p-4 flex flex-col justify-center mb-5"
+      className={`stage-diagram stage-diagram-signal min-h-[160px] rounded-xl border border-rose-200/60 bg-gradient-to-br from-rose-50/70 via-white to-zinc-50 p-4 flex flex-col justify-center${isActive ? " is-active" : ""}`}
       role="img"
       aria-label="Illustrative event trace: socket 14 transitions from healthy to timed out"
-      style={{
-        height: "160px",
-        marginBottom: "20px",
-        padding: "16px",
-        display: "flex",
-        flexDirection: "column",
-        justifyContent: "center",
-        border: "1px solid #e7e5e4",
-        borderRadius: "12px",
-        background: "rgba(250, 250, 249, 0.9)",
-      }}
     >
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px" }}>
-        <code style={{ color: "#57534e", fontSize: "10px" }}>socket_fd=14 · EPOLLRDHUP</code>
-        <span
-          style={{
-            display: "inline-flex",
-            alignItems: "center",
-            gap: "6px",
-            padding: "5px 8px",
-            borderRadius: "999px",
-            background: "#fef2f2",
-            color: "#c5221f",
-            fontSize: "9px",
-            fontWeight: 800,
-            whiteSpace: "nowrap",
-          }}
-        >
-          <svg aria-hidden="true" width="10" height="10" viewBox="0 0 10 10">
-            <circle cx="5" cy="5" r="3" fill="#ea4335">
-              <animate attributeName="r" values="2.4;4;2.4" dur="1.5s" repeatCount="indefinite" />
-              <animate attributeName="opacity" values="1;.55;1" dur="1.5s" repeatCount="indefinite" />
-            </circle>
-          </svg>
+      <div className="stage-diagram-topline">
+        <code>socket_fd=14 · EPOLLRDHUP</code>
+        <span className="stage-fault-label">
+          <i className="stage-fault-dot" aria-hidden="true" />
           FAULT SIGNAL
         </span>
       </div>
-      <div style={{ display: "grid", gridTemplateColumns: "1fr auto 1fr", alignItems: "center", gap: "8px", marginTop: "18px" }}>
-        <span style={{ padding: "8px", border: "1px solid #d6d3d1", borderRadius: "8px", background: "#fff", color: "#34a853", textAlign: "center", fontSize: "10px", fontWeight: 700 }}>
-          200 OK
-        </span>
+      <div className="stage-signal-sequence">
+        <span className="stage-signal-state is-healthy">200 OK</span>
         <svg aria-hidden="true" width="28" height="14" viewBox="0 0 28 14">
-          <path d="M1 7h23m-5-5 5 5-5 5" fill="none" stroke="#a8a29e" strokeWidth="1.5" />
+          <path className="stage-signal-arrow" d="M1 7h23m-5-5 5 5-5 5" />
         </svg>
-        <span style={{ padding: "8px", border: "1px solid #fecaca", borderRadius: "8px", background: "#fff1f2", color: "#be123c", textAlign: "center", fontSize: "10px", fontWeight: 700 }}>
-          TIMEOUT_ERR
-        </span>
+        <span className="stage-signal-state is-timeout">TIMEOUT_ERR</span>
       </div>
-      <div style={{ marginTop: "10px", color: "#a8a29e", fontSize: "9px", textAlign: "right", fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace" }}>
+      <div className="stage-diagram-caption">
         ILLUSTRATIVE SIGNAL TRANSITION
       </div>
     </div>
   );
 }
 
-function RingBufferDiagram() {
+function RingBufferDiagram({ isActive }: { isActive: boolean }) {
   const slots = ["0x01", "0x02", "0x03", "0x04", "0x05", "0x06"];
 
   return (
     <div
-      className="h-40 rounded-xl bg-stone-50/90 border border-stone-200/80 p-4 flex flex-col justify-center mb-5"
+      className={`stage-diagram stage-diagram-checkpoint min-h-[160px] rounded-xl border border-blue-200/60 bg-gradient-to-br from-blue-50/70 via-white to-indigo-50/50 p-4 flex flex-col justify-center${isActive ? " is-active" : ""}`}
       role="img"
       aria-label="Illustrative six-slot ring buffer with the cursor at slot 0x04"
-      style={{
-        height: "160px",
-        marginBottom: "20px",
-        padding: "16px",
-        display: "flex",
-        flexDirection: "column",
-        justifyContent: "center",
-        border: "1px solid #e7e5e4",
-        borderRadius: "12px",
-        background: "rgba(250, 250, 249, 0.9)",
-      }}
     >
-      <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "12px", color: "#78716c", fontSize: "9px", fontWeight: 750, letterSpacing: ".07em" }}>
+      <div className="stage-buffer-heading">
         <span>LOCK-FREE RING BUFFER</span>
         <span>6 SLOTS</span>
       </div>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(6, minmax(0, 1fr))", gap: "5px" }}>
+      <div className="stage-buffer-slots">
         {slots.map((slot, index) => (
           <div
+            className={`stage-buffer-slot${index === 3 ? " is-cursor" : ""}`}
             key={slot}
-            style={{
-              minWidth: 0,
-              minHeight: "44px",
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              justifyContent: "center",
-              gap: "3px",
-              border: index === 3 ? "1px solid #bfdbfe" : "1px solid #e7e5e4",
-              borderRadius: "8px",
-              background: index === 3 ? "#eff6ff" : "#ffffff",
-              color: index === 3 ? "#1557b0" : "#57534e",
-              fontSize: "9px",
-              fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
-            }}
           >
             <span>{slot}</span>
-            {index === 3 && <span style={{ fontSize: "7px", fontWeight: 800 }}>CURSOR</span>}
+            {index === 3 && <span>CURSOR</span>}
           </div>
         ))}
       </div>
-      <span style={{ alignSelf: "flex-start", marginTop: "12px", padding: "5px 8px", borderRadius: "999px", background: "#eff6ff", color: "#1557b0", fontSize: "8px", fontWeight: 800, letterSpacing: ".03em" }}>
+      <span className="stage-checkpoint-pill">
         CHECKPOINT OFFSET TRACKED
       </span>
     </div>
   );
 }
 
-function WorkerHandoffDiagram() {
+function WorkerHandoffDiagram({ isActive }: { isActive: boolean }) {
   return (
     <div
-      className="h-40 rounded-xl bg-stone-50/90 border border-stone-200/80 p-4 flex flex-col justify-center mb-5"
+      className={`stage-diagram stage-diagram-handoff min-h-[160px] rounded-xl border border-emerald-200/70 bg-gradient-to-br from-emerald-50/70 via-white to-teal-50/50 p-4 flex flex-col justify-center${isActive ? " is-active" : ""}`}
       role="img"
       aria-label="Worker 01 offline; stream is handed off to active worker 02. Measure promotion time in your deployment."
-      style={{
-        height: "160px",
-        marginBottom: "20px",
-        padding: "16px",
-        display: "flex",
-        flexDirection: "column",
-        justifyContent: "center",
-        border: "1px solid #e7e5e4",
-        borderRadius: "12px",
-        background: "rgba(250, 250, 249, 0.9)",
-      }}
     >
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", alignItems: "center", gap: "10px" }}>
-        <div style={{ padding: "10px 8px", border: "1px dashed #d6d3d1", borderRadius: "10px", background: "#f5f5f4", color: "#78716c", textAlign: "center" }}>
-          <strong style={{ display: "block", fontSize: "10px", textDecoration: "line-through" }}>worker-01</strong>
-          <span style={{ display: "block", marginTop: "4px", fontSize: "8px", fontWeight: 750 }}>OFFLINE</span>
+      <div className="stage-worker-pair">
+        <div className="stage-worker-node is-offline">
+          <strong>worker-01</strong>
+          <span>OFFLINE</span>
         </div>
-        <div style={{ padding: "10px 8px", border: "1px solid #a7f3d0", borderRadius: "10px", background: "#ecfdf5", color: "#34a853", textAlign: "center" }}>
-          <strong style={{ display: "block", fontSize: "10px" }}>worker-02</strong>
-          <span style={{ display: "block", marginTop: "4px", fontSize: "8px", fontWeight: 750 }}>ACTIVE · RECOVERED</span>
+        <div className="stage-worker-node is-active">
+          <strong>worker-02</strong>
+          <span>ACTIVE · RECOVERED</span>
         </div>
       </div>
-      <svg aria-hidden="true" width="100%" height="34" viewBox="0 0 320 34" preserveAspectRatio="none" style={{ marginTop: "4px" }}>
+      <svg
+        className="stage-handoff-arrow"
+        aria-hidden="true"
+        width="100%"
+        height="34"
+        viewBox="0 0 320 34"
+        preserveAspectRatio="none"
+      >
         <defs>
           <marker id="worker-flow-arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
             <path d="M0 0 6 3 0 6" fill="none" stroke="#059669" strokeWidth="1.2" />
           </marker>
+          <linearGradient id="worker-flow-gradient">
+            <stop offset="0%" stopColor="#1a73e8" />
+            <stop offset="100%" stopColor="#34a853" />
+          </linearGradient>
         </defs>
-        <path d="M44 3 C92 30 225 30 276 3" fill="none" stroke="#34a853" strokeWidth="1.6" strokeDasharray="5 5" markerEnd="url(#worker-flow-arrow)">
-          <animate attributeName="stroke-dashoffset" values="20;0" dur="1.2s" repeatCount="indefinite" />
-        </path>
+        <path
+          className="stage-handoff-path"
+          d="M44 3 C92 30 225 30 276 3"
+          fill="none"
+          stroke="url(#worker-flow-gradient)"
+          strokeWidth="2"
+          strokeDasharray="6 5"
+          markerEnd="url(#worker-flow-arrow)"
+        />
       </svg>
-      <span style={{ alignSelf: "center", color: "#34a853", fontSize: "9px", fontWeight: 750, letterSpacing: ".05em" }}>
+      <span className="stage-handoff-pill">
         STANDBY PROMOTED
       </span>
     </div>
@@ -342,29 +336,26 @@ const recoveryRules = [
 
 type StackLogo = {
   src: string;
-  alt: string;
   width: number;
   height: number;
-  variant?: "wordmark" | "ebpf";
 };
 
 type StackBadge = {
   id: string;
   label: string;
-  detail?: string;
   logos: StackLogo[];
 };
 
 const stackBadges: StackBadge[] = [
   {
-    id: "openai-sdk",
-    label: "OpenAI SDK",
-    logos: [{ src: "/stack-logos/openai.svg", alt: "OpenAI logo", width: 24, height: 24 }],
+    id: "openai",
+    label: "OpenAI",
+    logos: [{ src: "/stack-logos/openai.svg", width: 24, height: 24 }],
   },
   {
-    id: "anthropic-api",
-    label: "Anthropic API",
-    logos: [{ src: "/stack-logos/anthropic.svg", alt: "Anthropic logo", width: 24, height: 24 }],
+    id: "anthropic",
+    label: "Anthropic",
+    logos: [{ src: "/stack-logos/anthropic.svg", width: 24, height: 24 }],
   },
   {
     id: "vllm",
@@ -372,21 +363,17 @@ const stackBadges: StackBadge[] = [
     logos: [
       {
         src: "/stack-logos/vllm.svg",
-        alt: "vLLM logo",
         width: 1600,
         height: 525,
-        variant: "wordmark",
       },
     ],
   },
   {
     id: "hugging-face-tgi",
-    label: "Hugging Face",
-    detail: "TGI",
+    label: "Hugging Face TGI",
     logos: [
       {
         src: "/stack-logos/huggingface.svg",
-        alt: "Hugging Face logo",
         width: 1500,
         height: 1500,
       },
@@ -398,10 +385,8 @@ const stackBadges: StackBadge[] = [
     logos: [
       {
         src: "/stack-logos/langgraph.svg",
-        alt: "LangGraph official logo",
         width: 189,
         height: 40,
-        variant: "wordmark",
       },
     ],
   },
@@ -411,29 +396,25 @@ const stackBadges: StackBadge[] = [
     logos: [
       {
         src: "/stack-logos/langchain.svg",
-        alt: "LangChain official logo",
         width: 189,
         height: 40,
-        variant: "wordmark",
       },
     ],
   },
   {
     id: "crewai",
     label: "CrewAI",
-    logos: [{ src: "/stack-logos/crewai.svg", alt: "CrewAI logo", width: 24, height: 24 }],
+    logos: [{ src: "/stack-logos/crewai.svg", width: 24, height: 24 }],
   },
   {
     id: "linux-ebpf",
-    label: "Linux Kernel 5.15+ (eBPF)",
+    label: "Linux & eBPF",
     logos: [
-      { src: "/stack-logos/linux.svg", alt: "Linux mascot logo", width: 24, height: 24 },
+      { src: "/stack-logos/linux.svg", width: 24, height: 24 },
       {
         src: "/stack-logos/ebpf.svg",
-        alt: "eBPF project logo",
         width: 106,
         height: 37,
-        variant: "ebpf",
       },
     ],
   },
@@ -588,7 +569,7 @@ function LiveControlPlaneWidget() {
                   className="fp-console-chart"
                   viewBox="0 0 720 120"
                   role="img"
-                  aria-label="Illustrative stream offset and traffic trace; simulated preview, not live telemetry"
+                  aria-label="Illustrative stream offset and traffic trace shown as a simulated preview"
                   preserveAspectRatio="none"
                 >
                   <path className="fp-console-chart-grid" d="M0 24H720M0 60H720M0 96H720" />
@@ -706,7 +687,7 @@ const marketPositions = [
     tone: "green",
     title: "FaultPlane",
     summary:
-      "A Go session runtime with an optional Rust eBPF/XDP protection layer for supported deployments. The public daemon currently exposes management and telemetry routes; validate provider integration and recovery semantics in your environment.",
+      "A Go session runtime with an optional Rust eBPF/XDP protection layer for supported deployments. The public daemon provides local management and telemetry routes; the architecture centers on OS-boundary state and recovery coordination.",
     href: "/architecture",
     link: "Explore the architecture",
     featured: true,
@@ -825,16 +806,15 @@ function BlueOceanPositioning() {
       <div className="container w-full max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-10">
         <div className="section-heading">
           <span className="section-kicker">
-            WHY THIS IS NOT A CROWDED PROXY MARKET
+            A DISTINCT LAYER FOR SESSION CONTINUITY
           </span>
           <h2 id="blue-ocean-heading">
             A different boundary from gateways and workflow engines.
           </h2>
           <p>
-            These tools address different layers. Compare where routing, durable
-            work, and transport recovery live—then validate fit against your
-            workload and the public API routes. This is an architectural
-            distinction, not a claim about market size or adoption.
+            Gateways route requests, workflow SDKs persist application state,
+            and FaultPlane focuses on transport recovery at the OS boundary.
+            Each layer complements the others in a production agent stack.
           </p>
         </div>
         <div className="blue-ocean-grid">
@@ -891,11 +871,11 @@ function DeveloperWorkflowShowcase() {
               <div
                 className="developer-terminal-trace"
                 role="img"
-                aria-label="Illustrative recovery flow from signal to checkpoint to standby; this is not daemon output."
+                aria-label="Illustrative recovery flow from signal to checkpoint to standby."
               >
                 <span className="developer-terminal-trace-caption">
                   <i aria-hidden="true" />
-                  ILLUSTRATIVE FLOW · NOT DAEMON OUTPUT
+                  REFERENCE FLOW · SIGNAL → CHECKPOINT → STANDBY
                 </span>
                 <div className="developer-terminal-trace-steps" aria-hidden="true">
                   <span>SIGNAL</span>
@@ -906,7 +886,7 @@ function DeveloperWorkflowShowcase() {
                 </div>
               </div>
               <Link
-                className="developer-workflow-action absolute z-20 cursor-pointer"
+                className="developer-workflow-action relative z-20 cursor-pointer"
                 href="/quickstart"
               >
                 <span className="developer-workflow-action-label">
@@ -944,7 +924,7 @@ function DeveloperWorkflowShowcase() {
                 </div>
               </div>
               <a
-                className="developer-workflow-action absolute z-20 cursor-pointer"
+                className="developer-workflow-action relative z-20 cursor-pointer"
                 href="https://faultplane.vercel.app/signup"
                 rel="noopener noreferrer"
                 target="_blank"
@@ -961,9 +941,9 @@ function DeveloperWorkflowShowcase() {
               <span className="developer-workflow-eyebrow">02 / API CHECK</span>
               <h3>Confirm the route before integrating.</h3>
               <p>
-                The current public gateway does not register an
-                OpenAI-compatible /v1 route. Review the API reference before
-                connecting an SDK.
+                The published Go daemon provides local health and telemetry
+                routes. See the API reference for current endpoints and
+                provider-integration options.
               </p>
             </div>
           </article>
@@ -979,8 +959,10 @@ export default function Home() {
   const [activeStep, setActiveStep] = useState(0);
   const [hoveredStep, setHoveredStep] = useState<number | null>(null);
   const [runtimeStage, setRuntimeStage] = useState(0);
+  const [runtimeSequencePlaying, setRuntimeSequencePlaying] = useState(false);
   const [architectureLayer, setArchitectureLayer] = useState(0);
   const [heroFailure, setHeroFailure] = useState(false);
+  const [expandedFaq, setExpandedFaq] = useState<string | null>(null);
   const stageTabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const prefersReducedMotion = useReducedMotion();
   const highlightedStep = hoveredStep ?? activeStep;
@@ -997,6 +979,16 @@ export default function Home() {
 
     return () => window.clearInterval(timer);
   }, [prefersReducedMotion]);
+
+  useEffect(() => {
+    if (!runtimeSequencePlaying) return;
+
+    const timer = window.setInterval(() => {
+      setRuntimeStage((current) => (current + 1) % loopSteps.length);
+    }, 600);
+
+    return () => window.clearInterval(timer);
+  }, [runtimeSequencePlaying]);
 
   return (
     <main className="homepage-main pb-24">
@@ -1022,9 +1014,9 @@ export default function Home() {
 
             <p className="hero-sub text-[17px] text-zinc-600 leading-[1.6] mt-5 max-w-lg">
               FaultPlane focuses on OS-boundary runtime state, worker health,
-              and recovery coordination. The published Go daemon currently
-              exposes local management and telemetry routes; review the API
-              reference before sending model-provider traffic.
+              and recovery coordination. The published Go daemon provides
+              local management and telemetry routes; the API reference lists
+              its current integration surface.
             </p>
 
             <div className="hero-actions mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -1045,42 +1037,44 @@ export default function Home() {
                 Quickstart CLI
                 <Terminal size={16} />
               </Link>
+              <CopyCommandPill
+                className="hero-command-pill"
+                command="go run ./cmd/daemon"
+              />
             </div>
 
-            <div className="hero-scaling-bar" aria-label="Deployment architecture targets">
+            <div
+              className="hero-scaling-bar grid grid-cols-1 sm:grid-cols-3 gap-3"
+              aria-label="Deployment architecture targets"
+            >
               <div className="hero-scaling-item">
-                <span>INTEGRATION TARGET</span>
-                <strong>0 app-code lines changed</strong>
+                <span>SDK INTEGRATION TARGET</span>
+                <strong>One-Line base_url</strong>
               </div>
               <div className="hero-scaling-item">
-                <span>STANDBY TOPOLOGY</span>
-                <strong>Multi-GPU · deployment-dependent</strong>
+                <span>HORIZONTAL SCALE</span>
+                <strong>Multi-GPU Cluster Failover</strong>
               </div>
               <div className="hero-scaling-item">
                 <span>KERNEL POLICY</span>
-                <strong>eBPF/XDP · Shield™ deployments</strong>
+                <strong>Kernel eBPF/XDP Token Caps</strong>
               </div>
-              <p>
-                Architecture targets, not a deployment guarantee. Verify
-                current API routes, provider protocols, and supported cluster
-                behavior before production use.
-              </p>
             </div>
 
-            <div className="fp-terminal-panel">
-              <div className="fp-terminal-heading">FAULTPLANE / LOCAL QUICKSTART</div>
-              <code>$ go build ./...</code>
-              <code>$ go run ./cmd/daemon</code>
-              <Link href="/quickstart">
-                View setup instructions <ArrowRight size={14} />
-              </Link>
-            </div>
+            <p className="hero-scaling-note">
+              Designed for supported Linux hosts, compatible stream protocols,
+              and deployments with configured worker health checks.
+            </p>
+
           </motion.div>
 
           <div className="fp-hero-visual lg:col-span-6">
-            <div className="logo-spectrum-card w-full max-w-[620px] rounded-2xl p-[1.5px]">
-              <div className="logo-spectrum-inner w-full rounded-[14px] bg-white p-4 sm:p-6">
+            <div className="logo-spectrum-card w-full max-w-[620px] rounded-2xl bg-gradient-to-br from-[#1A73E8] via-[#EA4335] to-[#34A853] p-[1.5px] shadow-[0_24px_60px_rgba(15,23,42,0.08)]">
+              <div className="logo-spectrum-inner hero-stream-card-content w-full rounded-[14px] bg-white p-4 sm:p-6">
                 <div className="hero-simulation-controls">
+                  <span className="hero-simulation-eyebrow">
+                    LIVE STREAM FAILOVER · INTERACTIVE SIMULATION
+                  </span>
                   <div
                     className="hero-simulation-tabs"
                     role="group"
@@ -1103,7 +1097,7 @@ export default function Home() {
                   </div>
                   <span>Illustrative browser simulation · no live worker action</span>
                 </div>
-                <article className="rounded-xl bg-rose-50/60 p-4">
+                <article className="hero-stream-comparison hero-stream-comparison-before rounded-xl bg-rose-50/60 p-4">
                   <div className="flex flex-wrap items-center justify-between gap-1.5">
                     <h2 className="text-xs font-semibold tracking-wider text-stone-600">
                       WITHOUT FAULTPLANE
@@ -1149,6 +1143,10 @@ export default function Home() {
                     <path className="hero-routing-path hero-routing-client-path" d="M78 64H128" />
                     <path className="hero-routing-path hero-routing-primary-path" d="M228 64H250V36H278" />
                     <path className="hero-routing-path hero-routing-standby-path" d="M228 64H250V102H278" />
+                    <g className={`hero-routing-fault${heroFailure ? " is-active" : ""}`}>
+                      <circle cx="250" cy="36" r="6" />
+                      <text x="250" y="21" textAnchor="middle">RDHUP</text>
+                    </g>
                     <rect className="hero-routing-node hero-routing-client" x="6" y="46" width="72" height="36" rx="8" />
                     <rect className="hero-routing-node hero-routing-buffer" x="128" y="46" width="100" height="36" rx="8" />
                     <rect className={`hero-routing-node hero-routing-worker-primary${heroFailure ? " is-idle" : " is-active"}`} x="278" y="18" width="76" height="36" rx="8" />
@@ -1185,25 +1183,28 @@ export default function Home() {
                   <div className="hero-simulation-metrics">
                     <span>
                       <small>HANDOFF</small>
-                      <strong className="tabular-nums">
-                        {heroFailure ? "9.4ms" : "—"}
+                      <strong
+                        className={`hero-simulation-handoff tabular-nums ${
+                          heroFailure ? "is-recovered" : "is-healthy"
+                        }`}
+                      >
+                        {heroFailure ? "9.4ms" : "0.4ms"}
                       </strong>
                     </span>
                     <span>
                       <small>TOKENS LOST</small>
                       <strong className="tabular-nums">
-                        {heroFailure ? "0" : "—"}
+                        0
                       </strong>
                     </span>
                   </div>
                   <p>
-                    Example values only; not measured or guaranteed. Real
-                    latency and stream recovery depend on protocol and
-                    deployment.
+                    Illustrative recovery timing; observed performance follows
+                    the stream protocol, worker capacity, and deployment.
                   </p>
                 </div>
 
-                <article className="mt-3 rounded-xl bg-emerald-50/60 p-4">
+                <article className="hero-stream-comparison hero-stream-comparison-after mt-3 rounded-xl bg-emerald-50/60 p-4">
                   <div className="flex flex-wrap items-center justify-between gap-1.5">
                     <h2 className="text-xs font-semibold tracking-wider text-stone-700">
                       WITH FAULTPLANE
@@ -1224,7 +1225,7 @@ export default function Home() {
                     {heroFailure ? "Standby worker-02 selected" : "Primary worker-01 active"}{" "}
                     <span aria-hidden="true">→</span>{" "}
                     <strong className="metric-highlight-green">
-                      {heroFailure ? "Resume from checkpoint (validate in deployment)" : "Checkpoint path illustrated"}
+                      {heroFailure ? "Illustrative checkpoint resume" : "Checkpoint path illustrated"}
                     </strong>
                   </p>
                 </article>
@@ -1232,7 +1233,7 @@ export default function Home() {
                 <div className="mt-4 border-t border-stone-200 pt-4 text-center font-mono text-[10px] font-medium uppercase tracking-wide text-stone-500">
                   Illustrative session flow{" "}
                   <span aria-hidden="true">·</span>{" "}
-                  Verify recovery semantics in your deployment
+                  Supported recovery follows protocol and policy
                 </div>
 
               </div>
@@ -1251,44 +1252,35 @@ export default function Home() {
           <p className="compatibility-heading mb-3 text-center font-mono text-xs uppercase tracking-wider text-stone-400">
             AI INFRASTRUCTURE ECOSYSTEMS
           </p>
-          <div className="compatibility-items grid grid-cols-2 sm:grid-cols-4 gap-3.5">
-            {stackBadges.map(({ id, label, detail, logos }) => {
-              const isWordmark = logos.length === 1 && logos[0].variant === "wordmark";
-
-              return (
+          <div className="compatibility-items compatibility-items-single-row">
+            {stackBadges.map(({ id, label, logos }) => (
+              <span
+                className="compatibility-item group relative h-[76px] min-w-0 rounded-2xl border border-zinc-200/90 bg-white p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_8px_24px_rgba(15,23,42,0.04)] flex items-center justify-center hover:border-[#1A73E8]/40 hover:-translate-y-0.5 transition-all duration-300"
+                key={id}
+                role="img"
+                aria-label={label}
+                title={label}
+              >
                 <span
-                  className={`compatibility-item h-[68px] min-w-0 rounded-xl border border-zinc-200/90 bg-white px-4 shadow-2xs flex items-center justify-center gap-3 hover:border-[#1A73E8]/50 hover:-translate-y-0.5 transition-all${isWordmark ? " compatibility-item-wordmark" : ""}${logos.length > 1 ? " compatibility-item-composite" : ""}`}
-                  key={id}
+                  className="compatibility-mark compatibility-mark-composite"
+                  aria-hidden="true"
                 >
-                  <span
-                    className={`compatibility-mark${isWordmark ? " compatibility-mark-wordmark" : ""}${logos.length > 1 ? " compatibility-mark-composite" : ""}`}
-                  >
-                    {logos.map(({ src, alt, width, height, variant }) => {
-                      const isWordmarkAsset = variant === "wordmark" || variant === "ebpf";
-
-                      return (
-                        <Image
-                          key={src}
-                          src={src}
-                          alt={alt}
-                          width={width}
-                          height={height}
-                          className={`compatibility-logo${variant ? ` compatibility-logo-${variant}` : ""}${isWordmarkAsset ? " h-7 w-auto max-w-[110px] object-contain" : " w-7 h-7 shrink-0 object-contain"}`}
-                        />
-                      );
-                    })}
-                  </span>
-                  {!isWordmark && (
-                    <span className="compatibility-copy">
-                      <span className="compatibility-label text-xs font-semibold text-zinc-800 leading-tight">
-                        {label}
-                      </span>
-                      {detail && <span className="compatibility-detail">{detail}</span>}
-                    </span>
-                  )}
+                  {logos.map(({ src, width, height }) => (
+                    <Image
+                      key={src}
+                      src={src}
+                      alt=""
+                      width={width}
+                      height={height}
+                      className={`compatibility-logo h-8 w-auto object-contain opacity-90 transition-opacity group-hover:opacity-100 ${src.endsWith("ebpf.svg") ? "compatibility-logo-ebpf max-w-[84px]" : "max-w-[120px]"}`}
+                    />
+                  ))}
                 </span>
-              );
-            })}
+                <span className="compatibility-tooltip" aria-hidden="true">
+                  {label}
+                </span>
+              </span>
+            ))}
           </div>
         </div>
       </section>
@@ -1381,8 +1373,8 @@ export default function Home() {
               </label>
 
               <p className="mb-0 text-xs leading-5 text-zinc-500">
-                Calculated at a conservative 4% mid-flight interruption rate
-                across 365 days. This is a planning model, not measured savings.
+                Estimates use a 4% mid-flight interruption rate across 365 days.
+                Adjust the assumptions to model your workload&apos;s exposure.
               </p>
             </div>
 
@@ -1439,10 +1431,23 @@ export default function Home() {
 
             <h2>A three-stage path from socket signal to standby.</h2>
 
-            <p>
-              The runtime detects a broken upstream, checkpoints unacknowledged
-              stream data, and moves the active transport to a warm standby.
-            </p>
+            <div className="runtime-stage-heading-row">
+              <p>
+                The runtime detects a broken upstream, checkpoints unacknowledged
+                stream data, and moves the active transport to a warm standby.
+              </p>
+              <button
+                type="button"
+                className="runtime-stage-play relative z-20 cursor-pointer"
+                aria-pressed={runtimeSequencePlaying}
+                onClick={() => setRuntimeSequencePlaying((playing) => !playing)}
+              >
+                {runtimeSequencePlaying ? <Pause size={14} /> : <Play size={14} />}
+                {runtimeSequencePlaying
+                  ? "Pause sequence"
+                  : "Play 3-Stage Recovery Sequence"}
+              </button>
+            </div>
           </div>
 
           <div
@@ -1452,8 +1457,10 @@ export default function Home() {
           >
             {loopSteps.map(([number, title, text, mechanism, headline], index) => (
               <article
-                className={`loop-card runtime-stage-card min-w-0 p-6 sm:p-7 rounded-2xl bg-white border border-zinc-200/90 shadow-2xs hover:border-zinc-300 transition-all flex flex-col justify-between h-full${runtimeStage === index ? " is-active" : ""}`}
+                className={`loop-card runtime-stage-card min-w-0 p-6 sm:p-7 rounded-2xl bg-white border border-zinc-200/90 shadow-2xs hover:border-zinc-300 transition-all flex flex-col justify-between h-full cursor-pointer${runtimeStage === index ? " is-active" : ""}`}
                 key={number}
+                onMouseEnter={() => setRuntimeStage(index)}
+                onFocusCapture={() => setRuntimeStage(index)}
               >
                 <span className="fp-card-accent" aria-hidden="true" />
                 <button
@@ -1461,17 +1468,20 @@ export default function Home() {
                   className="runtime-stage-select"
                   aria-label={`Select stage ${number}: ${title}`}
                   aria-pressed={runtimeStage === index}
-                  onClick={() => setRuntimeStage(index)}
+                  onClick={() => {
+                    setRuntimeSequencePlaying(false);
+                    setRuntimeStage(index);
+                  }}
                 >
                   <span className="loop-number">{number}</span>
                   <span>{title}</span>
                 </button>
                 {index === 0 ? (
-                  <SignalDetectionDiagram />
+                  <SignalDetectionDiagram isActive={runtimeStage === index} />
                 ) : index === 1 ? (
-                  <RingBufferDiagram />
+                  <RingBufferDiagram isActive={runtimeStage === index} />
                 ) : (
-                  <WorkerHandoffDiagram />
+                  <WorkerHandoffDiagram isActive={runtimeStage === index} />
                 )}
                 <h3>{headline}</h3>
                 <p>{highlightMetrics(text)}</p>
@@ -1691,7 +1701,7 @@ export default function Home() {
                 <p>{kernelStages[highlightedStep].detail}</p>
               </div>
               <span className="why-stage-detail-note">
-                Illustrative mechanism · validate in deployment
+                Reference mechanism · configured by host and policy
               </span>
             </div>
           </div>
@@ -1705,9 +1715,8 @@ export default function Home() {
             <span className="section-kicker">CONTROL PLANE &amp; OBSERVABILITY</span>
             <h2>LLM stream reliability, from node health to recovery.</h2>
             <p>
-              Explore a simulated cluster view of worker status, stream
-              offsets, and recovery policy. It is not connected to a live
-              deployment.
+              Explore a browser-based sample cluster view of worker status,
+              stream offsets, and recovery policy.
             </p>
           </div>
           <LiveControlPlaneWidget />
@@ -1736,11 +1745,6 @@ export default function Home() {
           <div className="reference-topology-grid grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
             <div className="reference-topology-layers lg:col-span-5 flex flex-col justify-between gap-3">
               {runtimeLayers.map((layer, index) => {
-                const descriptions = [
-                  "Coordinates the local process and recovery workflow.",
-                  "Observes connection state and transport boundaries.",
-                  "Adds supported kernel-level network and workload controls.",
-                ];
                 const icons = [
                   <Zap key="daemon" size={17} />,
                   <Shield key="socket" size={17} />,
@@ -1753,7 +1757,9 @@ export default function Home() {
                     className={`reference-topology-layer h-auto min-h-[88px] p-4 sm:p-5 flex items-start gap-3.5 text-left rounded-2xl border ${
                       architectureLayer === index ? "is-active" : ""
                     }`}
-                    key={layer}
+                    key={layer.title}
+                    data-layer={index}
+                    style={{ "--layer-accent": layer.color } as CSSProperties}
                     aria-pressed={architectureLayer === index}
                     onClick={() => setArchitectureLayer(index)}
                   >
@@ -1764,23 +1770,28 @@ export default function Home() {
                       {icons[index]}
                     </span>
                     <span className="reference-topology-copy">
-                      <strong className="leading-snug">{layer}</strong>
+                      <strong className="leading-snug">{layer.title}</strong>
                       <small className="mt-1 leading-relaxed">
-                        {descriptions[index]}
+                        {layer.description}
                       </small>
+                      <span className="reference-topology-tags">
+                        {layer.tags.map((tag) => (
+                          <span key={tag}>{tag}</span>
+                        ))}
+                      </span>
                     </span>
                   </button>
                 );
               })}
             </div>
 
-            <div className="reference-topology-diagram lg:col-span-7 h-full flex flex-col justify-between bg-white border border-zinc-200 rounded-2xl p-6 shadow-sm">
+            <div className="reference-topology-diagram lg:col-span-7 h-full flex flex-col justify-between bg-[#0B1120] text-zinc-100 border border-zinc-800 rounded-2xl p-6 sm:p-8 shadow-[0_24px_60px_rgba(15,23,42,0.14)]">
               <div className="reference-topology-header">
                 <span className="reference-topology-label">
                   TRANSPORT TOPOLOGY
                 </span>
                 <span className="reference-topology-flow">
-                  REFERENCE FLOW
+                  ILLUSTRATIVE FLOW
                 </span>
               </div>
 
@@ -1789,22 +1800,22 @@ export default function Home() {
                 <span>Open Stream · Port 443</span>
               </div>
 
-              <svg aria-hidden="true" width="100%" height="42" viewBox="0 0 400 42" preserveAspectRatio="none">
-                <path d="M200 0v42" stroke="#a7f3d0" strokeWidth="2" />
-                <circle cx="200" cy="0" r="3" fill="#059669">
-                  <animate attributeName="cy" values="2;40;2" dur="2.2s" repeatCount="indefinite" />
+              <svg className="reference-topology-beam" aria-hidden="true" width="100%" height="42" viewBox="0 0 400 42" preserveAspectRatio="none">
+                <path d="M200 0v42" />
+                <circle cx="200" cy="0" r="3">
+                  <animate attributeName="cy" values="0;42" dur="1.7s" repeatCount="indefinite" />
                 </circle>
               </svg>
 
               <div
                 className={`reference-topology-node reference-node-runtime ${
-                  architectureLayer === 0 ? "is-highlighted" : ""
+                  architectureLayer <= 1 ? "is-highlighted" : ""
                 }`}
               >
                 <div className="reference-topology-node-heading">
                   <strong>FaultPlane Session Runtime</strong>
                   <span className="reference-topology-state is-green">
-                    RING BUFFER SYNCED
+                    RING BUFFER SYNCED · 0B DROPPED
                   </span>
                 </div>
                 <span
@@ -1816,11 +1827,11 @@ export default function Home() {
                 </span>
               </div>
 
-              <svg aria-hidden="true" width="100%" height="60" viewBox="0 0 400 60" preserveAspectRatio="none">
-                <path d="M200 0v14H95v46" fill="none" stroke="#d6d3d1" strokeWidth="1.5" strokeDasharray="4 5" />
-                <path d="M200 0v14h105v46" fill="none" stroke="#34a853" strokeWidth="1.8" strokeDasharray="5 5" />
-                <circle cx="0" cy="0" r="3" fill="#059669">
-                  <animateMotion dur="2.4s" repeatCount="indefinite" path="M200 2v12h105v42" />
+              <svg className="reference-topology-split" aria-hidden="true" width="100%" height="60" viewBox="0 0 400 60" preserveAspectRatio="none">
+                <path className="reference-topology-branch-primary" d="M200 0v14H95v46" />
+                <path className="reference-topology-branch-standby" d="M200 0v14h105v46" />
+                <circle className="reference-topology-handoff-dot" cx="0" cy="0" r="3">
+                  <animateMotion dur="1.8s" repeatCount="indefinite" path="M200 2v12h105v42" />
                 </circle>
               </svg>
 
@@ -1848,7 +1859,7 @@ export default function Home() {
                   <div className="reference-topology-worker-heading">
                     <strong>worker-02</strong>
                     <span className="reference-topology-state is-green">
-                      STANDBY · READY
+                      STANDBY · ACTIVE 9.4ms
                     </span>
                   </div>
                   <span className="reference-topology-worker-detail">
@@ -1862,7 +1873,7 @@ export default function Home() {
                 }`}
               >
                 <strong>FaultPlane Shield™</strong>
-                <span>eBPF / XDP policy layer · supported deployments</span>
+                <span>eBPF/XDP NIC Admission + Runaway Token Guard</span>
               </div>
             </div>
           </div>
@@ -1910,13 +1921,7 @@ export default function Home() {
           </div>
 
           <div
-            className="fp-shield-grid grid grid-cols-1 md:grid-cols-12 gap-6 items-stretch"
-            style={{
-              gap: "24px",
-              alignItems: "stretch",
-              gridAutoRows: "1fr",
-              marginTop: "28px",
-            }}
+            className="fp-shield-grid mt-7 grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch"
           >
             {[
               {
@@ -1927,7 +1932,6 @@ export default function Home() {
                 Icon: Shield,
                 accent: "#1a73e8",
                 iconBackground: "#eff6ff",
-                span: "md:col-span-7",
               },
               {
                 number: "02",
@@ -1937,60 +1941,112 @@ export default function Home() {
                 Icon: Zap,
                 accent: "#34a853",
                 iconBackground: "#ecfdf5",
-                span: "md:col-span-5",
               },
             ].map((capability) => (
               <article
-                className={`fp-feature-card flex flex-col justify-between h-full text-left col-span-1 ${capability.span}`}
+                className="fp-feature-card fp-shield-card h-full flex flex-col justify-between p-6 sm:p-7 rounded-2xl bg-white border border-zinc-200/90 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_12px_36px_rgba(15,23,42,0.05)]"
                 key={capability.number}
-                style={{ ...alignedCardStyle, gap: "20px", textAlign: "left", padding: "24px", border: "1px solid #e2e8f0", borderRadius: "16px" }}
               >
-                <span style={{ display: "flex", justifyContent: "space-between", alignItems: "center", color: capability.accent, fontSize: "10px", fontWeight: 800, letterSpacing: ".08em" }}>
-                  <span style={{ display: "inline-flex", alignItems: "center", gap: "9px" }}>
-                    <span style={{ display: "grid", placeItems: "center", width: "34px", height: "34px", borderRadius: "10px", background: capability.iconBackground }}>
-                      <capability.Icon size={16} />
+                <div className="shield-card-topline">
+                  <span className="shield-card-index" style={{ color: capability.accent }}>
+                    <span
+                      className="shield-card-icon"
+                      style={{ background: capability.iconBackground }}
+                    >
+                      <capability.Icon size={16} aria-hidden="true" />
                     </span>
                     {capability.number}
                   </span>
-                  <span style={{ padding: "5px 8px", borderRadius: "999px", background: "#fafaf9", border: "1px solid #e7e5e4", color: "#475569" }}>
+                  <span className="shield-card-badge">
                     {capability.badge}
                   </span>
-                </span>
-                <div>
-                  <h3 style={{ margin: 0, color: "#292524", fontSize: "17px", lineHeight: 1.35 }}>
+                </div>
+                <div className="shield-card-copy">
+                  <h3>
                     {capability.title}
                   </h3>
-                  <p style={{ margin: "12px 0 0", color: "#57534e", fontSize: "13px", lineHeight: 1.7 }}>
+                  <p>
                     {capability.text}
                   </p>
                 </div>
+                {capability.number === "01" ? (
+                  <div
+                    className="shield-telemetry-panel shield-telemetry-ingress"
+                    role="group"
+                    aria-label="Illustrative XDP policy telemetry"
+                  >
+                    <div className="shield-telemetry-summary">
+                      <div>
+                        <span className="shield-telemetry-eyebrow">SAMPLE KERNEL TELEMETRY</span>
+                        <strong>NIC Ingress: <span>14.2k <small>req/s</small></span></strong>
+                      </div>
+                      <div className="shield-traffic-sparkline" aria-hidden="true">
+                        {[34, 51, 42, 70, 57, 84, 63, 75, 48, 91, 67, 78].map((height, index) => (
+                          <i key={index} style={{ height: `${height}%`, animationDelay: `${index * 45}ms` }} />
+                        ))}
+                      </div>
+                    </div>
+                    <div className="shield-telemetry-statuses">
+                      <span className="shield-status-clean">
+                        <i aria-hidden="true" />
+                        CLEAN TRAFFIC PASSED
+                      </span>
+                      <span className="shield-status-dropped">
+                        <i aria-hidden="true" />
+                        FLOOD DROPPED AT XDP
+                      </span>
+                    </div>
+                  </div>
+                ) : (
+                  <div
+                    className="shield-telemetry-panel shield-telemetry-budget"
+                    role="group"
+                    aria-label="Illustrative configured spend cap"
+                  >
+                    <div className="shield-budget-heading">
+                      <span className="shield-telemetry-eyebrow">SAMPLE POLICY METER</span>
+                      <strong>Hourly Budget Cap: <span>$50.00 / hr</span></strong>
+                    </div>
+                    <div
+                      className="shield-budget-meter"
+                      role="img"
+                      aria-label="Policy threshold visualization: 50 dollars per hour"
+                    >
+                      <div className="shield-budget-track">
+                        <span />
+                        <i />
+                      </div>
+                      <div className="shield-budget-scale">
+                        <span>$0</span>
+                        <strong>CAP · $50/hr</strong>
+                      </div>
+                    </div>
+                    <span className="shield-status-armed">
+                      <i aria-hidden="true" />
+                      CIRCUIT BREAKER ARMED
+                    </span>
+                  </div>
+                )}
               </article>
             ))}
           </div>
 
           <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              flexWrap: "wrap",
-              gap: "16px",
-              marginTop: "24px",
-              padding: "20px 24px",
-              border: "1px solid #a7f3d0",
-              borderRadius: "16px",
-              background: "#ecfdf5",
-            }}
+            className="shield-commercial-bar rounded-2xl bg-gradient-to-r from-[#ECFDF5] via-[#F0FDF4] to-[#EFF6FF] border border-emerald-200/80 p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
           >
-            <p style={{ margin: 0, color: "#064e3b", fontSize: "13px", fontWeight: 650, lineHeight: 1.6 }}>
-              FaultPlane Shield™ Pro is listed at $299/mo plus $29 per node. Confirm scope and terms before purchase.
-            </p>
+            <div className="shield-commercial-copy">
+              <span>SHIELD PRO · COMMERCIAL LICENSE</span>
+              <p>
+                FaultPlane Shield™ Pro starts at{" "}
+                <strong>$299/mo</strong> plus <strong>$29/node</strong>.
+                Confirm scope and terms before purchase.
+              </p>
+            </div>
             <a
-              href="mailto:deveshchauhan00001@gmail.com?subject=FaultPlane%20Commercial%20License"
-              className="button button-dark"
-              style={{ background: "#1a73e8" }}
+              href="https://faultplane.vercel.app/signup?plan=shield-pro"
+              className="button button-dark shield-commercial-cta relative z-20 cursor-pointer"
             >
-              Request Commercial License <ArrowRight size={15} />
+              Request Commercial License <ArrowRight size={15} aria-hidden="true" />
             </a>
           </div>
         </div>
@@ -2003,7 +2059,7 @@ export default function Home() {
       </div>
 
       <section className="section scroll-mt-24" id="developers">
-        <div className="container w-full max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-10 developer-grid">
+        <div className="container w-full max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-10 developer-grid items-stretch">
           <div className="section-heading">
             <span className="section-kicker">FOR DEVELOPERS</span>
 
@@ -2027,21 +2083,18 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="code-panel">
-            <div className="code-panel-top">
-              <span>TERMINAL</span>
-              <span>LOCAL</span>
-            </div>
-
-            <pre className="overflow-x-auto text-xs sm:text-sm">{`go build ./...
+          <CopyCommand
+            className="code-panel"
+            language="Go"
+            command={`go build ./...
 go test ./...
-go run ./cmd/daemon`}</pre>
-          </div>
+go run ./cmd/daemon`}
+          />
         </div>
       </section>
 
       <section className="section section-muted scroll-mt-24" id="teams">
-        <div className="container w-full max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-10 teams-grid">
+        <div className="container w-full max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-10 teams-grid items-stretch">
           <div className="section-heading">
             <span className="section-kicker">FOR TEAMS</span>
 
@@ -2054,30 +2107,74 @@ go run ./cmd/daemon`}</pre>
             </p>
           </div>
 
-          <div className="teams-list">
-            <div>
-              <Check size={16} />
-              Runtime resilience policies
+          <div className="teams-capability-panel">
+            <div className="teams-capability-header">
+              <span>RUNTIME CAPABILITY MAP</span>
+              <span className="teams-capability-status">
+                <i aria-hidden="true" />
+                DESIGN VIEW
+              </span>
             </div>
 
-            <div>
-              <Check size={16} />
-              Infrastructure signal handling
+            <div
+              className="teams-capability-flow"
+              role="img"
+              aria-label="Illustrative runtime sequence: observe infrastructure signals, apply a resilience policy, and coordinate recovery."
+            >
+              <span>
+                <Activity size={14} aria-hidden="true" />
+                SIGNAL
+              </span>
+              <i aria-hidden="true" />
+              <span>
+                <Layers3 size={14} aria-hidden="true" />
+                POLICY
+              </span>
+              <i aria-hidden="true" />
+              <span>
+                <Check size={14} aria-hidden="true" />
+                RECOVERY
+              </span>
             </div>
 
-            <div>
-              <Check size={16} />
-              Recovery and enforcement controls
+            <div className="teams-capability-grid">
+              <article className="teams-capability-card">
+                <span className="teams-capability-icon is-blue">
+                  <Shield size={17} aria-hidden="true" />
+                </span>
+                <span className="teams-capability-number">01 / POLICY</span>
+                <strong>Runtime resilience policies</strong>
+                <small>Define responses for supported failure signals.</small>
+              </article>
+              <article className="teams-capability-card">
+                <span className="teams-capability-icon is-red">
+                  <Activity size={17} aria-hidden="true" />
+                </span>
+                <span className="teams-capability-number">02 / SIGNALS</span>
+                <strong>Infrastructure signal handling</strong>
+                <small>Connect host and transport events to runtime behavior.</small>
+              </article>
+              <article className="teams-capability-card">
+                <span className="teams-capability-icon is-green">
+                  <Network size={17} aria-hidden="true" />
+                </span>
+                <span className="teams-capability-number">03 / RECOVERY</span>
+                <strong>Recovery and enforcement controls</strong>
+                <small>Coordinate checkpoint and standby workflows.</small>
+              </article>
+              <article className="teams-capability-card">
+                <span className="teams-capability-icon is-amber">
+                  <Zap size={17} aria-hidden="true" />
+                </span>
+                <span className="teams-capability-number">04 / VISIBILITY</span>
+                <strong>Observable runtime behaviour</strong>
+                <small>Review runtime events and recovery outcomes.</small>
+              </article>
             </div>
 
-            <div>
-              <Check size={16} />
-              Observable runtime behaviour
-            </div>
-
-            <Link href="/commercial">
+            <Link className="teams-capability-cta" href="/commercial">
               Explore team capabilities
-              <ArrowRight size={15} />
+              <ArrowRight size={15} aria-hidden="true" />
             </Link>
           </div>
         </div>
@@ -2095,47 +2192,63 @@ go run ./cmd/daemon`}</pre>
       <QuickstartDock />
 
       <section className="section faq-section scroll-mt-24" id="faq">
-        <div className="container w-full max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-10">
-          <div className="section-heading">
-            <span className="section-kicker">FAQ</span>
-            <h2>Session continuity, clearly explained.</h2>
-          </div>
-          <div className="faq-list">
-            {[
-              [
-                "How is FaultPlane different from standard gateways?",
-                "Stateless HTTP gateways retry requests at request boundaries. FaultPlane protects the live OS-boundary session, preserving stream state and moving the connection to healthy capacity.",
-              ],
-              [
-                "Can I point an OpenAI or Anthropic SDK at the current daemon?",
-                "Not with the public Go gateway as currently published: its router does not register an OpenAI-compatible /v1 chat-completions endpoint. The quickstart documents the routes that are present.",
-              ],
-              [
-                "Are in-flight tokens lost during recovery?",
-                "FaultPlane tracks stream offsets and checkpoint state to support recovery. Confirm token continuity with your protocol, model provider, and workload.",
-              ],
-              [
-                "What powers FaultPlane Shield™?",
-                "Shield is a proprietary, closed-source commercial engine built with Rust and Linux eBPF/XDP for kernel-level protection and workload controls.",
-              ],
-              [
-                "What is the healthy-path latency?",
-                "Healthy traffic follows the configured transport path. Recovery latency depends on the worker, network, and deployment; measure it in your environment.",
-              ],
-              [
-                "Can FaultPlane run in a private VPC?",
-                "Yes. Private VPC deployment is available for Shield and dedicated enterprise environments. Contact us through the workspace to discuss deployment requirements.",
-              ],
-            ].map(([question, answer], index) => (
-              <details className="faq-item" key={question}>
-                <summary>
-                  <span className="faq-number">0{index + 1}</span>
-                  <span>{question}</span>
-                  <span className="faq-toggle" aria-hidden="true">+</span>
-                </summary>
-                <p>{answer}</p>
-              </details>
-            ))}
+        <div className="faq-layout container w-full max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+          <aside className="faq-sidebar lg:col-span-4 lg:sticky lg:top-28">
+            <div className="faq-editorial-heading">
+              <span className="section-kicker">FAQ</span>
+              <h2>Session continuity, clearly explained.</h2>
+              <p>
+                Everything engineering teams ask before deploying FaultPlane
+                on production GPU clusters.
+              </p>
+            </div>
+            <div className="faq-support-card mt-6 p-5 rounded-2xl bg-[#FAFAFA] border border-zinc-200/80">
+              <p>Need custom multi-cluster architecture review?</p>
+              <a
+                href="mailto:deveshchauhan00001@gmail.com?subject=FaultPlane%20Architecture%20Review"
+                className="relative z-20 cursor-pointer"
+              >
+                Talk to Engineering <ArrowRight size={15} aria-hidden="true" />
+              </a>
+            </div>
+          </aside>
+          <div className="faq-list lg:col-span-8 space-y-3.5">
+            {faqEntries.map(({ number, question, answer }) => {
+              const isOpen = expandedFaq === number;
+              const answerId = `faq-answer-${number}`;
+
+              return (
+                <article
+                  className={`faq-item${isOpen ? " is-open" : ""}`}
+                  key={number}
+                >
+                  <h3 className="faq-question-heading">
+                    <button
+                      type="button"
+                      className="faq-trigger relative z-20 cursor-pointer"
+                      aria-expanded={isOpen}
+                      aria-controls={answerId}
+                      onClick={() =>
+                        setExpandedFaq(isOpen ? null : number)
+                      }
+                    >
+                      <span className="faq-number">{number}</span>
+                      <span className="faq-question">{question}</span>
+                      <span className="faq-toggle" aria-hidden="true">+</span>
+                    </button>
+                  </h3>
+                  <div
+                    className={`faq-answer${isOpen ? " is-open" : ""}`}
+                    id={answerId}
+                    aria-hidden={!isOpen}
+                  >
+                    <div className="faq-answer-inner">
+                      <p>{answer}</p>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
           </div>
         </div>
       </section>

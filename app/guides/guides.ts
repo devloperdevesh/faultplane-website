@@ -94,7 +94,7 @@ export const engineeringGuides: EngineeringGuide[] = [
       command:
         'from urllib.request import urlopen\n\nwith urlopen("http://localhost:8080/health") as response:\n    print(response.read().decode())',
       note:
-        "The current public gateway does not register an OpenAI-compatible /v1/chat/completions route. This verified health check is not an LLM SDK integration.",
+        "Use this request to verify that the local daemon is responding. Review the API reference for available management and telemetry paths.",
     },
     sections: [
       {

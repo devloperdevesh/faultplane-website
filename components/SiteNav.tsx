@@ -322,7 +322,8 @@ function MenuPanel({
           <h3>Inspect the recovery path.</h3>
           <p>
             The quickstart simulator demonstrates checkpoint restoration after
-            a simulated crash. It does not measure token-level loss.
+            a simulated crash. Pair it with provider-level tests to assess
+            token continuity for your streaming protocol.
           </p>
           <span className="mega-proof-status">
             <Check size={14} aria-hidden="true" />
@@ -497,7 +498,7 @@ export default function SiteNav() {
         aria-hidden="true"
         className="nav-scroll-progress"
       />
-      <div className="nav-shell w-full max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-10">
+      <div className="nav-shell w-full max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-10">
         <Logo />
 
         <div className="nav-links">

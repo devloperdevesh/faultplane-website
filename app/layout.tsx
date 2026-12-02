@@ -3,6 +3,8 @@ import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 
 const siteUrl = "https://faultplane-website.vercel.app";
+const siteDescription =
+  "FaultPlane pairs an Apache-2.0 Go session runtime with a commercial Rust eBPF/XDP protection layer, focusing on Linux socket health, checkpointing, and recovery coordination for AI workloads.";
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
@@ -13,6 +15,7 @@ const jetBrainsMono = JetBrains_Mono({
   subsets: ["latin"],
   variable: "--font-jetbrains-mono",
   display: "swap",
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -20,12 +23,12 @@ export const metadata: Metadata = {
 
   title: {
     default:
-      "FaultPlane — Zero-Code Failover & Live Session Continuity for AI Agents",
+      "FaultPlane — OS-Boundary Session Continuity for AI Agents",
     template: "%s | FaultPlane",
   },
 
   description:
-    "AI agent failover and LLM stream recovery through a zero-intrusion transport runtime, with Linux eBPF runtime protection. FaultPlane resumes live AI sessions without restarting agents or changing SDK code.",
+    siteDescription,
 
   applicationName: "FaultPlane",
 
@@ -81,9 +84,8 @@ export const metadata: Metadata = {
     url: "/",
     siteName: "FaultPlane",
     title:
-      "FaultPlane — Zero-Code Failover & Live Session Continuity for AI Agents",
-    description:
-      "AI agent failover and LLM stream recovery through a zero-intrusion transport runtime, with Linux eBPF runtime protection.",
+      "FaultPlane — OS-Boundary Session Continuity for AI Agents",
+    description: siteDescription,
     images: [
       {
         url: "/icon.png",
@@ -98,9 +100,8 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title:
-      "FaultPlane — Zero-Code Failover & Live Session Continuity for AI Agents",
-    description:
-      "AI agent failover and LLM stream recovery through a zero-intrusion transport runtime, with Linux eBPF runtime protection.",
+      "FaultPlane — OS-Boundary Session Continuity for AI Agents",
+    description: siteDescription,
     images: ["/icon.png"],
   },
 
@@ -135,8 +136,7 @@ const structuredData = {
       "@type": "WebSite",
       name: "FaultPlane",
       url: siteUrl,
-      description:
-        "AI agent failover and LLM stream recovery through a zero-intrusion transport runtime and Linux eBPF runtime protection.",
+      description: siteDescription,
     },
     {
       "@type": "SoftwareApplication",
@@ -144,8 +144,7 @@ const structuredData = {
       name: "FaultPlane",
       applicationCategory: "DeveloperApplication",
       operatingSystem: "Linux",
-      description:
-        "AI agent failover, LLM stream recovery, zero-intrusion transport runtime, and Linux eBPF runtime protection.",
+      description: siteDescription,
       url: siteUrl,
       publisher: { "@id": `${siteUrl}/#organization` },
       license: "https://www.apache.org/licenses/LICENSE-2.0",

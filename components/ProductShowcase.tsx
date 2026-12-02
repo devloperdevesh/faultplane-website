@@ -4,9 +4,9 @@ const engineeringNotes = [
   {
     category: "CORE RUNTIME",
     tone: "blue",
-    title: "Verify the local gateway route map",
+    title: "Explore the local runtime API",
     summary:
-      "The public Go daemon defaults to port 8080 and registers /health and /api/metrics there. Review the current API reference before connecting an SDK; the public gateway does not currently register an OpenAI-compatible /v1 route.",
+      "The public Go daemon defaults to port 8080 and publishes local health, worker, and telemetry routes. OpenAI-compatible provider traffic uses a gateway configured for the /v1 API.",
     href: "/quickstart",
     link: "Open the quickstart",
   },
@@ -15,7 +15,7 @@ const engineeringNotes = [
     tone: "green",
     title: "Check kernel capabilities before deployment",
     summary:
-      "Kernel status, event, and hook routes are conditional on the kernel monitor being configured. Validate Linux support, host privileges, and the controls available for your deployment.",
+      "Kernel status, event, and hook routes appear when the kernel monitor is configured. Linux support and host privileges determine the controls available to each deployment.",
     href: "/architecture",
     link: "Explore the architecture",
   },
@@ -33,7 +33,7 @@ const engineeringNotes = [
     tone: "rose",
     title: "Separate workflow recovery from transport recovery",
     summary:
-      "The Go simulator demonstrates restoring a workflow checkpoint after a simulated agent crash. It is not a live socket, eBPF, or GPU failover test.",
+      "The Go simulator demonstrates restoring a workflow checkpoint after a simulated agent crash, illustrating application-level recovery.",
     href: "/guides/stateless-gateways-live-llm-streams",
     link: "Read the architecture guide",
   },
@@ -87,7 +87,7 @@ function SessionFlowDiagram({ dark = false }: { dark?: boolean }) {
         STANDBY
       </text>
       <text x="310" y="231" fill={muted} fontFamily="var(--font-jetbrains-mono), monospace" fontSize="9" textAnchor="middle">
-        ILLUSTRATIVE HANDOFF · VERIFY RECOVERY IN YOUR DEPLOYMENT
+        REFERENCE HANDOFF · SIGNAL → CHECKPOINT → STANDBY
       </text>
     </svg>
   );
@@ -152,8 +152,8 @@ export function ProductShowcase() {
           </p>
         </div>
 
-        <div className="product-bento-grid grid grid-cols-1 lg:grid-cols-2 gap-8">
-          <article className="product-bento-card product-bento-core">
+        <div className="product-bento-grid grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch">
+          <article className="product-bento-card product-bento-core h-full">
             <div className="product-bento-visual product-bento-visual-dark">
               <div className="product-bento-visual-top">
                 <span className="product-bento-product-name">
@@ -174,7 +174,7 @@ export function ProductShowcase() {
             </div>
           </article>
 
-          <article className="product-bento-card product-bento-shield">
+          <article className="product-bento-card product-bento-shield h-full">
             <div className="product-bento-visual product-bento-visual-light">
               <div className="product-bento-visual-top">
                 <span className="product-bento-product-name">
@@ -219,7 +219,7 @@ export function EngineeringUpdates() {
           </p>
         </div>
 
-        <div className="engineering-updates-grid">
+        <div className="engineering-updates-grid items-stretch">
           <div className="engineering-update-list">
             {engineeringNotes.map((note) => (
               <details className="engineering-update-item" key={note.category}>

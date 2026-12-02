@@ -76,7 +76,7 @@ function GuideCardIllustration({ guide }: { guide: EngineeringGuide }) {
         </text>
         <path d="M32 245H608" stroke="#fff" strokeOpacity=".18" />
         <text className="guide-art-footnote" x="32" y="270">
-          RECOVERY DESIGN · VALIDATE IN YOUR DEPLOYMENT
+          RECOVERY DESIGN · DEPLOYMENT PATTERNS
         </text>
       </svg>
     );
@@ -219,9 +219,9 @@ export default function GuideCards({ showHeading = true }: GuideCardsProps) {
           <h2>Handpicked resources to help you get started.</h2>
         </div>
       )}
-      <div className="guide-cards-grid">
+      <div className="guide-cards-grid items-stretch">
         {engineeringGuides.map((guide) => (
-          <article className="guide-card" key={guide.slug}>
+          <article className="guide-card h-full" key={guide.slug}>
             <div className="guide-card-art rounded-2xl overflow-hidden mb-5">
               <GuideCardIllustration guide={guide} />
             </div>
@@ -239,7 +239,7 @@ export default function GuideCards({ showHeading = true }: GuideCardsProps) {
                 className="guide-card-link relative z-20 cursor-pointer transition-buttery"
                 href={`/guides/${guide.slug}`}
               >
-                <span>Read guide</span>
+                <span>Read the guide</span>
                 <span className="guide-card-link-icon">
                   <ArrowRight size={14} aria-hidden="true" />
                 </span>

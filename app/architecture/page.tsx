@@ -47,8 +47,8 @@ export default function Architecture() {
       <SiteNav />
 
       <main className="inner-page editorial-page">
-        <section className="inner-hero container max-w-6xl mx-auto px-6 scroll-mt-24">
-          <div className="section-label">HOW IT WORKS</div>
+        <section className="inner-hero page-hero-header container max-w-6xl mx-auto px-6 scroll-mt-24">
+          <div className="section-label page-hero-eyebrow">HOW IT WORKS</div>
           <h1>
             <span className="editorial-accent editorial-accent-blue">
               Stateful session

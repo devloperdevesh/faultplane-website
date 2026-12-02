@@ -102,19 +102,23 @@ export default async function GuidePage({ params }: GuidePageProps) {
           <Link className="guide-directory-link" href="/guides">
             All engineering guides
           </Link>
-          <div className="guide-article-meta">
-            <span>{guide.category}</span>
-            <span>{guide.readingTime}</span>
-            <span>Devesh Chauhan · Founder, FaultPlane</span>
-          </div>
-          <h1>
-            {renderGuideTitle(
-              guide.title,
-              guide.titleAccent,
-              guide.titleAccentTone,
-            )}
-          </h1>
-          <p className="guide-article-summary">{guide.summary}</p>
+          <header className="page-hero-header guide-article-header">
+            <span className="page-hero-eyebrow">
+              ENGINEERING GUIDE · {guide.category}
+            </span>
+            <div className="guide-article-meta">
+              <span>{guide.readingTime}</span>
+              <span>Devesh Chauhan · Founder, FaultPlane</span>
+            </div>
+            <h1>
+              {renderGuideTitle(
+                guide.title,
+                guide.titleAccent,
+                guide.titleAccentTone,
+              )}
+            </h1>
+            <p className="guide-article-summary">{guide.summary}</p>
+          </header>
           <div className="guide-article-layout">
             <nav className="guide-table-of-contents" aria-label="Table of contents">
               <strong>ON THIS PAGE</strong>

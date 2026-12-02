@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Check, Copy } from "lucide-react";
 import useCopyFeedback from "./useCopyFeedback";
+import { renderHighlightedCode } from "./CopyCommand";
 
 export default function PolicyGenerator() {
   const [spendLimit, setSpendLimit] = useState(50);
@@ -23,6 +24,8 @@ policy:
     );
   }
 
+  const copiedLabel = copied ? "✓ Copied" : "Copy example";
+
   return (
     <section className="policy-generator" aria-labelledby="policy-title">
       <div className="policy-generator-heading">
@@ -31,13 +34,13 @@ policy:
           Sketch a runtime policy.
         </h2>
         <p>
-          Adjust the example below to discuss policy choices with your team.
-          The current daemon reads environment configuration; it does not load
-          this YAML file as a runtime config.
+          Adjust the example below to plan spend caps and discuss policy
+          choices. Configure the current daemon through environment variables;
+          use the YAML output as a policy template for review or automation.
         </p>
       </div>
 
-      <div className="policy-generator-layout">
+      <div className="policy-generator-layout items-stretch">
         <div className="policy-generator-controls">
           <label>
             Maximum token spend (USD / hour)
@@ -75,21 +78,30 @@ policy:
         </div>
 
         <div className="policy-code-panel">
+          <div className="policy-code-toolbar">
+            <span className="policy-code-window-controls" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+            </span>
+            <span className="policy-code-language">YAML · Planning example</span>
+            <button
+              className={copied ? "is-copied" : ""}
+              type="button"
+              onClick={copyPolicy}
+              aria-label={copied ? "Policy copied" : "Copy policy example"}
+            >
+              {copied ? (
+                <Check size={14} aria-hidden="true" />
+              ) : (
+                <Copy size={14} aria-hidden="true" />
+              )}
+              {copiedLabel}
+            </button>
+          </div>
           <pre>
-            <code>{policy}</code>
+            <code>{renderHighlightedCode(policy)}</code>
           </pre>
-          <button
-            className={copied ? "is-copied" : ""}
-            type="button"
-            onClick={copyPolicy}
-          >
-            {copied ? (
-              <Check size={14} aria-hidden="true" />
-            ) : (
-              <Copy size={14} aria-hidden="true" />
-            )}
-            {copied ? "✓ Copied" : "Copy example"}
-          </button>
           <p aria-live="polite">{error || (copied ? "Policy copied." : "")}</p>
         </div>
       </div>

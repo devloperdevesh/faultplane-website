@@ -74,8 +74,10 @@ export default function DocsPage() {
     <>
       <SiteNav />
       <main className="docs-page docs-reference-page editorial-page">
-        <section className="docs-hero">
-          <span className="docs-eyebrow">FAULTPLANE / DOCUMENTATION</span>
+        <section className="docs-hero page-hero-header">
+          <span className="docs-eyebrow page-hero-eyebrow">
+            FAULTPLANE / DOCUMENTATION
+          </span>
           <h1>
             Documentation &amp;{" "}
             <span className="editorial-accent editorial-accent-red">
@@ -128,14 +130,13 @@ export default function DocsPage() {
           <h3 className="docs-api-subheading">Supabase-authenticated paths</h3>
           <RouteTable rows={authenticatedRoutes} />
           <p className="docs-api-note">
-            The current router does not register an OpenAI-compatible{" "}
-            <code>/v1/chat/completions</code> endpoint. Provider SDK examples
-            that assume one will not work against this daemon without a
-            compatible proxy implementation.
+            The public Go daemon provides local management and telemetry
+            routes. OpenAI-compatible SDK traffic uses a gateway configured
+            to expose <code>/v1/chat/completions</code>.
           </p>
         </section>
 
-        <section className="docs-section docs-resource-grid">
+        <section className="docs-section docs-resource-grid items-stretch">
           <Link href="/architecture">
             <span className="docs-eyebrow">DESIGN</span>
             <strong>Architecture</strong>

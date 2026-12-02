@@ -39,8 +39,8 @@ export function LossImpactExperience() {
             </p>
           </div>
 
-          <div className="loss-grid">
-            <div className="loss-controls">
+          <div className="loss-grid items-stretch">
+            <div className="loss-controls h-full">
               <label className="loss-field">
                 <span>Failures per month <strong>{failures}</strong></span>
                 <input type="range" min="1" max="30" value={failures}
@@ -63,7 +63,7 @@ export function LossImpactExperience() {
               </label>
             </div>
 
-            <div className="loss-result" aria-live="polite">
+            <div className="loss-result h-full" aria-live="polite">
               <span className="loss-result-label">ESTIMATED MONTHLY IMPACT</span>
               <motion.div
                 key={estimatedLoss}
@@ -96,8 +96,9 @@ export function LossImpactExperience() {
             <span className="section-kicker">FAILURE → RESPONSE</span>
             <h2>See the resilience control loop.</h2>
             <p>
-              An illustrative walkthrough of the concepts behind FaultPlane.
-              This animation is not a live production connection or benchmark.
+              An interactive walkthrough of FaultPlane&apos;s recovery concepts.
+              Scenario values are illustrative; observed performance follows
+              your workload and deployment.
             </p>
           </div>
 
@@ -106,13 +107,13 @@ export function LossImpactExperience() {
               <span>FAULTPLANE / LOSS-IMPACT SCENARIO</span>
               <span className="loss-demo-indicator"><span /> ANIMATED DEMO</span>
             </div>
-            <div className="loss-stage-grid">
+            <div className="loss-stage-grid items-stretch">
               {stages.map((stage, index) => {
                 const Icon = stage.icon;
                 return (
                   <motion.article
                     key={stage.title}
-                    className="loss-stage"
+                    className="loss-stage h-full flex flex-col justify-between"
                     initial={reducedMotion ? false : { opacity: 0.45, y: 12 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true, amount: 0.25 }}

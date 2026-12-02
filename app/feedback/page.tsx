@@ -25,9 +25,9 @@ export default function Feedback() {
           </p>
         </section>
 
-        <section className="feedback-grid scroll-mt-24">
+        <section className="feedback-grid items-stretch scroll-mt-24">
           <a
-            className="feedback-card"
+            className="feedback-card h-full flex flex-col justify-between"
             href="https://github.com/devloperdevesh/FaultPlane/issues"
             target="_blank"
             rel="noopener noreferrer"
@@ -39,7 +39,7 @@ export default function Feedback() {
           </a>
 
           <a
-            className="feedback-card"
+            className="feedback-card h-full flex flex-col justify-between"
             href="https://github.com/devloperdevesh/FaultPlane/issues"
             target="_blank"
             rel="noopener noreferrer"
@@ -50,7 +50,10 @@ export default function Feedback() {
             <b>Request a feature -&gt;</b>
           </a>
 
-          <Link href="/quickstart" className="feedback-card">
+          <Link
+            href="/quickstart"
+            className="feedback-card h-full flex flex-col justify-between"
+          >
             <span>03</span>
             <h2>Try the runtime</h2>
             <p>Run FaultPlane locally and tell us what you discover.</p>

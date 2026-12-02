@@ -1,6 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 
 type SimulationState =
   | "IDLE"
@@ -142,6 +147,27 @@ export default function FailureLabWorkspace() {
     return "var(--fp-muted)";
   };
 
+  const traceStages = [
+    ["Workload stream initialized", "Browser demo is standing by."],
+    ["Worker degradation detected", "Simulated transport fault observed."],
+    ["Recovery path evaluated", "Configured demo recovery is in progress."],
+    ["Stream marked resilient", "Simulated delivery returns to 100%."],
+  ];
+  const activeStageByState: Record<SimulationState, number> = {
+    IDLE: 0,
+    RUNNING: 0,
+    DEGRADED: 1,
+    RECOVERING: 2,
+    ACTIVE_RESILIENT: 3,
+  };
+  const completedStageByState: Record<SimulationState, number> = {
+    IDLE: -1,
+    RUNNING: -1,
+    DEGRADED: 0,
+    RECOVERING: 1,
+    ACTIVE_RESILIENT: 3,
+  };
+
   return (
     <section
       className="section section-muted scroll-mt-24"
@@ -183,11 +209,11 @@ export default function FailureLabWorkspace() {
         </div>
 
         <div
-          className="failure-lab-grid grid grid-cols-1 lg:grid-cols-12"
+          className="failure-lab-grid grid grid-cols-1 lg:grid-cols-12 items-stretch"
           style={{ gap: 20, alignItems: "stretch" }}
         >
           <div
-            className="lg:col-span-6"
+            className="lg:col-span-6 h-full flex flex-col justify-between"
             style={{
               minWidth: 0,
               background: "var(--fp-card, #fff)",
@@ -267,6 +293,7 @@ export default function FailureLabWorkspace() {
 
             <div style={{ margin: "18px 0 8px" }}>
               <div
+                className="h-full flex flex-col justify-between"
                 style={{
                   display: "flex",
                   justifyContent: "space-between",
@@ -353,6 +380,7 @@ export default function FailureLabWorkspace() {
           </div>
 
           <div
+            className="failure-lab-console"
             style={{
               minWidth: 0,
               background: "var(--fp-dark)",
@@ -367,6 +395,7 @@ export default function FailureLabWorkspace() {
             }}
           >
             <div
+              className="failure-lab-console-header"
               style={{
                 display: "flex",
                 flexWrap: "wrap",
@@ -378,12 +407,10 @@ export default function FailureLabWorkspace() {
                 borderBottom: "1px solid #263244",
               }}
             >
-              <span style={{ fontSize: 11 }}>
-                faultplane / failure-lab
+              <span className="failure-lab-console-title">
+                FAULTPLANE <span>/</span> FAILURE LAB
               </span>
-              <div
-                style={{ display: "flex", alignItems: "center", gap: 7 }}
-              >
+              <div className="failure-lab-console-state">
                 <span
                   style={{
                     width: 7,
@@ -393,42 +420,80 @@ export default function FailureLabWorkspace() {
                     display: "inline-block",
                   }}
                 />
-                    <span style={{ fontSize: 10, color: "#94a3b8" }}>
+                <span style={{ fontSize: 10, color: "#94a3b8" }}>
                   {simulationState}
                 </span>
               </div>
             </div>
 
+            <div className="failure-lab-console-section-label">
+              SIMULATED RECOVERY TRACE
+              <span>Browser scenario · no host process affected</span>
+            </div>
             <div
+              className="failure-lab-console-trace"
+              role="list"
+              aria-label="Simulated worker failure and recovery steps"
+            >
+              {traceStages.map(([title, detail], index) => {
+                const isComplete = index <= completedStageByState[simulationState];
+                const isActive =
+                  simulationState !== "ACTIVE_RESILIENT" &&
+                  index === activeStageByState[simulationState];
+                const stageClass = isComplete
+                  ? "is-complete"
+                  : isActive
+                    ? "is-active"
+                    : "is-waiting";
+                const stageStatus = isComplete
+                  ? "DONE"
+                  : isActive
+                    ? simulationState === "IDLE"
+                      ? "READY"
+                      : "LIVE"
+                    : "WAITING";
+
+                return (
+                  <div
+                    className={`failure-lab-trace-step ${stageClass}`}
+                    key={title}
+                    role="listitem"
+                  >
+                    <span className="failure-lab-trace-marker" aria-hidden="true" />
+                    <span className="failure-lab-trace-copy">
+                      <strong>{title}</strong>
+                      <small>{detail}</small>
+                    </span>
+                    <span className="failure-lab-trace-status">{stageStatus}</span>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div
+              className="failure-lab-console-output"
               aria-live="polite"
               aria-label="Simulation terminal output"
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                gap: 12,
-                fontSize: 11,
-                lineHeight: 1.7,
-                overflowWrap: "anywhere",
-              }}
             >
-              {logs.map((log) => (
-                <div key={log.id} style={{ color: logColor(log.level) }}>
-                  <span style={{ color: "#64748b" }}>[{log.time}] </span>
+              <span className="failure-lab-console-output-label">LATEST EVENT</span>
+              {logs.slice(-2).map((log) => (
+                <div
+                  className={`failure-lab-console-log is-${log.level}`}
+                  key={log.id}
+                  style={{ color: logColor(log.level) }}
+                >
+                  <span>[{log.time}]</span>
                   {log.message}
                 </div>
               ))}
             </div>
 
-            <div
-              style={{
-                marginTop: 24,
-                paddingTop: 12,
-                borderTop: "1px solid #263244",
-                fontSize: 10,
-                color: "#64748b",
-              }}
-            >
-              <span style={{ color: "#34a853" }}>●</span> Deterministic transport sequence (browser simulation) · Local daemon quickstart: go run ./cmd/daemon
+            <div className="failure-lab-console-footer">
+              <span>
+                <i aria-hidden="true" />
+                DETERMINISTIC BROWSER SIMULATION
+              </span>
+              <code>go run ./cmd/daemon</code>
             </div>
           </div>
         </div>

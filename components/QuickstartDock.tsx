@@ -15,7 +15,7 @@ export default function QuickstartDock() {
   useEffect(() => {
     let frame = 0;
     const textOrControlSelector =
-      "a, button, h1, h2, h3, h4, p, pre, code, table, li, input, textarea, select";
+      "a, button, h1, h2, h3, h4, p, span, strong, small, pre, code, table, li, input, textarea, select";
 
     function updateVisibility() {
       window.cancelAnimationFrame(frame);
@@ -65,7 +65,7 @@ export default function QuickstartDock() {
   return (
     <aside
       ref={dockRef}
-      className={`quickstart-dock fixed right-5 bottom-5 z-40 hidden md:flex${isObscuringContent ? " is-obscured" : ""}`}
+      className={`quickstart-dock fixed hidden md:flex bottom-5 right-5 z-40${isObscuringContent ? " is-obscured" : ""}`}
       aria-label="Quickstart shortcuts"
       aria-hidden={isObscuringContent}
     >

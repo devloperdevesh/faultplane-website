@@ -18,8 +18,10 @@ export default function Quickstart() {
       <SiteNav />
 
       <main className="docs-page editorial-page">
-        <section className="docs-hero scroll-mt-24">
-          <span className="docs-eyebrow">FAULTPLANE DOCS / QUICKSTART</span>
+        <section className="docs-hero page-hero-header scroll-mt-24">
+          <span className="docs-eyebrow page-hero-eyebrow">
+            FAULTPLANE DOCS / QUICKSTART
+          </span>
           <h1>
             Build, run, and inspect{" "}
             <span className="editorial-accent editorial-accent-blue">
@@ -38,22 +40,22 @@ export default function Quickstart() {
             <span className="docs-eyebrow">THREE STEPS / LOCAL DEVELOPMENT</span>
             <h2>Run the local runtime</h2>
             <p>
-              The current daemon registers management and telemetry routes.
-              It does not expose an OpenAI-compatible <code>/v1</code> chat
-              completions endpoint.
+              Start with the daemon&apos;s registered management and telemetry
+              routes, including health and metrics. The API reference lists
+              the paths available in this release.
             </p>
           </div>
 
-          <div className="docs-step-grid">
-            <article className="docs-step-card docs-step-card-blue">
+          <div className="docs-step-grid items-stretch">
+            <article className="docs-step-card quickstart-step-card docs-step-card-blue h-full p-6 sm:p-7 rounded-2xl bg-white border border-zinc-200 flex flex-col gap-4">
               <div className="docs-step-top">
                 <span className="docs-step-number">01</span>
                 <span className="docs-step-tag">RUNTIME</span>
               </div>
               <h3>Clone &amp; start the Go runtime</h3>
               <p>
-                Build the repository, then start the daemon. The default
-                listener uses port 8080; keep this terminal running.
+                Clone the repository, compile the Go binary, and start the
+                local FaultPlane runtime on port 8080.
               </p>
               <CopyCommand
                 language="shell"
@@ -61,30 +63,29 @@ export default function Quickstart() {
               />
             </article>
 
-            <article className="docs-step-card docs-step-card-yellow">
+            <article className="docs-step-card quickstart-step-card docs-step-card-yellow h-full p-6 sm:p-7 rounded-2xl bg-white border border-zinc-200 flex flex-col gap-4">
               <div className="docs-step-top">
                 <span className="docs-step-number">02</span>
                 <span className="docs-step-tag">ENDPOINT</span>
               </div>
               <h3>Check the local HTTP API</h3>
               <p>
-                Use one of the source-registered daemon routes below. These
-                examples do not configure a model-provider SDK.
+                Verify live daemon health, worker status, and runtime metrics
+                using Python, TypeScript, Go, or cURL.
               </p>
               <EndpointTabs />
             </article>
 
-            <article className="docs-step-card docs-step-card-green">
+            <article className="docs-step-card quickstart-step-card docs-step-card-green h-full p-6 sm:p-7 rounded-2xl bg-white border border-zinc-200 flex flex-col gap-4">
               <div className="docs-step-top">
                 <span className="docs-step-number">03</span>
                 <span className="docs-step-tag">RECOVERY</span>
               </div>
               <h3>Run the workflow recovery demo</h3>
               <p>
-                This Go simulator executes a sample workflow, saves a
-                checkpoint, simulates an agent crash, restores the saved
-                step, and continues. It is not a live socket, eBPF, or GPU
-                worker failover test.
+                Execute the local Go fault simulator to watch FaultPlane
+                checkpoint state and resume execution after a simulated
+                worker stop.
               </p>
               <CopyCommand
                 language="shell"
@@ -92,8 +93,9 @@ export default function Quickstart() {
               />
               <div className="docs-simulator-output">
                 <span>OUTPUT FROM THE GO SIMULATOR</span>
-                <pre>
-                  <code>{`=== AgentMesh Recovery Demo ===
+                <CopyCommand
+                  language="Simulation output"
+                  command={`== FaultPlane Recovery Demo ==
 [Agent] executed step 1
 [Agent] executed step 2
 [Checkpoint] saved at step 2
@@ -101,8 +103,8 @@ export default function Quickstart() {
 [Crash] agent execution stopped
 [Recovery] restored checkpoint step 2
 [Agent] executed step 3
-=== Workflow Completed ===`}</code>
-                </pre>
+=== Workflow Completed ===`}
+                />
               </div>
               <Link className="docs-step-link" href="/failure-lab">
                 Explore the interactive Failure Lab
@@ -122,8 +124,8 @@ export default function Quickstart() {
             </p>
           </div>
 
-          <div className="docs-deploy-grid">
-            <article className="docs-deploy-card">
+          <div className="docs-deploy-grid items-stretch">
+            <article className="docs-deploy-card h-full">
               <span className="docs-deploy-index">01 / HOST</span>
               <h3>Linux Bare-Metal</h3>
               <p>
@@ -133,7 +135,7 @@ export default function Quickstart() {
               <span className="docs-deploy-note">Linux daemon · configured host and port</span>
             </article>
 
-            <article className="docs-deploy-card">
+            <article className="docs-deploy-card h-full">
               <span className="docs-deploy-index">02 / CONTAINERS</span>
               <h3>Docker Compose</h3>
               <p>
@@ -143,7 +145,7 @@ export default function Quickstart() {
               <span className="docs-deploy-note">Use a cluster-internal listener</span>
             </article>
 
-            <article className="docs-deploy-card">
+            <article className="docs-deploy-card h-full">
               <span className="docs-deploy-index">03 / ORCHESTRATION</span>
               <h3>Kubernetes Cluster</h3>
               <p>

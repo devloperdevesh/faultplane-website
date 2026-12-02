@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { Activity, ArrowRight, Cpu, Layers3, Terminal } from "lucide-react";
 
 const benefits = [
   {
@@ -53,7 +53,7 @@ export function EngineeringProof() {
         <div className="enterprise-proof-card bg-white rounded-[14.5px] p-8 sm:p-12">
           <div className="enterprise-proof-label">
             WHY TEAMS TRUST FAULTPLANE
-            <span>ENGINEERING NOTE · NOT A CUSTOMER TESTIMONIAL</span>
+            <span>ENGINEERING NOTE · PUBLIC BENCHMARK SOURCE</span>
           </div>
           <h2 className="tracking-[-0.03em]">
             Designed to preserve agent work when a live connection fails.
@@ -67,8 +67,8 @@ export function EngineeringProof() {
           <div className="enterprise-proof-attribution">
             <strong>Evidence: FaultPlane open-source repository</strong>
             <span>
-              Open-source failover benchmarks measure local state transitions;
-              they are not an end-to-end token-loss test.
+              Open-source benchmarks measure local state transitions; pair
+              them with stream-continuity tests to assess token outcomes.
             </span>
           </div>
           <a
@@ -95,9 +95,12 @@ export function BenefitsGrid() {
             Built for Scale, Designed for Reliability
           </h2>
         </div>
-        <div className="enterprise-benefits-grid">
+        <div className="enterprise-benefits-grid items-stretch">
           {benefits.map((benefit) => (
-            <article className="enterprise-benefit-card" key={benefit.title}>
+            <article
+              className="enterprise-benefit-card h-full flex flex-col justify-between"
+              key={benefit.title}
+            >
               <span
                 className="enterprise-benefit-mark"
                 style={{ backgroundColor: benefit.color }}
@@ -115,34 +118,101 @@ export function BenefitsGrid() {
 
 export function BottomConversionBanner() {
   return (
-    <section className="bottom-conversion-section">
-      <div className="bottom-conversion-card max-w-[1280px] mx-auto rounded-2xl bg-[#FAFAFA] border border-zinc-200 p-10 sm:p-14 text-center">
-        <span className="section-kicker">START WITH THE OPEN-SOURCE RUNTIME</span>
-        <h2 className="tracking-[-0.03em]">
-          Keep Your Agents Alive. Worry Less.
-        </h2>
-        <p>
-          Start free with our Apache-2.0 Go runtime, or discuss FaultPlane
-          Shield™ for production multi-GPU clusters.
-        </p>
-        <div className="bottom-conversion-actions">
-          <a
-            className="bottom-conversion-primary transition-buttery"
-            href="https://faultplane.vercel.app/signup"
-            target="_blank"
-            rel="noopener noreferrer"
+    <section className="bottom-conversion-section" aria-labelledby="bottom-conversion-title">
+      <div className="bottom-conversion-card max-w-[1280px] mx-auto rounded-2xl bg-[#FAFAFA] border border-zinc-200 p-10 sm:p-14">
+        <div className="bottom-conversion-layout">
+          <div className="bottom-conversion-copy">
+            <span className="section-kicker">
+              START WITH THE OPEN-SOURCE RUNTIME
+            </span>
+            <h2 className="tracking-[-0.03em]" id="bottom-conversion-title">
+              Keep Your Agents Alive. Worry Less.
+            </h2>
+            <p>
+              Start free with our Apache-2.0 Go runtime, or discuss FaultPlane
+              Shield™ for production multi-GPU clusters.
+            </p>
+            <div className="bottom-conversion-actions">
+              <a
+                className="bottom-conversion-primary transition-buttery"
+                href="https://faultplane.vercel.app/signup"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Get Started Free <ArrowRight size={16} aria-hidden="true" />
+              </a>
+              <a
+                className="bottom-conversion-secondary"
+                href="mailto:deveshchauhan00001@gmail.com?subject=FaultPlane%20Architecture%20Call"
+              >
+                Book Architecture Call
+              </a>
+              <Link className="bottom-conversion-docs" href="/quickstart">
+                Quickstart Docs <ArrowRight size={15} aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
+
+          <div
+            className="bottom-conversion-visual"
+            role="img"
+            aria-label="Illustrative architecture: an existing AI agent connects through the FaultPlane Go runtime to a pool of GPU workers."
           >
-            Get Started Free <ArrowRight size={16} aria-hidden="true" />
-          </a>
-          <a
-            className="bottom-conversion-secondary"
-            href="mailto:deveshchauhan00001@gmail.com?subject=FaultPlane%20Architecture%20Call"
-          >
-            Book Architecture Call
-          </a>
-          <Link className="bottom-conversion-docs" href="/quickstart">
-            Quickstart Docs
-          </Link>
+            <div className="bottom-conversion-visual-header">
+              <span>FAULTPLANE / RUNTIME MAP</span>
+              <span className="bottom-conversion-visual-status">
+                <i aria-hidden="true" />
+                DESIGN VIEW
+              </span>
+            </div>
+            <div className="bottom-conversion-flow">
+              <div className="bottom-conversion-node bottom-conversion-agent">
+                <span className="bottom-conversion-node-icon">
+                  <Terminal size={16} aria-hidden="true" />
+                </span>
+                <span>
+                  <strong>AI agent</strong>
+                  <small>existing workload</small>
+                </span>
+              </div>
+              <span className="bottom-conversion-connector" aria-hidden="true">
+                <i />
+              </span>
+              <div className="bottom-conversion-node bottom-conversion-runtime">
+                <div className="bottom-conversion-runtime-label">
+                  <Layers3 size={15} aria-hidden="true" />
+                  GO SESSION RUNTIME
+                </div>
+                <strong>FaultPlane</strong>
+                <small>Detect · checkpoint · recover</small>
+              </div>
+              <span className="bottom-conversion-connector" aria-hidden="true">
+                <i />
+              </span>
+              <div className="bottom-conversion-workers">
+                <span>GPU WORKER POOL</span>
+                <div>
+                  <span>
+                    <Cpu size={13} aria-hidden="true" />
+                    worker-01
+                    <i aria-hidden="true" />
+                  </span>
+                  <span>
+                    <Cpu size={13} aria-hidden="true" />
+                    worker-02
+                    <i aria-hidden="true" />
+                  </span>
+                </div>
+              </div>
+            </div>
+            <div className="bottom-conversion-visual-footer">
+              <span>
+                <Activity size={13} aria-hidden="true" />
+                Runtime signals
+              </span>
+              <span>Illustrative · deployment-dependent</span>
+            </div>
+          </div>
         </div>
       </div>
     </section>
