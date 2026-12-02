@@ -22,6 +22,7 @@ import {
 import SiteNav from "../components/SiteNav";
 
 import Link from "next/link";
+import Image from "next/image";
 import { motion, useReducedMotion } from "framer-motion";
 import {
   ArrowRight,
@@ -304,116 +305,104 @@ const recoveryRules = [
   { label: "XDP Flood Drop", detail: "Drop malformed or flood traffic before it reaches workers." },
 ];
 
-type StackMarkName =
-  | "openai"
-  | "anthropic"
-  | "inference"
-  | "frameworks"
-  | "crewai"
-  | "linux";
+type StackLogo = {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+  variant?: "wordmark" | "ebpf";
+};
 
-const stackBadges: { kind: StackMarkName; label: string }[] = [
-  { kind: "openai", label: "OpenAI SDK" },
-  { kind: "anthropic", label: "Anthropic API" },
-  { kind: "inference", label: "vLLM & TGI" },
-  { kind: "frameworks", label: "LangGraph & LangChain" },
-  { kind: "crewai", label: "CrewAI" },
-  { kind: "linux", label: "Linux Kernel 5.15+ (eBPF)" },
+type StackBadge = {
+  id: string;
+  label: string;
+  detail?: string;
+  logos: StackLogo[];
+};
+
+const stackBadges: StackBadge[] = [
+  {
+    id: "openai-sdk",
+    label: "OpenAI SDK",
+    logos: [{ src: "/stack-logos/openai.svg", alt: "OpenAI logo", width: 24, height: 24 }],
+  },
+  {
+    id: "anthropic-api",
+    label: "Anthropic API",
+    logos: [{ src: "/stack-logos/anthropic.svg", alt: "Anthropic logo", width: 24, height: 24 }],
+  },
+  {
+    id: "vllm",
+    label: "vLLM",
+    logos: [
+      {
+        src: "/stack-logos/vllm.svg",
+        alt: "vLLM logo",
+        width: 1600,
+        height: 525,
+        variant: "wordmark",
+      },
+    ],
+  },
+  {
+    id: "hugging-face-tgi",
+    label: "Hugging Face",
+    detail: "TGI",
+    logos: [
+      {
+        src: "/stack-logos/huggingface.svg",
+        alt: "Hugging Face logo",
+        width: 1500,
+        height: 1500,
+      },
+    ],
+  },
+  {
+    id: "langgraph",
+    label: "LangGraph",
+    logos: [
+      {
+        src: "/stack-logos/langgraph.svg",
+        alt: "LangGraph official logo",
+        width: 189,
+        height: 40,
+        variant: "wordmark",
+      },
+    ],
+  },
+  {
+    id: "langchain",
+    label: "LangChain",
+    logos: [
+      {
+        src: "/stack-logos/langchain.svg",
+        alt: "LangChain official logo",
+        width: 189,
+        height: 40,
+        variant: "wordmark",
+      },
+    ],
+  },
+  {
+    id: "crewai",
+    label: "CrewAI",
+    logos: [{ src: "/stack-logos/crewai.svg", alt: "CrewAI logo", width: 24, height: 24 }],
+  },
+  {
+    id: "linux-ebpf",
+    label: "Linux Kernel 5.15+",
+    logos: [
+      { src: "/stack-logos/linux.svg", alt: "Linux mascot logo", width: 24, height: 24 },
+      {
+        src: "/stack-logos/ebpf.svg",
+        alt: "eBPF project logo",
+        width: 106,
+        height: 37,
+        variant: "ebpf",
+      },
+    ],
+  },
 ];
-
-function StackMark({ kind }: { kind: StackMarkName }) {
-  const common = {
-    fill: "none",
-    stroke: "currentColor",
-    strokeLinecap: "round" as const,
-    strokeLinejoin: "round" as const,
-    strokeWidth: 1.8,
-  };
-
-  if (kind === "openai") {
-    return (
-      <svg viewBox="0 0 28 28" aria-hidden="true">
-        <g {...common}>
-          <path d="M7 14h5m4 0h5M14 7v5m0 4v5" />
-          <circle cx="14" cy="14" r="3.2" />
-          <circle cx="6" cy="14" r="2" />
-          <circle cx="22" cy="14" r="2" />
-          <circle cx="14" cy="6" r="2" />
-          <circle cx="14" cy="22" r="2" />
-        </g>
-      </svg>
-    );
-  }
-
-  if (kind === "anthropic") {
-    return (
-      <svg viewBox="0 0 28 28" aria-hidden="true">
-        <g fill="currentColor">
-          <path d="M6 6h16l-2 4H8L6 6Z" />
-          <path d="M8 12h12l-2 4h-8l-2-4Z" opacity=".76" />
-          <path d="M10 18h8l-2 4h-4l-2-4Z" opacity=".52" />
-        </g>
-      </svg>
-    );
-  }
-
-  if (kind === "inference") {
-    return (
-      <svg viewBox="0 0 28 28" aria-hidden="true">
-        <g {...common}>
-          <path d="m16.2 3.8-10 12h6.3l-.8 8.4 10.1-13h-6.4l.8-7.4Z" />
-          <path d="M4 5h4M20 23h4" />
-          <rect x="3.5" y="19" width="2.5" height="2.5" rx=".5" />
-          <rect x="22" y="5" width="2.5" height="2.5" rx=".5" />
-        </g>
-      </svg>
-    );
-  }
-
-  if (kind === "frameworks") {
-    return (
-      <svg viewBox="0 0 28 28" aria-hidden="true">
-        <g {...common}>
-          <path d="M6 8h7l4 4v7h6" />
-          <circle cx="5" cy="8" r="2.2" />
-          <circle cx="14" cy="8" r="2.2" />
-          <circle cx="17" cy="13" r="2.2" />
-          <circle cx="22" cy="19" r="2.2" />
-        </g>
-      </svg>
-    );
-  }
-
-  if (kind === "crewai") {
-    return (
-      <svg viewBox="0 0 28 28" aria-hidden="true">
-        <g {...common}>
-          <ellipse cx="14" cy="14" rx="10" ry="5.5" transform="rotate(-32 14 14)" strokeDasharray="2 2" />
-          <circle cx="14" cy="14" r="3" />
-          <circle cx="6.3" cy="17.4" r="2.2" />
-          <circle cx="20.5" cy="7.5" r="2.2" />
-          <circle cx="21.4" cy="18.2" r="2.2" />
-        </g>
-      </svg>
-    );
-  }
-
-  return (
-    <svg viewBox="0 0 28 28" aria-hidden="true">
-      <path
-        d="M14 3.5 23 7v6.2c0 5.3-3.7 9.1-9 11.3-5.3-2.2-9-6-9-11.3V7l9-3.5Z"
-        {...common}
-      />
-      <g {...common}>
-        <path d="M8 11h3m6 0h3M8 17h3m6 0h3" />
-        <circle cx="6.5" cy="11" r="1" />
-        <circle cx="21.5" cy="11" r="1" />
-        <circle cx="6.5" cy="17" r="1" />
-        <circle cx="21.5" cy="17" r="1" />
-      </g>
-    </svg>
-  );
-}
 
 function LiveControlPlaneWidget() {
   const [activeTab, setActiveTab] = useState<ConsoleTab>("topology");
@@ -812,15 +801,40 @@ export default function Home() {
           <p className="compatibility-heading mb-3 text-center font-mono text-xs uppercase tracking-wider text-stone-400">
             AI INFRASTRUCTURE ECOSYSTEMS
           </p>
-          <div className="compatibility-items grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3.5">
-            {stackBadges.map(({ kind, label }) => (
-              <span className="compatibility-item transition-buttery min-w-0 px-4 py-3.5 flex items-center gap-3" key={kind}>
-                <span className={`compatibility-mark compatibility-mark-${kind}`}>
-                  <StackMark kind={kind} />
+          <div className="compatibility-items grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
+            {stackBadges.map(({ id, label, detail, logos }) => {
+              const isWordmark = logos.length === 1 && logos[0].variant === "wordmark";
+
+              return (
+                <span
+                  className={`compatibility-item transition-buttery min-w-0 px-4 py-3.5 flex items-center gap-3${isWordmark ? " compatibility-item-wordmark" : ""}`}
+                  key={id}
+                >
+                  <span
+                    className={`compatibility-mark${isWordmark ? " compatibility-mark-wordmark" : ""}${logos.length > 1 ? " compatibility-mark-composite" : ""}`}
+                  >
+                    {logos.map(({ src, alt, width, height, variant }) => (
+                      <Image
+                        key={src}
+                        src={src}
+                        alt={alt}
+                        width={width}
+                        height={height}
+                        className={`compatibility-logo${variant ? ` compatibility-logo-${variant}` : ""}`}
+                      />
+                    ))}
+                  </span>
+                  {!isWordmark && (
+                    <span className="compatibility-copy">
+                      <span className="compatibility-label text-xs font-semibold text-zinc-800 leading-tight">
+                        {label}
+                      </span>
+                      {detail && <span className="compatibility-detail">{detail}</span>}
+                    </span>
+                  )}
                 </span>
-                <span className="compatibility-label text-xs font-semibold text-zinc-800 leading-tight">{label}</span>
-              </span>
-            ))}
+              );
+            })}
           </div>
         </div>
       </section>

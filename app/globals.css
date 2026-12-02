@@ -13792,36 +13792,56 @@ body {
 }
 
 .compatibility-mark {
-  display: grid;
-  width: 32px;
-  height: 32px;
-  flex: 0 0 32px;
-  place-items: center;
+  display: flex;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  align-items: center;
+  justify-content: center;
   border-radius: 9px;
   background: #f8fafc;
-  color: #1a73e8;
 }
 
-.compatibility-mark svg {
-  width: 24px;
+.compatibility-logo {
+  display: block;
+  width: 32px;
+  height: 32px;
+  max-width: 100%;
+  flex: 0 0 auto;
+  object-fit: contain;
+}
+
+.compatibility-mark-wordmark {
+  width: 100%;
+  min-width: 0;
+  height: 40px;
+  flex: 1 1 auto;
+  border-radius: 0;
+  background: transparent;
+}
+
+.compatibility-logo-wordmark {
+  width: auto;
+  height: 40px;
+  object-fit: contain;
+}
+
+.compatibility-item-wordmark {
+  justify-content: center;
+  padding-inline: 12px;
+}
+
+.compatibility-mark-composite {
+  width: auto;
+  flex: 0 0 auto;
+  gap: 6px;
+  border-radius: 0;
+  background: transparent;
+}
+
+.compatibility-logo-ebpf {
+  width: 62px;
   height: 24px;
-}
-
-.compatibility-mark-anthropic {
-  color: #c04a2d;
-}
-
-.compatibility-mark-inference,
-.compatibility-mark-crewai {
-  color: #137333;
-}
-
-.compatibility-mark-frameworks {
-  color: #b45309;
-}
-
-.compatibility-mark-linux {
-  color: #475467;
 }
 
 .hero-simulation-controls {
@@ -15427,6 +15447,21 @@ body {
   line-height: 1.2;
 }
 
+.compatibility-copy {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 0%;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.compatibility-detail {
+  color: #71717a;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1;
+}
+
 .runtime-stage-mechanism {
   display: inline-flex;
   width: fit-content;
@@ -15489,7 +15524,7 @@ body {
 
 @media (min-width: 1280px) {
   .compatibility-items {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
@@ -15991,8 +16026,7 @@ body {
 }
 
 .homepage-main h1,
-.homepage-main .section-heading h2,
-.homepage-main .footer-updates-copy h2 {
+.homepage-main h2 {
   letter-spacing: -0.035em;
   line-height: 1.08;
   text-wrap: balance;
@@ -16036,15 +16070,18 @@ body {
 }
 
 .homepage-main :is(
+  .pricing-card:not(.logo-spectrum-card),
   .fp-visual-card,
   .problem-card,
   .loop-card,
   .evidence-card,
-  .pricing-card,
   .fp-feature-card,
   .production-mode-card,
   .production-estimator-card,
   .runtime-stage-card,
+  .integration-card,
+  .enterprise-benefit-card,
+  .guide-card,
   .reference-topology-diagram,
   .compatibility-item,
   .engineering-diagram-card
@@ -16059,15 +16096,18 @@ body {
 }
 
 .homepage-main :is(
+  .pricing-card:not(.logo-spectrum-card),
   .fp-visual-card,
   .problem-card,
   .loop-card,
   .evidence-card,
-  .pricing-card,
   .fp-feature-card,
   .production-mode-card,
   .production-estimator-card,
   .runtime-stage-card,
+  .integration-card,
+  .enterprise-benefit-card,
+  .guide-card,
   .reference-topology-diagram,
   .compatibility-item,
   .engineering-diagram-card
@@ -16086,29 +16126,35 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .homepage-main :is(
+    .pricing-card:not(.logo-spectrum-card),
     .fp-visual-card,
     .problem-card,
     .loop-card,
     .evidence-card,
-    .pricing-card,
     .fp-feature-card,
     .production-mode-card,
     .production-estimator-card,
     .runtime-stage-card,
+    .integration-card,
+    .enterprise-benefit-card,
+    .guide-card,
     .reference-topology-diagram,
     .compatibility-item,
     .engineering-diagram-card
   ),
   .homepage-main :is(
+    .pricing-card:not(.logo-spectrum-card),
     .fp-visual-card,
     .problem-card,
     .loop-card,
     .evidence-card,
-    .pricing-card,
     .fp-feature-card,
     .production-mode-card,
     .production-estimator-card,
     .runtime-stage-card,
+    .integration-card,
+    .enterprise-benefit-card,
+    .guide-card,
     .reference-topology-diagram,
     .compatibility-item,
     .engineering-diagram-card
