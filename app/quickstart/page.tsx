@@ -17,10 +17,16 @@ export default function Quickstart() {
     <>
       <SiteNav />
 
-      <main className="docs-page">
+      <main className="docs-page editorial-page">
         <section className="docs-hero scroll-mt-24">
           <span className="docs-eyebrow">FAULTPLANE DOCS / QUICKSTART</span>
-          <h1>Build, run, and inspect FaultPlane.</h1>
+          <h1>
+            Build, run, and inspect{" "}
+            <span className="editorial-accent editorial-accent-blue">
+              FaultPlane
+            </span>
+            .
+          </h1>
           <p>
             Start the Go daemon, verify its registered local API routes, and
             run the checkpoint demonstration.
@@ -190,10 +196,17 @@ export default function Quickstart() {
               target="_blank"
               rel="noopener noreferrer"
             >
-              Launch Control Plane Workspace →
+              Get Started Free →
             </a>
             <Link href="/failure-lab">Try Browser Failure Lab →</Link>
             <Link href="/docs">API Reference →</Link>
+            <a
+              href="https://github.com/devloperdevesh/FaultPlane"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Inspect Source →
+            </a>
           </div>
         </section>
       </main>

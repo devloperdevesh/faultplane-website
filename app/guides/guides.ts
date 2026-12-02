@@ -9,6 +9,8 @@ export type EngineeringGuide = {
   category: string;
   readingTime: string;
   title: string;
+  titleAccent: string;
+  titleAccentTone: "blue" | "red" | "yellow" | "green";
   summary: string;
   code: {
     language: string;
@@ -25,6 +27,8 @@ export const engineeringGuides: EngineeringGuide[] = [
     category: "Engineering",
     readingTime: "6 mins read",
     title: "How to Stop Spot GPU Preemptions From Killing 40-Minute AI Agent Runs",
+    titleAccent: "AI Agent Runs",
+    titleAccentTone: "blue",
     summary:
       "A practical checklist for keeping long-running agent work recoverable when a worker disappears.",
     code: {
@@ -80,6 +84,8 @@ export const engineeringGuides: EngineeringGuide[] = [
     readingTime: "8 mins read",
     title:
       "Why Stateless API Gateways Drop Live LLM Streams (And How OS Socket Checkpointing Fixes It)",
+    titleAccent: "Live LLM Streams",
+    titleAccentTone: "red",
     summary:
       "Understand the gap between retrying an HTTP request and recovering a live, stateful stream.",
     code: {
@@ -135,6 +141,8 @@ export const engineeringGuides: EngineeringGuide[] = [
     readingTime: "5 mins read",
     title:
       "Enforcing Kernel-Level Token Caps Before Runaway Agent Loops Burn Your API Budget",
+    titleAccent: "Token Caps",
+    titleAccentTone: "yellow",
     summary:
       "Layer spend limits, runtime policy, and observability to contain runaway agent work.",
     code: {

@@ -78,28 +78,36 @@ export function IntegrationSwitcher() {
 
         <div className="integration-card">
           <div className="integration-toolbar">
-            <div className="integration-tabs" role="tablist" aria-label="Integration examples">
-              {snippets.map((snippet) => (
-                <button
-                  key={snippet.id}
-                  type="button"
-                  role="tab"
-                  id={`integration-tab-${snippet.id}`}
-                  aria-selected={activeSnippet.id === snippet.id}
-                  aria-controls={`integration-panel-${snippet.id}`}
-                  onClick={() => {
-                    setActiveSnippet(snippet);
-                    clearStatus();
-                  }}
-                >
-                  {snippet.label}
-                </button>
-              ))}
+            <div className="integration-toolbar-leading">
+              <span className="integration-window-dots" aria-hidden="true">
+                <i />
+                <i />
+                <i />
+              </span>
+              <div className="integration-tabs" role="tablist" aria-label="Integration examples">
+                {snippets.map((snippet) => (
+                  <button
+                    key={snippet.id}
+                    type="button"
+                    role="tab"
+                    id={`integration-tab-${snippet.id}`}
+                    aria-selected={activeSnippet.id === snippet.id}
+                    aria-controls={`integration-panel-${snippet.id}`}
+                    onClick={() => {
+                      setActiveSnippet(snippet);
+                      clearStatus();
+                    }}
+                  >
+                    {snippet.label}
+                  </button>
+                ))}
+              </div>
             </div>
             <button
               type="button"
               className={`integration-copy${copied ? " is-copied" : ""}`}
               onClick={copySnippet}
+              aria-label={copied ? "Snippet copied" : "Copy snippet"}
             >
               {copied ? (
                 <Check size={14} aria-hidden="true" />
@@ -130,7 +138,13 @@ export function IntegrationSwitcher() {
             </code>
           </pre>
           <div className="integration-foot">
-            <span>Current daemon API example · default port 8080</span>
+            <span className="integration-foot-target">
+              <i aria-hidden="true" />
+              Example target · 127.0.0.1:8080
+            </span>
+            <span className="integration-foot-note">
+              Management / telemetry routes · no chat-completions endpoint
+            </span>
             <span className="integration-copy-status" aria-live="polite">
               {error || (copied ? "Copied to clipboard." : "")}
             </span>

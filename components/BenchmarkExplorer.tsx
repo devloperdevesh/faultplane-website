@@ -8,18 +8,30 @@ const workloads = [
     label: "45-Min Coding Agent",
     description:
       "Use the elapsed run time, provider cost, and token count from a coding-agent run you have measured.",
+    durationMinutes: 45,
+    estimatedCost: 38.4,
+    tokensInRun: 100_000,
+    checkpointPercent: 80,
   },
   {
     id: "research",
     label: "Multi-Step Deep Research",
     description:
       "Model a research task with long context and multiple tool calls using your own workload data.",
+    durationMinutes: 90,
+    estimatedCost: 72,
+    tokensInRun: 240_000,
+    checkpointPercent: 65,
   },
   {
     id: "swarm",
     label: "High-Concurrency Tool Swarm",
     description:
       "Enter per-task values and account for concurrency separately when validating your deployment.",
+    durationMinutes: 30,
+    estimatedCost: 21.6,
+    tokensInRun: 300_000,
+    checkpointPercent: 92,
   },
 ] as const;
 
@@ -34,9 +46,18 @@ export default function BenchmarkExplorer() {
 
   const workload = workloads.find(({ id }) => id === workloadId) ?? workloads[0];
   const fraction = checkpointPercent / 100;
+  const replayPercent = 100 - checkpointPercent;
   const durationAvoided = Math.round(durationMinutes * fraction);
   const costAvoided = estimatedCost * fraction;
   const tokensInCheckpoint = Math.round(tokensInRun * fraction);
+
+  function selectWorkload(item: (typeof workloads)[number]) {
+    setWorkloadId(item.id);
+    setDurationMinutes(item.durationMinutes);
+    setEstimatedCost(item.estimatedCost);
+    setTokensInRun(item.tokensInRun);
+    setCheckpointPercent(item.checkpointPercent);
+  }
 
   return (
     <section className="benchmark-explorer" aria-labelledby="benchmark-title">
@@ -58,7 +79,7 @@ export default function BenchmarkExplorer() {
             type="button"
             key={item.id}
             aria-pressed={workloadId === item.id}
-            onClick={() => setWorkloadId(item.id)}
+            onClick={() => selectWorkload(item)}
           >
             {item.label}
           </button>
@@ -124,29 +145,85 @@ export default function BenchmarkExplorer() {
           </small>
         </div>
 
-        <div className="benchmark-results" aria-live="polite">
-          <div>
-            <span>Potential work not replayed</span>
-            <strong>{durationAvoided} min</strong>
+        <div className="benchmark-results-frame">
+          <div className="benchmark-results" aria-live="polite">
+            <div className="benchmark-chart">
+              <div className="benchmark-chart-heading">
+                <span>MODELED WORK TO REPLAY</span>
+                <span>ILLUSTRATIVE</span>
+              </div>
+              <div className="benchmark-bar-row">
+                <div className="benchmark-bar-label">
+                  <span className="benchmark-bar-dot benchmark-bar-dot-coral" />
+                  <span>Without FaultPlane · Full restart</span>
+                  <strong className="tabular-nums">100%</strong>
+                </div>
+                <div
+                  className="benchmark-bar-track"
+                  role="progressbar"
+                  aria-label="Work to replay after a full restart"
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={100}
+                >
+                  <div
+                    className="benchmark-bar-fill benchmark-bar-fill-coral transition-all duration-500"
+                    style={{ width: "100%" }}
+                  />
+                </div>
+              </div>
+              <div className="benchmark-bar-row">
+                <div className="benchmark-bar-label">
+                  <span className="benchmark-bar-dot benchmark-bar-dot-green" />
+                  <span>With FaultPlane · Checkpointed resume</span>
+                  <strong className="tabular-nums">{replayPercent}%</strong>
+                </div>
+                <div
+                  className="benchmark-bar-track"
+                  role="progressbar"
+                  aria-label="Modeled work remaining to replay after checkpoint"
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={replayPercent}
+                >
+                  <div
+                    className="benchmark-bar-fill benchmark-bar-fill-green transition-all duration-500"
+                    style={{ width: `${replayPercent}%` }}
+                  />
+                </div>
+              </div>
+              <div className="benchmark-work-saved">
+                <span>Checkpoint coverage</span>
+                <strong className="tabular-nums">{checkpointPercent}%</strong>
+              </div>
+            </div>
+
+            <div className="benchmark-result-stats">
+              <div className="benchmark-result-stat">
+                <span>Modeled time saved</span>
+                <strong className="tabular-nums">{durationAvoided} min</strong>
+              </div>
+              <div className="benchmark-result-stat">
+                <span>Estimated retry cost avoided</span>
+                <strong className="tabular-nums">
+                  {costAvoided.toLocaleString("en-US", {
+                    style: "currency",
+                    currency: "USD",
+                    maximumFractionDigits: 2,
+                  })}
+                </strong>
+              </div>
+              <div className="benchmark-result-stat">
+                <span>Tokens in modeled checkpoint</span>
+                <strong className="tabular-nums">{tokensInCheckpoint.toLocaleString("en-US")}</strong>
+              </div>
+            </div>
+            <p>
+              This arithmetic assumes the checkpoint is valid and resumable
+              for your protocol and workload. Validate behavior in staging;
+              starter scenarios are illustrative, not measured savings.
+            </p>
           </div>
-          <div>
-            <span>Estimated retry cost avoided</span>
-            <strong>
-              {costAvoided.toLocaleString("en-US", {
-                style: "currency",
-                currency: "USD",
-                maximumFractionDigits: 2,
-              })}
-            </strong>
-          </div>
-          <div>
-            <span>Tokens inside the modeled checkpoint</span>
-            <strong>{tokensInCheckpoint.toLocaleString("en-US")}</strong>
-          </div>
-          <p>
-            These values assume the checkpoint is valid and resumable for your
-            protocol and workload. Validate that behavior in staging.
-          </p>
         </div>
       </div>
     </section>

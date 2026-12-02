@@ -3,6 +3,7 @@ import Link from "next/link";
 import SiteNav from "@/components/SiteNav";
 import Footer from "@/components/Footer";
 import CopyCommand from "@/components/CopyCommand";
+import InnerPageCTA from "@/components/InnerPageCTA";
 
 export const metadata: Metadata = {
   title: "Documentation & API Reference",
@@ -72,10 +73,15 @@ export default function DocsPage() {
   return (
     <>
       <SiteNav />
-      <main className="docs-page docs-reference-page">
+      <main className="docs-page docs-reference-page editorial-page">
         <section className="docs-hero">
           <span className="docs-eyebrow">FAULTPLANE / DOCUMENTATION</span>
-          <h1>Documentation &amp; API Reference</h1>
+          <h1>
+            Documentation &amp;{" "}
+            <span className="editorial-accent editorial-accent-red">
+              API Reference
+            </span>
+          </h1>
           <p>
             Start the Go daemon, inspect its registered HTTP routes, and use
             the architecture and engineering guides to validate a deployment.
@@ -151,6 +157,10 @@ export default function DocsPage() {
             <span>Review security and data-handling information.</span>
           </Link>
         </section>
+        <InnerPageCTA
+          title="Build with a runtime you can inspect."
+          description="Start with the local daemon, then validate each route and recovery boundary in your environment."
+        />
       </main>
       <Footer />
     </>

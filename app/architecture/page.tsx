@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import SiteNav from "@/components/SiteNav";
+import InnerPageCTA from "@/components/InnerPageCTA";
+import CopyCommand from "@/components/CopyCommand";
 import Footer from "@/components/Footer";
 
 export const metadata: Metadata = {
@@ -45,10 +46,15 @@ export default function Architecture() {
     <>
       <SiteNav />
 
-      <main className="inner-page">
+      <main className="inner-page editorial-page">
         <section className="inner-hero container max-w-6xl mx-auto px-6 scroll-mt-24">
           <div className="section-label">HOW IT WORKS</div>
-          <h1>Stateful session continuity for AI agents.</h1>
+          <h1>
+            <span className="editorial-accent editorial-accent-blue">
+              Stateful session
+            </span>{" "}
+            continuity for AI agents.
+          </h1>
           <p>
             FaultPlane checkpoints live agent memory at the OS socket layer,
             then resumes the session on a healthy GPU without restarting the
@@ -105,13 +111,26 @@ export default function Architecture() {
           </div>
         </section>
 
-        <section className="page-cta container max-w-6xl mx-auto px-6 scroll-mt-24">
-          <h2>See the failover sequence.</h2>
-          <p>Open the interactive Failure Lab.</p>
-          <Link href="/failure-lab" className="button button-dark">
-            Open Failure Lab
-          </Link>
+        <section className="inner-code-panel">
+          <div>
+            <span className="docs-eyebrow">LOCAL VERIFICATION</span>
+            <h2>Check a route registered by the daemon.</h2>
+            <p>
+              Confirm the local runtime is responding before testing the
+              architecture against your workload.
+            </p>
+          </div>
+          <CopyCommand
+            language="shell"
+            command="curl http://localhost:8080/health"
+          />
         </section>
+
+        <InnerPageCTA
+          title="See the failover sequence."
+          description="Compare the runtime boundaries with the illustrative browser simulation."
+          additionalLink={{ href: "/failure-lab", label: "Open Failure Lab" }}
+        />
       </main>
 
       <Footer />

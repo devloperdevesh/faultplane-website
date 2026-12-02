@@ -30,6 +30,26 @@ function highlightGuideTerms(text: string) {
   });
 }
 
+function renderGuideTitle(
+  title: string,
+  accent: string,
+  tone: "blue" | "red" | "yellow" | "green",
+) {
+  const accentStart = title.indexOf(accent);
+
+  if (accentStart === -1) return title;
+
+  return (
+    <>
+      {title.slice(0, accentStart)}
+      <span className={`editorial-accent editorial-accent-${tone}`}>
+        {accent}
+      </span>
+      {title.slice(accentStart + accent.length)}
+    </>
+  );
+}
+
 type GuidePageProps = {
   params: Promise<{ slug: string }>;
 };
@@ -74,7 +94,7 @@ export default async function GuidePage({ params }: GuidePageProps) {
   return (
     <>
       <SiteNav />
-      <main className="guide-article-page">
+      <main className="guide-article-page editorial-page">
         <article className="guide-article">
           <Link className="guide-back-link" href="/">
             ← Back to FaultPlane
@@ -87,7 +107,13 @@ export default async function GuidePage({ params }: GuidePageProps) {
             <span>{guide.readingTime}</span>
             <span>Devesh Chauhan · Founder, FaultPlane</span>
           </div>
-          <h1>{guide.title}</h1>
+          <h1>
+            {renderGuideTitle(
+              guide.title,
+              guide.titleAccent,
+              guide.titleAccentTone,
+            )}
+          </h1>
           <p className="guide-article-summary">{guide.summary}</p>
           <div className="guide-article-layout">
             <nav className="guide-table-of-contents" aria-label="Table of contents">
@@ -153,6 +179,13 @@ export default async function GuidePage({ params }: GuidePageProps) {
                 Get Started Free →
               </a>
               <Link href="/quickstart">Quickstart CLI →</Link>
+              <a
+                href="https://github.com/devloperdevesh/FaultPlane"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Inspect Source →
+              </a>
             </div>
           </aside>
         </article>

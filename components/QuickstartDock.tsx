@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import useCopyFeedback from "./useCopyFeedback";
 import { Check, Copy } from "lucide-react";
@@ -8,6 +9,51 @@ const command = "go run ./cmd/daemon";
 
 export default function QuickstartDock() {
   const { copied, error, copyToClipboard } = useCopyFeedback();
+  const dockRef = useRef<HTMLElement>(null);
+  const [isObscuringContent, setIsObscuringContent] = useState(false);
+
+  useEffect(() => {
+    let frame = 0;
+    const textOrControlSelector =
+      "a, button, h1, h2, h3, h4, p, pre, code, table, li, input, textarea, select";
+
+    function updateVisibility() {
+      window.cancelAnimationFrame(frame);
+      frame = window.requestAnimationFrame(() => {
+        const dock = dockRef.current;
+        if (!dock) return;
+
+        const bounds = dock.getBoundingClientRect();
+        const samplePoints = [0.25, 0.5, 0.75];
+        const obscuresContent = samplePoints.some((xRatio) =>
+          samplePoints.some((yRatio) =>
+            document
+              .elementsFromPoint(
+                bounds.left + bounds.width * xRatio,
+                bounds.top + bounds.height * yRatio,
+              )
+              .some(
+                (element) =>
+                  !dock.contains(element) &&
+                  element.matches(textOrControlSelector),
+              ),
+          ),
+        );
+
+        setIsObscuringContent(obscuresContent);
+      });
+    }
+
+    updateVisibility();
+    window.addEventListener("scroll", updateVisibility, { passive: true });
+    window.addEventListener("resize", updateVisibility);
+
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", updateVisibility);
+      window.removeEventListener("resize", updateVisibility);
+    };
+  }, []);
 
   async function copyCommand() {
     await copyToClipboard(
@@ -17,7 +63,12 @@ export default function QuickstartDock() {
   }
 
   return (
-    <aside className="quickstart-dock" aria-label="Quickstart shortcuts">
+    <aside
+      ref={dockRef}
+      className={`quickstart-dock fixed right-5 bottom-5 z-40 hidden md:flex${isObscuringContent ? " is-obscured" : ""}`}
+      aria-label="Quickstart shortcuts"
+      aria-hidden={isObscuringContent}
+    >
       <button
         className={copied ? "is-copied" : ""}
         type="button"

@@ -10,6 +10,8 @@ import {
 } from "lucide-react";
 import SiteNav from "@/components/SiteNav";
 import Footer from "@/components/Footer";
+import InnerPageCTA from "@/components/InnerPageCTA";
+import CopyCommand from "@/components/CopyCommand";
 
 const events = [
   {
@@ -71,7 +73,7 @@ export default function FailureLabPage() {
   return (
     <>
       <SiteNav />
-      <main>
+      <main className="editorial-page">
       <section className="inner-hero scroll-mt-24">
         <div className="container narrow">
           <span className="section-label">FAILURE LAB</span>
@@ -79,7 +81,9 @@ export default function FailureLabPage() {
           <h1>
             Watch the runtime
             <br />
-            respond to change.
+            <span className="editorial-accent editorial-accent-green">
+              respond to change.
+            </span>
           </h1>
 
           <p>
@@ -220,23 +224,26 @@ export default function FailureLabPage() {
         </div>
       </section>
 
-      <section className="section section-tight scroll-mt-24">
-        <div className="failure-lab-cta">
-          <div>
-            <span className="section-label">OPEN SOURCE</span>
-            <h2>Run the runtime yourself.</h2>
-            <p>
-              Clone FaultPlane and inspect the control loop on your own
-              infrastructure.
-            </p>
-          </div>
-
-          <Link className="button button-dark" href="/quickstart">
-            Start building
-            <ArrowRight size={15} />
-          </Link>
+      <section className="inner-code-panel">
+        <div>
+          <span className="docs-eyebrow">RUN THE LOCAL SIMULATOR</span>
+          <h2>Inspect workflow checkpoint restoration.</h2>
+          <p>
+            This demo simulates a workflow checkpoint and restart; it is not a
+            live socket, eBPF, or GPU failover test.
+          </p>
         </div>
+        <CopyCommand
+          language="shell"
+          command="go run ./data-plane/agent_sim"
+        />
       </section>
+
+      <InnerPageCTA
+        title="Run the runtime yourself."
+        description="Clone FaultPlane and inspect the control loop on your own infrastructure."
+        additionalLink={{ href: "/quickstart", label: "Open Quickstart" }}
+      />
       </main>
       <Footer />
     </>

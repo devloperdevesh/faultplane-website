@@ -61,7 +61,7 @@ export default function Footer() {
         className="footer-updates-section relative z-20"
         aria-labelledby="footer-updates-heading"
       >
-        <div className="container w-full max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-10">
+        <div className="container w-full max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-10">
           <div className="footer-updates-card">
             <div className="footer-updates-copy">
               <span className="footer-updates-eyebrow">STAY UP-TO-DATE</span>
@@ -83,7 +83,7 @@ export default function Footer() {
       </section>
 
       <footer className="site-footer relative z-20" aria-label="FaultPlane site footer">
-        <div className="container w-full max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-10 footer-main">
+        <div className="container w-full max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-10 footer-main">
           <div className="footer-brand-block">
             <Logo className="footer-brand" />
             <p>
@@ -151,7 +151,7 @@ export default function Footer() {
           </nav>
         </div>
 
-        <div className="container w-full max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-10 footer-bottom">
+        <div className="container w-full max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-10 footer-bottom">
           <span>© 2026 FaultPlane. All rights reserved.</span>
           <a href="mailto:deveshchauhan00001@gmail.com">Contact FaultPlane</a>
         </div>

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Footer from "@/components/Footer";
 import SiteNav from "@/components/SiteNav";
+import InnerPageCTA from "@/components/InnerPageCTA";
 
 export type LegalSection = {
   heading: string;
@@ -22,10 +23,15 @@ export default function LegalDocument({
   return (
     <>
       <SiteNav />
-      <main className="legal-page">
+      <main className="legal-page editorial-page">
         <article className="legal-document">
           <span className="docs-eyebrow">FAULTPLANE · LEGAL &amp; TRUST</span>
-          <h1>{title}</h1>
+          <h1>
+            <span className="editorial-accent editorial-accent-blue">
+              FaultPlane
+            </span>{" "}
+            {title}
+          </h1>
           <p className="legal-document-date">
             Effective December 2, 2026 · Last updated December 2, 2026
           </p>
@@ -56,6 +62,10 @@ export default function LegalDocument({
             Return to FaultPlane
           </Link>
         </article>
+        <InnerPageCTA
+          title="Explore the runtime behind this policy."
+          description="Review the public source or start with the local quickstart before choosing a deployment."
+        />
       </main>
       <Footer />
     </>

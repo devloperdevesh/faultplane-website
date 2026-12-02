@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { PricingRoadmap } from "../components/LossImpactExperience";
 import FailureLabWorkspace from "../components/FailureLabWorkspace";
 import GuideCards from "../components/GuideCards";
@@ -60,6 +60,41 @@ const loopSteps = [
   ["03", "SUB-KERNEL HOT-SWAP", "Promote a healthy standby and continue from the last acknowledged checkpoint.", "STANDBY HOT-SWAP", "Promote the standby"],
 ];
 
+const kernelStages = [
+  {
+    label: "SIGNAL",
+    color: "#1A73E8",
+    title: "Observe socket state",
+    mechanism: "EPOLLRDHUP + TCP_INFO event observation",
+    detail:
+      "Watch connection-close and TCP state signals at the socket boundary; available signals vary by kernel and workload.",
+  },
+  {
+    label: "STATE",
+    color: "#FBBC04",
+    title: "Track stream offsets",
+    mechanism: "Go runtime checkpoint and ring-buffer model",
+    detail:
+      "Represent acknowledged stream progress in the runtime; resumability depends on protocol and application semantics.",
+  },
+  {
+    label: "POLICY",
+    color: "#EA4335",
+    title: "Evaluate standby readiness",
+    mechanism: "Deployment-defined health and latency policy",
+    detail:
+      "Choose an eligible target from configured health and placement signals; policy inputs are deployment-specific.",
+  },
+  {
+    label: "RECOVERY",
+    color: "#34A853",
+    title: "Validate transport recovery",
+    mechanism: "Standby handoff · measure in your environment",
+    detail:
+      "Inspect recovery behavior and timing with your own provider, protocol, kernel, and workload before relying on it.",
+  },
+];
+
 const runtimeLayers = [
   "Go Session Runtime",
   "Linux Socket & Transport",
@@ -78,7 +113,7 @@ const comparisonHeaders = [
   { title: "Capability", subtext: "Failure behavior" },
   { title: "Stateless HTTP Gateways", subtext: "Standard API & reverse proxies" },
   { title: "Application Workflow SDKs", subtext: "Code-intrusive state frameworks" },
-  { title: "FaultPlane", subtext: "OS-Boundary Session Continuity" },
+  { title: "FaultPlane", subtext: "Design intent · verify in deployment" },
 ];
 
 const alignedCardStyle = {
@@ -390,7 +425,7 @@ const stackBadges: StackBadge[] = [
   },
   {
     id: "linux-ebpf",
-    label: "Linux Kernel 5.15+",
+    label: "Linux Kernel 5.15+ (eBPF)",
     logos: [
       { src: "/stack-logos/linux.svg", alt: "Linux mascot logo", width: 24, height: 24 },
       {
@@ -408,6 +443,7 @@ function LiveControlPlaneWidget() {
   const [activeTab, setActiveTab] = useState<ConsoleTab>("topology");
   const [enabledRules, setEnabledRules] = useState([true, true, true]);
   const [offsets, setOffsets] = useState(checkpointSessions.map(({ offset }) => offset));
+  const [faultInjected, setFaultInjected] = useState(false);
   const reducedMotion = useReducedMotion();
 
   useEffect(() => {
@@ -429,22 +465,42 @@ function LiveControlPlaneWidget() {
   return (
     <div className="fp-console-window">
       <div className="fp-console-topbar">
-        <span className="fp-console-path">
-          console.faultplane.io / clusters / prod-gpu-mumbai-01
-        </span>
-        <span className="fp-console-health">SAMPLE · 99.98% UPTIME · 3 NODES HEALTHY</span>
-        <a
-          className="fp-console-link"
-          href="https://faultplane.vercel.app/login"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Open Live Workspace <ArrowRight size={13} />
-        </a>
+        <div className="fp-console-titlebar-leading">
+          <span className="fp-console-window-dots" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+          </span>
+          <span className="fp-console-path">
+            console.faultplane.io / clusters / prod-gpu-mumbai-01
+          </span>
+        </div>
+        <div className="fp-console-header-actions">
+          <span className="fp-console-health">
+            <i aria-hidden="true" />
+            PREVIEW TELEMETRY
+          </span>
+          <button
+            type="button"
+            className="fp-console-fault-button"
+            aria-pressed={faultInjected}
+            onClick={() => setFaultInjected((current) => !current)}
+          >
+            {faultInjected ? "Reset fault simulation" : "Inject Fault on gpu-worker-01"}
+          </button>
+          <a
+            className="fp-console-link"
+            href="https://faultplane.vercel.app/login"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Open Live Workspace <ArrowRight size={13} aria-hidden="true" />
+          </a>
+        </div>
       </div>
 
       <p className="fp-console-preview-note" style={{ padding: "10px 18px 0" }}>
-        Interactive preview · sample cluster telemetry; not connected to a live cluster.
+        Interactive preview · simulated worker state only; no live cluster is connected.
       </p>
 
       <div className="fp-console-tabs" role="tablist" aria-label="Control plane views">
@@ -473,50 +529,89 @@ function LiveControlPlaneWidget() {
           <>
             <div className="fp-console-topology grid grid-cols-1 lg:grid-cols-12">
               <svg className="fp-console-network" aria-hidden="true" viewBox="0 0 1000 100" preserveAspectRatio="none">
-                <path d="M170 50H830" pathLength="100" />
-                <circle r="4" fill="#1a73e8">
-                  <animateMotion dur="3s" repeatCount="indefinite" path="M170 50H830" />
-                </circle>
-                <circle r="4" fill="#34a853">
-                  <animateMotion dur="3.6s" repeatCount="indefinite" path="M830 50H170" />
-                </circle>
+                <path className={`fp-console-network-route${faultInjected ? " is-fault" : ""}`} d="M165 50H500" />
+                <path className={`fp-console-network-route${faultInjected ? " is-recovery" : ""}`} d="M500 50H835" />
+                {!reducedMotion && (
+                  <>
+                    <circle r="4" fill={faultInjected ? "#EA4335" : "#1A73E8"}>
+                      <animateMotion dur="3s" repeatCount="indefinite" path="M165 50H500" />
+                    </circle>
+                    <circle r="4" fill="#34A853">
+                      <animateMotion dur="3.6s" repeatCount="indefinite" path="M500 50H835" />
+                    </circle>
+                  </>
+                )}
               </svg>
-              <article className="fp-console-node lg:col-span-4">
-                <span className="fp-node-healthy">PRIMARY · HEALTHY</span>
+              <article className={`fp-console-node fp-console-node-worker${faultInjected ? " is-fault" : " is-active"} lg:col-span-4`}>
+                <span className={faultInjected ? "fp-node-fault" : "fp-node-healthy"}>
+                  {faultInjected ? "SIMULATED FAULT · TRAPPED" : "PRIMARY · HEALTHY"}
+                </span>
                 <h3>gpu-worker-01</h3>
-                <p>Active stream owner · 8 GPU workers</p>
-                <span className="fp-console-badge">ACTIVE</span>
+                <p>
+                  {faultInjected ? "Fault state shown for preview only." : "Illustrative active stream owner."}
+                </p>
+                <span className={`fp-console-badge${faultInjected ? " is-fault" : ""}`}>
+                  {faultInjected ? "FAULT TRAPPED" : "ACTIVE STREAM OWNER"}
+                </span>
               </article>
-              <article className="fp-console-node lg:col-span-4">
-                <span className="fp-node-healthy">STANDBY · ARMED</span>
+              <article className={`fp-console-node fp-console-node-worker${faultInjected ? " is-active" : " is-standby"} lg:col-span-4`}>
+                <span className={faultInjected ? "fp-node-healthy" : "fp-node-standby"}>
+                  {faultInjected ? "PROMOTED IN SIMULATION" : "STANDBY · SAMPLE"}
+                </span>
                 <h3>gpu-worker-02</h3>
-                <p>Warm target · offset synchronized</p>
-                <span className="fp-console-badge is-green">READY</span>
+                <p>
+                  {faultInjected ? "Illustrative active stream owner." : "Illustrative standby target."}
+                </p>
+                <span className={`fp-console-badge${faultInjected ? " is-green" : " is-neutral"}`}>
+                  {faultInjected ? "ACTIVE STREAM OWNER" : "STANDBY"}
+                </span>
               </article>
               <article className="fp-console-node lg:col-span-4">
-                <span style={{ color: "#1a73e8", fontSize: "9px", fontWeight: 800 }}>XDP FILTER</span>
+                <span className="fp-node-policy">POLICY PREVIEW</span>
                 <h3>faultplane-shield-xdp</h3>
-                <p>Admission traffic · 14.2k req/s</p>
-                <span className="fp-console-badge is-neutral">FILTERING</span>
+                <p>Illustrative protection and admission layer.</p>
+                <span className="fp-console-badge is-neutral">PREVIEW</span>
               </article>
             </div>
+            <p className="sr-only" aria-live="polite">
+              {faultInjected
+                ? "Fault simulation enabled. Worker one is shown fault trapped and worker two as the active stream owner."
+                : "Fault simulation reset. Worker one is shown as the active stream owner and worker two as standby."}
+            </p>
             <div className="fp-console-metrics">
-              <div className="fp-console-metric">
-                <span>HANDOFF STATUS</span>
-                <strong>Recovered</strong>
-                <div className="fp-sparkline" aria-hidden="true">
-                  {[34, 52, 40, 67, 45, 59, 74, 49, 63, 41, 58, 76].map((height, index) => (
-                    <i key={index} style={{ height: `${height}%` }} />
-                  ))}
+              <div className="fp-console-live-chart">
+                <div className="fp-console-chart-heading">
+                  <span>STREAM OFFSET &amp; TRAFFIC TRACE</span>
+                  <span>ILLUSTRATIVE DATA</span>
                 </div>
-              </div>
-              <div className="fp-console-metric">
-                <span>WORKLOAD COST MODEL</span>
-                <strong>Configure inputs</strong>
-                <div className="fp-sparkline" aria-hidden="true">
-                  {[32, 44, 38, 58, 51, 63, 55, 72, 61, 80, 68, 91].map((height, index) => (
-                        <i key={index} style={{ height: `${height}%`, backgroundColor: "#34a853" }} />
-                  ))}
+                <svg
+                  className="fp-console-chart"
+                  viewBox="0 0 720 120"
+                  role="img"
+                  aria-label="Illustrative stream offset and traffic trace; simulated preview, not live telemetry"
+                  preserveAspectRatio="none"
+                >
+                  <path className="fp-console-chart-grid" d="M0 24H720M0 60H720M0 96H720" />
+                  <path
+                    className="fp-console-chart-traffic"
+                    d={faultInjected
+                      ? "M0 70 C55 68 70 35 125 43 S200 74 250 56 S325 36 370 61 S430 91 475 72 S540 42 585 64 S655 79 720 42"
+                      : "M0 69 C55 62 70 42 125 51 S200 58 250 47 S325 32 370 45 S430 67 475 53 S540 35 585 46 S655 60 720 38"}
+                  />
+                  <path
+                    className="fp-console-chart-offset"
+                    d="M0 96 C55 91 78 87 125 83 S195 80 250 72 S322 69 370 62 S430 57 475 51 S540 47 585 39 S655 35 720 27"
+                  />
+                  {!reducedMotion && (
+                    <circle className="fp-console-chart-cursor" cx="240" r="4" cy={faultInjected ? "61" : "45"}>
+                      <animateMotion dur="5s" repeatCount="indefinite" path="M0 60H720" />
+                    </circle>
+                  )}
+                </svg>
+                <div className="fp-console-chart-legend">
+                  <span><i className="is-traffic" />Traffic shape · example</span>
+                  <span><i className="is-offset" />Sample offset · {offsets[0].toLocaleString("en-US")} B</span>
+                  <span>Latency varies by deployment</span>
                 </div>
               </div>
             </div>
@@ -579,27 +674,338 @@ function LiveControlPlaneWidget() {
   );
 }
 
+const marketPositions = [
+  {
+    id: "gateway",
+    category: "STATELESS GATEWAYS",
+    status: "HTTP / REQUEST LAYER",
+    tone: "coral",
+    title: "LiteLLM · Nginx · Envoy",
+    summary:
+      "Gateways route and retry HTTP requests. Recovering a full in-flight agent task, including its application and tool state, requires state handling beyond request routing.",
+    href: "/guides/stateless-gateways-live-llm-streams",
+    link: "Read about stream recovery",
+    featured: false,
+  },
+  {
+    id: "workflow",
+    category: "WORKFLOW ENGINES",
+    status: "APPLICATION / WORKFLOW STATE",
+    tone: "amber",
+    title: "Temporal · Restate",
+    summary:
+      "Workflow engines persist application execution through their own APIs and programming models. Adopting one can involve expressing work in framework-specific primitives; migration effort varies by stack.",
+    href: "/architecture",
+    link: "Review the architecture",
+    featured: false,
+  },
+  {
+    id: "faultplane",
+    category: "OS-BOUNDARY SESSION RUNTIME",
+    status: "TRANSPORT-STATE RECOVERY DESIGN",
+    tone: "green",
+    title: "FaultPlane",
+    summary:
+      "A Go session runtime with an optional Rust eBPF/XDP protection layer for supported deployments. The public daemon currently exposes management and telemetry routes; validate provider integration and recovery semantics in your environment.",
+    href: "/architecture",
+    link: "Explore the architecture",
+    featured: true,
+  },
+] as const;
+
+function PositioningCard({
+  position,
+}: {
+  position: (typeof marketPositions)[number];
+}) {
+  const card = (
+    <article
+      className={`blue-ocean-card${position.featured ? " blue-ocean-card-featured" : ""}`}
+    >
+      <div className="blue-ocean-card-topline">
+        <span className="blue-ocean-category">{position.category}</span>
+        <span className={`blue-ocean-status blue-ocean-status-${position.tone}`}>
+          {position.status}
+        </span>
+      </div>
+      <PositioningDiagram type={position.id} />
+      <h3>{position.title}</h3>
+      <p>{position.summary}</p>
+      <Link
+        className="blue-ocean-link relative z-20 cursor-pointer"
+        href={position.href}
+      >
+        {position.link} <ArrowRight size={15} aria-hidden="true" />
+      </Link>
+    </article>
+  );
+
+  if (!position.featured) return card;
+
+  return (
+    <div className="blue-ocean-featured-frame" key={position.id}>
+      {card}
+    </div>
+  );
+}
+
+function PositioningDiagram({
+  type,
+}: {
+  type: (typeof marketPositions)[number]["id"];
+}) {
+  const labels = {
+    gateway: "Illustrative request gateway path with a broken stream segment",
+    workflow: "Illustrative application code enclosed by a workflow SDK",
+    faultplane: "Illustrative transport path across the OS socket boundary",
+  };
+
+  return (
+    <div className={`blue-ocean-diagram blue-ocean-diagram-${type}`}>
+      <svg
+        viewBox="0 0 480 96"
+        role="img"
+        aria-label={labels[type]}
+        preserveAspectRatio="xMidYMid meet"
+      >
+        {type === "gateway" && (
+          <>
+            <rect className="blue-ocean-diagram-node" x="16" y="27" width="92" height="38" rx="9" />
+            <text className="blue-ocean-diagram-label" x="62" y="50" textAnchor="middle">CLIENT</text>
+            <path className="blue-ocean-diagram-line" d="M108 46H173" />
+            <rect className="blue-ocean-diagram-node" x="173" y="27" width="110" height="38" rx="9" />
+            <text className="blue-ocean-diagram-label" x="228" y="50" textAnchor="middle">HTTP ROUTE</text>
+            <path className="blue-ocean-diagram-break" d="M283 46H340" />
+            <path className="blue-ocean-diagram-cross" d="m306 37 18 18m0-18-18 18" />
+            <rect className="blue-ocean-diagram-node" x="350" y="27" width="114" height="38" rx="9" />
+            <text className="blue-ocean-diagram-label" x="407" y="50" textAnchor="middle">WORKER</text>
+            <text className="blue-ocean-diagram-caption" x="305" y="82" textAnchor="middle">REQUEST RETRY ≠ SESSION RESTORE</text>
+          </>
+        )}
+        {type === "workflow" && (
+          <>
+            <rect className="blue-ocean-diagram-node" x="22" y="27" width="90" height="38" rx="9" />
+            <text className="blue-ocean-diagram-label" x="67" y="50" textAnchor="middle">APP CODE</text>
+            <path className="blue-ocean-diagram-line" d="M112 46H150" />
+            <rect className="blue-ocean-diagram-wrapper" x="150" y="14" width="184" height="64" rx="12" />
+            <text className="blue-ocean-diagram-caption" x="242" y="29" textAnchor="middle">WORKFLOW SDK</text>
+            <rect className="blue-ocean-diagram-node" x="169" y="38" width="146" height="27" rx="7" />
+            <text className="blue-ocean-diagram-label" x="242" y="56" textAnchor="middle">DURABLE EXECUTION</text>
+            <path className="blue-ocean-diagram-line" d="M334 46H372" />
+            <rect className="blue-ocean-diagram-node" x="372" y="27" width="90" height="38" rx="9" />
+            <text className="blue-ocean-diagram-label" x="417" y="50" textAnchor="middle">WORKER</text>
+          </>
+        )}
+        {type === "faultplane" && (
+          <>
+            <rect className="blue-ocean-diagram-node" x="18" y="27" width="88" height="38" rx="9" />
+            <text className="blue-ocean-diagram-label" x="62" y="50" textAnchor="middle">AGENT</text>
+            <path className="blue-ocean-diagram-live-line" d="M106 46H184" />
+            <rect className="blue-ocean-diagram-shield" x="184" y="25" width="116" height="42" rx="11" />
+            <text className="blue-ocean-diagram-label" x="242" y="43" textAnchor="middle">OS SOCKET</text>
+            <text className="blue-ocean-diagram-caption" x="242" y="57" textAnchor="middle">INTENDED PATH</text>
+            <path className="blue-ocean-diagram-live-line" d="M300 46H376" />
+            <rect className="blue-ocean-diagram-node" x="376" y="27" width="88" height="38" rx="9" />
+            <text className="blue-ocean-diagram-label" x="420" y="50" textAnchor="middle">STANDBY</text>
+            <circle className="blue-ocean-diagram-pulse" cx="130" cy="46" r="4" />
+          </>
+        )}
+      </svg>
+    </div>
+  );
+}
+
+function BlueOceanPositioning() {
+  return (
+    <section
+      aria-labelledby="blue-ocean-heading"
+      className="section blue-ocean-positioning-section scroll-mt-24"
+      id="market-positioning"
+    >
+      <div className="container w-full max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-10">
+        <div className="section-heading">
+          <span className="section-kicker">
+            WHY THIS IS NOT A CROWDED PROXY MARKET
+          </span>
+          <h2 id="blue-ocean-heading">
+            A different boundary from gateways and workflow engines.
+          </h2>
+          <p>
+            These tools address different layers. Compare where routing, durable
+            work, and transport recovery live—then validate fit against your
+            workload and the public API routes. This is an architectural
+            distinction, not a claim about market size or adoption.
+          </p>
+        </div>
+        <div className="blue-ocean-grid">
+          {marketPositions.map((position) => (
+            <PositioningCard key={position.id} position={position} />
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function DeveloperWorkflowShowcase() {
+  return (
+    <section
+      aria-labelledby="developer-workflow-heading"
+      className="section developer-workflow-section scroll-mt-24"
+      id="developer-workflows"
+    >
+      <div className="container w-full max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-10">
+        <div className="section-heading">
+          <span className="section-kicker">DEVELOPER WORKFLOWS</span>
+          <h2 id="developer-workflow-heading">
+            Start the daemon. Verify a documented route.
+          </h2>
+          <p>
+            Follow the local quickstart, then check the routes exposed by the
+            current public Go daemon before wiring model-provider traffic.
+          </p>
+        </div>
+
+        <div className="developer-workflow-grid">
+          <article className="developer-workflow-card">
+            <div className="developer-workflow-visual developer-workflow-visual-terminal">
+              <div className="developer-workflow-window-bar">
+                <span className="developer-workflow-window-dots" aria-hidden="true">
+                  <i />
+                  <i />
+                  <i />
+                </span>
+                <span>LOCAL TERMINAL</span>
+                <span className="developer-workflow-window-label">
+                  GO RUNTIME
+                </span>
+              </div>
+              <div className="developer-terminal-content" aria-label="Local daemon commands">
+                <p>
+                  <span aria-hidden="true">$</span> go build ./...
+                </p>
+                <p>
+                  <span aria-hidden="true">$</span> go run ./cmd/daemon
+                </p>
+              </div>
+              <div
+                className="developer-terminal-trace"
+                role="img"
+                aria-label="Illustrative recovery flow from signal to checkpoint to standby; this is not daemon output."
+              >
+                <span className="developer-terminal-trace-caption">
+                  <i aria-hidden="true" />
+                  ILLUSTRATIVE FLOW · NOT DAEMON OUTPUT
+                </span>
+                <div className="developer-terminal-trace-steps" aria-hidden="true">
+                  <span>SIGNAL</span>
+                  <ArrowRight size={13} />
+                  <span>CHECKPOINT</span>
+                  <ArrowRight size={13} />
+                  <span>STANDBY</span>
+                </div>
+              </div>
+              <Link
+                className="developer-workflow-action absolute z-20 cursor-pointer"
+                href="/quickstart"
+              >
+                <span className="developer-workflow-action-label">
+                  <Terminal size={15} aria-hidden="true" />
+                  RUN THE LOCAL DAEMON
+                </span>
+                <span className="developer-workflow-action-icon">
+                  <ArrowRight size={16} aria-hidden="true" />
+                </span>
+              </Link>
+            </div>
+            <div className="developer-workflow-copy">
+              <span className="developer-workflow-eyebrow">01 / LOCAL RUNTIME</span>
+              <h3>Build and run the public Go daemon.</h3>
+              <p>
+                Start with the repository quickstart for the supported local
+                configuration and route map.
+              </p>
+            </div>
+          </article>
+
+          <article className="developer-workflow-card">
+            <div className="developer-workflow-visual developer-workflow-visual-editor">
+              <div className="developer-editor-window">
+                <div className="developer-editor-header">
+                  <span className="developer-editor-tab">health-check.sh</span>
+                  <span className="developer-editor-route">DOCUMENTED ROUTE</span>
+                </div>
+                <div className="developer-editor-code">
+                  <span className="developer-editor-line-number">01</span>
+                  <code>
+                    <span className="developer-editor-command">curl</span>{" "}
+                    http://localhost:8080/health
+                  </code>
+                </div>
+              </div>
+              <a
+                className="developer-workflow-action absolute z-20 cursor-pointer"
+                href="https://faultplane.vercel.app/signup"
+                rel="noopener noreferrer"
+                target="_blank"
+              >
+                <span className="developer-workflow-action-label">
+                  GET STARTED WITH FAULTPLANE
+                </span>
+                <span className="developer-workflow-action-icon">
+                  <ArrowRight size={16} aria-hidden="true" />
+                </span>
+              </a>
+            </div>
+            <div className="developer-workflow-copy">
+              <span className="developer-workflow-eyebrow">02 / API CHECK</span>
+              <h3>Confirm the route before integrating.</h3>
+              <p>
+                The current public gateway does not register an
+                OpenAI-compatible /v1 route. Review the API reference before
+                connecting an SDK.
+              </p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export default function Home() {
   const [dailyAgentRuns, setDailyAgentRuns] = useState(300);
   const [averageInferenceCost, setAverageInferenceCost] = useState(2.5);
-  const [activeStep, setActiveStep] = useState<number | null>(null);
+  const [activeStep, setActiveStep] = useState(0);
   const [hoveredStep, setHoveredStep] = useState<number | null>(null);
   const [runtimeStage, setRuntimeStage] = useState(0);
   const [architectureLayer, setArchitectureLayer] = useState(0);
   const [heroFailure, setHeroFailure] = useState(false);
+  const stageTabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const prefersReducedMotion = useReducedMotion();
   const highlightedStep = hoveredStep ?? activeStep;
   const annualCrashLoss = Math.round(
     dailyAgentRuns * averageInferenceCost * 0.04 * 365,
   );
 
+  useEffect(() => {
+    if (prefersReducedMotion) return;
+
+    const timer = window.setInterval(() => {
+      setActiveStep((current) => (current + 1) % kernelStages.length);
+    }, 4200);
+
+    return () => window.clearInterval(timer);
+  }, [prefersReducedMotion]);
+
   return (
-    <main className="homepage-main">
+    <main className="homepage-main pb-24">
       <SiteNav />
 
       <section className="hero scroll-mt-24">
         <div className="hero-grid" />
 
-        <div className="container w-full max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-10 hero-inner grid grid-cols-1 lg:grid-cols-12 gap-12 items-center pt-10 pb-12">
+        <div className="container w-full max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-10 hero-inner grid grid-cols-1 lg:grid-cols-12 gap-12 items-center pt-10 pb-16">
           <motion.div
             className="hero-copy lg:col-span-6 text-left"
             initial={false}
@@ -623,7 +1029,7 @@ export default function Home() {
 
             <div className="hero-actions mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
               <a
-                className="button fp-primary-cta transition-buttery h-11 w-full justify-center px-6 bg-[#1A73E8] hover:bg-[#1557B0] text-white rounded-lg font-medium shadow-sm sm:w-auto"
+                className="button fp-primary-cta transition-buttery w-full justify-center rounded-full bg-[#1A73E8] px-7 py-3.5 font-semibold text-white shadow-[0_6px_20px_rgba(26,115,232,0.28)] hover:bg-[#1557B0] sm:w-auto"
                 href="https://faultplane.vercel.app/signup"
                 target="_blank"
                 rel="noopener noreferrer"
@@ -632,10 +1038,33 @@ export default function Home() {
                 <ArrowRight size={16} />
               </a>
 
-              <Link className="button button-light w-full justify-center sm:w-auto" href="/quickstart">
+              <Link
+                className="button button-light w-full justify-center rounded-full border border-zinc-200/90 bg-white/90 px-7 py-3.5 shadow-sm backdrop-blur transition-all sm:w-auto"
+                href="/quickstart"
+              >
                 Quickstart CLI
                 <Terminal size={16} />
               </Link>
+            </div>
+
+            <div className="hero-scaling-bar" aria-label="Deployment architecture targets">
+              <div className="hero-scaling-item">
+                <span>INTEGRATION TARGET</span>
+                <strong>0 app-code lines changed</strong>
+              </div>
+              <div className="hero-scaling-item">
+                <span>STANDBY TOPOLOGY</span>
+                <strong>Multi-GPU · deployment-dependent</strong>
+              </div>
+              <div className="hero-scaling-item">
+                <span>KERNEL POLICY</span>
+                <strong>eBPF/XDP · Shield™ deployments</strong>
+              </div>
+              <p>
+                Architecture targets, not a deployment guarantee. Verify
+                current API routes, provider protocols, and supported cluster
+                behavior before production use.
+              </p>
             </div>
 
             <div className="fp-terminal-panel">
@@ -645,17 +1074,6 @@ export default function Home() {
               <Link href="/quickstart">
                 View setup instructions <ArrowRight size={14} />
               </Link>
-            </div>
-<div className="hero-meta">
-              <span>Session continuity</span>
-              <i />
-              <span>Linux</span>
-              <i />
-              <span>eBPF</span>
-              <i />
-              <span>Go</span>
-              <i />
-              <span>Observable</span>
             </div>
           </motion.div>
 
@@ -680,7 +1098,7 @@ export default function Home() {
                       aria-pressed={heroFailure}
                       onClick={() => setHeroFailure(true)}
                     >
-                      Trigger Worker-01 SIGKILL
+                      Inject Worker-01 SIGKILL
                     </button>
                   </div>
                   <span>Illustrative browser simulation · no live worker action</span>
@@ -709,7 +1127,7 @@ export default function Home() {
                     <strong className="text-rose-700">
                       {heroFailure ? "Restart from task boundary" : "Restart may replay work"}
                     </strong>{" "}
-                    <span className="rounded bg-rose-100/80 px-2 py-0.5 font-mono font-semibold text-[#C5221F]">
+                    <span className="rounded bg-rose-100/80 px-2 py-0.5 font-mono font-semibold text-[#C5221F] whitespace-nowrap">
                       EXAMPLE · $38.40 / RUN
                     </span>
                   </p>
@@ -751,6 +1169,38 @@ export default function Home() {
                   <span className="hero-routing-label">
                     {heroFailure ? "SIMULATED PACKET HANDOFF · WORKER-02" : "ILLUSTRATIVE PACKET FLOW · WORKER-01"}
                   </span>
+                </div>
+
+                <div
+                  className={`hero-simulation-telemetry${heroFailure ? " is-failed-over" : ""}`}
+                  role="status"
+                  aria-live="polite"
+                >
+                  <div className="hero-simulation-signal">
+                    <span className="hero-live-dot" aria-hidden="true" />
+                    {heroFailure
+                      ? "SIMULATED EPOLLRDHUP · FAULT TRAPPED"
+                      : "STREAM HEALTHY · WORKER-01 ACTIVE"}
+                  </div>
+                  <div className="hero-simulation-metrics">
+                    <span>
+                      <small>HANDOFF</small>
+                      <strong className="tabular-nums">
+                        {heroFailure ? "9.4ms" : "—"}
+                      </strong>
+                    </span>
+                    <span>
+                      <small>TOKENS LOST</small>
+                      <strong className="tabular-nums">
+                        {heroFailure ? "0" : "—"}
+                      </strong>
+                    </span>
+                  </div>
+                  <p>
+                    Example values only; not measured or guaranteed. Real
+                    latency and stream recovery depend on protocol and
+                    deployment.
+                  </p>
                 </div>
 
                 <article className="mt-3 rounded-xl bg-emerald-50/60 p-4">
@@ -797,32 +1247,36 @@ export default function Home() {
         className="compatibility-strip scroll-mt-24 border-y border-stone-200/80 bg-white/60 py-5"
         id="integrations"
       >
-        <div className="container compatibility-container w-full max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-10">
+        <div className="container compatibility-container w-full max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-10">
           <p className="compatibility-heading mb-3 text-center font-mono text-xs uppercase tracking-wider text-stone-400">
             AI INFRASTRUCTURE ECOSYSTEMS
           </p>
-          <div className="compatibility-items grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
+          <div className="compatibility-items grid grid-cols-2 sm:grid-cols-4 gap-3.5">
             {stackBadges.map(({ id, label, detail, logos }) => {
               const isWordmark = logos.length === 1 && logos[0].variant === "wordmark";
 
               return (
                 <span
-                  className={`compatibility-item transition-buttery min-w-0 px-4 py-3.5 flex items-center gap-3${isWordmark ? " compatibility-item-wordmark" : ""}`}
+                  className={`compatibility-item h-[68px] min-w-0 rounded-xl border border-zinc-200/90 bg-white px-4 shadow-2xs flex items-center justify-center gap-3 hover:border-[#1A73E8]/50 hover:-translate-y-0.5 transition-all${isWordmark ? " compatibility-item-wordmark" : ""}${logos.length > 1 ? " compatibility-item-composite" : ""}`}
                   key={id}
                 >
                   <span
                     className={`compatibility-mark${isWordmark ? " compatibility-mark-wordmark" : ""}${logos.length > 1 ? " compatibility-mark-composite" : ""}`}
                   >
-                    {logos.map(({ src, alt, width, height, variant }) => (
-                      <Image
-                        key={src}
-                        src={src}
-                        alt={alt}
-                        width={width}
-                        height={height}
-                        className={`compatibility-logo${variant ? ` compatibility-logo-${variant}` : ""}`}
-                      />
-                    ))}
+                    {logos.map(({ src, alt, width, height, variant }) => {
+                      const isWordmarkAsset = variant === "wordmark" || variant === "ebpf";
+
+                      return (
+                        <Image
+                          key={src}
+                          src={src}
+                          alt={alt}
+                          width={width}
+                          height={height}
+                          className={`compatibility-logo${variant ? ` compatibility-logo-${variant}` : ""}${isWordmarkAsset ? " h-7 w-auto max-w-[110px] object-contain" : " w-7 h-7 shrink-0 object-contain"}`}
+                        />
+                      );
+                    })}
                   </span>
                   {!isWordmark && (
                     <span className="compatibility-copy">
@@ -839,10 +1293,11 @@ export default function Home() {
         </div>
       </section>
 
+      <DeveloperWorkflowShowcase />
       <ProductShowcase />
 
       <section className="section section-muted scroll-mt-24" id="production-economics">
-        <div className="container w-full max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-10">
+        <div className="container w-full max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-10">
           <div
             className="section-heading text-left max-w-2xl"
             style={{ maxWidth: "42rem", margin: 0, textAlign: "left" }}
@@ -975,7 +1430,7 @@ export default function Home() {
 
 
       <section className="section scroll-mt-24" id="product">
-        <div className="container w-full max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-10">
+        <div className="container w-full max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-10">
           <span id="platform" className="block scroll-mt-24" aria-hidden="true" />
           <div className="section-heading">
             <span className="section-kicker">
@@ -1030,9 +1485,10 @@ export default function Home() {
       </section>
 
       <IntegrationSwitcher />
+      <BlueOceanPositioning />
 
       <section className="section section-muted scroll-mt-24" id="comparison">
-        <div className="container w-full max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-10">
+        <div className="container w-full max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-10">
           <span id="compare" className="block scroll-mt-24" aria-hidden="true" />
           <div className="section-heading">
             <span className="section-kicker">WHY FAULTPLANE IS DIFFERENT</span>
@@ -1057,20 +1513,26 @@ export default function Home() {
                 textAlign: "left",
               }}
             >
+              <colgroup>
+                <col />
+                <col />
+                <col />
+                <col className="comparison-featured-column" />
+              </colgroup>
               <thead>
                 <tr>
                   {comparisonHeaders.map(({ title, subtext }, index) => (
                     <th
                       key={title}
                       scope="col"
-                      className={index === 3 ? "logo-spectrum-cell logo-spectrum-card" : undefined}
+                      className={index === 3 ? "comparison-featured-cell" : undefined}
                       style={{
                         padding: "18px 16px",
-                        background: index === 3 ? "#eff6ff" : "#f8fafc",
+                        background: index === 3 ? "transparent" : "#f8fafc",
                         borderBottom: "1px solid rgba(226, 232, 240, 0.9)",
                         borderLeft: index === 3 ? "1px solid rgba(37, 99, 235, 0.18)" : undefined,
                         borderRight: index === 3 ? "1px solid rgba(37, 99, 235, 0.18)" : undefined,
-                        color: index === 3 ? "#1a73e8" : "#334155",
+                        color: index === 3 ? "#0f172a" : "#334155",
                         fontSize: "13px",
                         lineHeight: 1.4,
                       }}
@@ -1087,21 +1549,30 @@ export default function Home() {
                     {row.map((cell, index) => (
                       <td
                         key={`${row[0]}-${index}`}
-                        className={index === 3 ? "logo-spectrum-cell logo-spectrum-card" : undefined}
+                        className={index === 3 ? "comparison-featured-cell" : undefined}
                         style={{
                           padding: "16px",
                           borderBottom: "1px solid rgba(226, 232, 240, 0.9)",
-                          background: index === 3 ? "#f6faff" : "#fff",
+                          background: index === 3 ? "transparent" : "#fff",
                           borderLeft: index === 3 ? "1px solid rgba(37, 99, 235, 0.18)" : undefined,
                           borderRight: index === 3 ? "1px solid rgba(37, 99, 235, 0.18)" : undefined,
-                          color: index === 3 ? "#1a73e8" : "#475569",
+                          color: index === 3 ? "#0f172a" : "#475569",
                           fontSize: "13px",
                           fontWeight: index === 3 ? 650 : 450,
                           lineHeight: 1.5,
                           verticalAlign: "top",
                         }}
                       >
-                        {highlightMetrics(cell)}
+                        {index === 3 ? (
+                          <span className="comparison-featured-content">
+                            <span className="comparison-check-badge" aria-hidden="true">
+                              <Check size={12} />
+                            </span>
+                            <span>{highlightMetrics(cell)}</span>
+                          </span>
+                        ) : (
+                          highlightMetrics(cell)
+                        )}
                       </td>
                     ))}
                   </tr>
@@ -1112,12 +1583,12 @@ export default function Home() {
         </div>
       </section>
 
-      <div className="container w-full max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-10">
+      <div className="container w-full max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-10">
         <BenchmarkExplorer />
       </div>
 
       <section className="section section-muted scroll-mt-24" id="why">
-        <div className="container w-full max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-10 why-grid grid grid-cols-1 lg:grid-cols-12">
+        <div className="container w-full max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-10 why-grid grid grid-cols-1 lg:grid-cols-12">
           <div className="section-heading lg:col-span-5">
             <span className="section-kicker">KERNEL CHECKPOINT LOOP</span>
 
@@ -1138,35 +1609,90 @@ export default function Home() {
               CONTROL LOOP
             </div>
 
-            <div className="why-panel-flow" aria-label="Interactive kernel checkpoint pipeline">
-              {[
-                ["SIGNAL", "#EA4335"],
-                ["STATE", "#FBBC04"],
-                ["POLICY", "#1A73E8"],
-                ["RECOVERY", "#34A853"],
-              ].map(([label, color], index) => (
+            <div
+              className="why-panel-flow"
+              role="tablist"
+              aria-label="Kernel checkpoint stages"
+            >
+              <svg
+                className="why-flow-beam"
+                aria-hidden="true"
+                viewBox="0 0 1000 100"
+                preserveAspectRatio="none"
+              >
+                <defs>
+                  <linearGradient id="kernel-flow-gradient" x1="0" x2="1">
+                    <stop offset="0%" stopColor="#1A73E8" />
+                    <stop offset="36%" stopColor="#FBBC04" />
+                    <stop offset="68%" stopColor="#EA4335" />
+                    <stop offset="100%" stopColor="#34A853" />
+                  </linearGradient>
+                </defs>
+                <path className="why-flow-beam-base" d="M75 50H925" />
+                <path className="why-flow-beam-trace" d="M75 50H925" />
+              </svg>
+              {kernelStages.map((stage, index) => (
                 <button
                   type="button"
                   className={`why-flow-step${highlightedStep === index ? " is-active" : ""}`}
-                  key={label}
-                  aria-pressed={activeStep === index}
+                  key={stage.label}
+                  id={`kernel-stage-tab-${index}`}
+                  role="tab"
+                  aria-selected={activeStep === index}
+                  aria-controls="kernel-stage-detail"
+                  tabIndex={activeStep === index ? 0 : -1}
+                  ref={(element) => {
+                    stageTabRefs.current[index] = element;
+                  }}
                   onMouseEnter={() => setHoveredStep(index)}
                   onMouseLeave={() => setHoveredStep(null)}
                   onFocus={() => setHoveredStep(index)}
                   onBlur={() => setHoveredStep(null)}
-                  onClick={() =>
-                    setActiveStep((current) => current === index ? null : index)
-                  }
-                  style={{ "--step-color": color } as CSSProperties}
+                  onClick={() => setActiveStep(index)}
+                  onKeyDown={(event) => {
+                    let nextIndex: number | null = null;
+                    if (event.key === "ArrowRight") {
+                      nextIndex = (index + 1) % kernelStages.length;
+                    } else if (event.key === "ArrowLeft") {
+                      nextIndex = (index - 1 + kernelStages.length) % kernelStages.length;
+                    } else if (event.key === "Home") {
+                      nextIndex = 0;
+                    } else if (event.key === "End") {
+                      nextIndex = kernelStages.length - 1;
+                    }
+
+                    if (nextIndex !== null) {
+                      event.preventDefault();
+                      setActiveStep(nextIndex);
+                      stageTabRefs.current[nextIndex]?.focus();
+                    }
+                  }}
+                  style={{ "--step-color": stage.color } as CSSProperties}
                 >
-                  <span className="why-flow-step-index">0{index + 1} · {label}</span>
+                  <span className="why-flow-step-index">
+                    0{index + 1} · {stage.label}
+                  </span>
+                  <strong>{stage.title}</strong>
                 </button>
               ))}
             </div>
 
-            <div className="why-panel-note">
-              <Check size={15} />
-              epoll + TCP_INFO · Go ring buffer · standby hot-swap
+            <div
+              className="why-stage-detail"
+              id="kernel-stage-detail"
+              role="tabpanel"
+              aria-labelledby={`kernel-stage-tab-${highlightedStep}`}
+            >
+              <div>
+                <span className="why-stage-detail-kicker">
+                  STAGE 0{highlightedStep + 1} · {kernelStages[highlightedStep].label}
+                </span>
+                <strong>{kernelStages[highlightedStep].mechanism}</strong>
+                <p>{kernelStages[highlightedStep].detail}</p>
+              </div>
+              <span className="why-stage-detail-note">
+                Illustrative mechanism · validate in deployment
+              </span>
             </div>
           </div>
         </div>
@@ -1174,13 +1700,14 @@ export default function Home() {
 
 
       <section className="section section-muted scroll-mt-24" id="control-plane">
-        <div className="container w-full max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-10">
+        <div className="container w-full max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-10">
           <div className="section-heading">
             <span className="section-kicker">CONTROL PLANE &amp; OBSERVABILITY</span>
             <h2>LLM stream reliability, from node health to recovery.</h2>
             <p>
-              Check worker health, stream offsets, and the rules that choose a
-              failover target.
+              Explore a simulated cluster view of worker status, stream
+              offsets, and recovery policy. It is not connected to a live
+              deployment.
             </p>
           </div>
           <LiveControlPlaneWidget />
@@ -1192,7 +1719,7 @@ export default function Home() {
       <FailureLabWorkspace />
 
       <section className="section reference-topology-section scroll-mt-24" id="architecture">
-        <div className="container w-full max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-10">
+        <div className="container w-full max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-10">
           <div className="section-heading reference-topology-heading">
             <span className="section-kicker">
               REFERENCE TOPOLOGY / EXAMPLE
@@ -1223,7 +1750,7 @@ export default function Home() {
                 return (
                   <button
                     type="button"
-                    className={`reference-topology-layer p-4 rounded-xl border ${
+                    className={`reference-topology-layer h-auto min-h-[88px] p-4 sm:p-5 flex items-start gap-3.5 text-left rounded-2xl border ${
                       architectureLayer === index ? "is-active" : ""
                     }`}
                     key={layer}
@@ -1237,8 +1764,8 @@ export default function Home() {
                       {icons[index]}
                     </span>
                     <span className="reference-topology-copy">
-                      <strong>{layer}</strong>
-                      <small>
+                      <strong className="leading-snug">{layer}</strong>
+                      <small className="mt-1 leading-relaxed">
                         {descriptions[index]}
                       </small>
                     </span>
@@ -1355,7 +1882,7 @@ export default function Home() {
       <BenefitsGrid />
 
       <section className="section section-muted scroll-mt-24" id="faultplane-shield">
-        <div className="container w-full max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-10">
+        <div className="container w-full max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-10">
           <span id="shield" className="block scroll-mt-24" aria-hidden="true" />
           <div className="section-heading">
             <span className="section-kicker">FAULTPLANE SHIELD™</span>
@@ -1471,12 +1998,12 @@ export default function Home() {
 
       <PricingRoadmap />
 
-      <div className="container w-full max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-10">
+      <div className="container w-full max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-10">
         <PolicyGenerator />
       </div>
 
       <section className="section scroll-mt-24" id="developers">
-        <div className="container w-full max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-10 developer-grid">
+        <div className="container w-full max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-10 developer-grid">
           <div className="section-heading">
             <span className="section-kicker">FOR DEVELOPERS</span>
 
@@ -1514,7 +2041,7 @@ go run ./cmd/daemon`}</pre>
       </section>
 
       <section className="section section-muted scroll-mt-24" id="teams">
-        <div className="container w-full max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-10 teams-grid">
+        <div className="container w-full max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-10 teams-grid">
           <div className="section-heading">
             <span className="section-kicker">FOR TEAMS</span>
 
@@ -1557,7 +2084,7 @@ go run ./cmd/daemon`}</pre>
       </section>
 
       <section className="section guides-resource-section scroll-mt-24">
-        <div className="container w-full max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-10">
+        <div className="container w-full max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-10">
           <GuideCards />
         </div>
       </section>
@@ -1568,7 +2095,7 @@ go run ./cmd/daemon`}</pre>
       <QuickstartDock />
 
       <section className="section faq-section scroll-mt-24" id="faq">
-        <div className="container w-full max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-10">
+        <div className="container w-full max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-10">
           <div className="section-heading">
             <span className="section-kicker">FAQ</span>
             <h2>Session continuity, clearly explained.</h2>

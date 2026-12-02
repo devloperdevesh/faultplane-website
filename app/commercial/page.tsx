@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { ArrowRight, Check } from "lucide-react";
 import Footer from "@/components/Footer";
 import SiteNav from "@/components/SiteNav";
+import InnerPageCTA from "@/components/InnerPageCTA";
+import CopyCommand from "@/components/CopyCommand";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/commercial" },
@@ -59,10 +61,16 @@ export default function CommercialPage() {
   return (
     <>
       <SiteNav />
-      <main>
+      <main className="editorial-page">
         <section className="inner-hero container scroll-mt-24">
           <span className="section-label">COMMERCIAL AI RUNTIME</span>
-          <h1>Keep long-running AI sessions intact.</h1>
+          <h1>
+            Keep{" "}
+            <span className="editorial-accent editorial-accent-yellow">
+              long-running AI sessions
+            </span>{" "}
+            intact.
+          </h1>
           <p>
             Review the current Go daemon APIs and deployment requirements
             before directing production model traffic through FaultPlane.
@@ -120,6 +128,21 @@ export default function CommercialPage() {
           </div>
         </section>
 
+        <section className="inner-code-panel">
+          <div>
+            <span className="docs-eyebrow">LOCAL VALIDATION</span>
+            <h2>Verify the daemon before a deployment review.</h2>
+            <p>
+              This health check confirms the local process is responding; it
+              does not measure workload recovery or provider compatibility.
+            </p>
+          </div>
+          <CopyCommand
+            language="shell"
+            command="curl http://localhost:8080/health"
+          />
+        </section>
+
         <section className="section section-muted scroll-mt-24">
           <div className="container">
             <div className="section-heading">
@@ -161,6 +184,10 @@ export default function CommercialPage() {
             </div>
           </div>
         </section>
+        <InnerPageCTA
+          title="Validate the right deployment for your workload."
+          description="Review deployment requirements and support scope for your environment, then validate the runtime from source."
+        />
       </main>
       <Footer />
     </>
