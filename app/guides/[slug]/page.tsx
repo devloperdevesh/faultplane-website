@@ -1,0 +1,163 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import Footer from "@/components/Footer";
+import SiteNav from "@/components/SiteNav";
+import CopyCommand from "@/components/CopyCommand";
+import { engineeringGuides } from "../guides";
+
+function highlightGuideTerms(text: string) {
+  const parts = text.split(
+    /(FaultPlane Shield™|EPOLLRDHUP|TCP_INFO|eBPF\/XDP|SSE|standby|checkpoint|idempotency|acknowledged)/gi,
+  );
+
+  return parts.map((part, index) => {
+    if (index % 2 === 0) return part;
+    const isSuccessTerm = /^(SSE|standby|checkpoint|idempotency|acknowledged)$/i.test(
+      part,
+    );
+
+    return (
+      <strong
+        className={
+          isSuccessTerm ? "guide-highlight-success" : "guide-highlight-primary"
+        }
+        key={`${part}-${index}`}
+      >
+        {part}
+      </strong>
+    );
+  });
+}
+
+type GuidePageProps = {
+  params: Promise<{ slug: string }>;
+};
+
+export function generateStaticParams() {
+  return engineeringGuides.map(({ slug }) => ({ slug }));
+}
+
+export async function generateMetadata({
+  params,
+}: GuidePageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const guide = engineeringGuides.find((item) => item.slug === slug);
+
+  if (!guide) {
+    return { title: "Engineering Guide | FaultPlane" };
+  }
+
+  return {
+    title: `${guide.title} | FaultPlane`,
+    description: guide.summary,
+    authors: [{ name: "Devesh Chauhan" }],
+    alternates: { canonical: `/guides/${guide.slug}` },
+  };
+}
+
+export default async function GuidePage({ params }: GuidePageProps) {
+  const { slug } = await params;
+  const guide = engineeringGuides.find((item) => item.slug === slug);
+
+  if (!guide) {
+    notFound();
+  }
+
+  const sectionIds = guide.sections.map((section) =>
+    section.heading
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, ""),
+  );
+
+  return (
+    <>
+      <SiteNav />
+      <main className="guide-article-page">
+        <article className="guide-article">
+          <Link className="guide-back-link" href="/">
+            ← Back to FaultPlane
+          </Link>
+          <Link className="guide-directory-link" href="/guides">
+            All engineering guides
+          </Link>
+          <div className="guide-article-meta">
+            <span>{guide.category}</span>
+            <span>{guide.readingTime}</span>
+            <span>Devesh Chauhan · Founder, FaultPlane</span>
+          </div>
+          <h1>{guide.title}</h1>
+          <p className="guide-article-summary">{guide.summary}</p>
+          <div className="guide-article-layout">
+            <nav className="guide-table-of-contents" aria-label="Table of contents">
+              <strong>ON THIS PAGE</strong>
+              {guide.sections.map((section, index) => (
+                <a href={`#${sectionIds[index]}`} key={section.heading}>
+                  {section.heading}
+                </a>
+              ))}
+              <a href="#implementation-example">Implementation example</a>
+            </nav>
+            <div className="guide-article-content">
+              <div
+                className="guide-flow-diagram"
+                role="img"
+                aria-label="Illustrative sequence from failure signal to checkpoint review and deployment validation"
+              >
+                <span>Failure signal</span>
+                <i aria-hidden="true">→</i>
+                <span>Checkpoint review</span>
+                <i aria-hidden="true">→</i>
+                <span>Deployment validation</span>
+              </div>
+              {guide.sections.map((section, index) => (
+                <section id={sectionIds[index]} key={section.heading}>
+                  <h2>{section.heading}</h2>
+                  {section.paragraphs.map((paragraph) => (
+                    <p key={paragraph}>{highlightGuideTerms(paragraph)}</p>
+                  ))}
+                  {section.points && (
+                    <ul>
+                      {section.points.map((point) => (
+                        <li key={point}>{point}</li>
+                      ))}
+                    </ul>
+                  )}
+                </section>
+              ))}
+              <section id="implementation-example">
+                <h2>{guide.code.title}</h2>
+                <CopyCommand
+                  language={guide.code.language}
+                  command={guide.code.command}
+                />
+                <p className="guide-code-note">{guide.code.note}</p>
+              </section>
+              <p className="guide-article-byline">
+                Written by Devesh Chauhan · Founder, FaultPlane
+              </p>
+            </div>
+          </div>
+          <aside className="guide-article-cta">
+            <div>
+              <span className="docs-eyebrow">KEEP BUILDING</span>
+              <h2>Test the runtime in your environment.</h2>
+            </div>
+            <div>
+              <a
+                href="https://faultplane.vercel.app/signup"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Get Started Free →
+              </a>
+              <Link href="/quickstart">Quickstart CLI →</Link>
+            </div>
+          </aside>
+        </article>
+      </main>
+      <Footer />
+    </>
+  );
+}

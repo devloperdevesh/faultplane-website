@@ -8,7 +8,7 @@ import EndpointTabs from "@/components/EndpointTabs";
 export const metadata: Metadata = {
   title: "FaultPlane Documentation | Quickstart",
   description:
-    "Connect your AI agents to FaultPlane in 60 seconds with zero SDK changes or code rewrites.",
+    "Build and run the FaultPlane Go daemon, check its local HTTP API, and inspect the workflow recovery demo.",
   alternates: { canonical: "/quickstart" },
 };
 
@@ -20,20 +20,21 @@ export default function Quickstart() {
       <main className="docs-page">
         <section className="docs-hero scroll-mt-24">
           <span className="docs-eyebrow">FAULTPLANE DOCS / QUICKSTART</span>
-          <h1>FaultPlane Documentation</h1>
+          <h1>Build, run, and inspect FaultPlane.</h1>
           <p>
-            Connect your AI agents in 60 seconds. Zero SDK changes, zero code
-            rewrites.
+            Start the Go daemon, verify its registered local API routes, and
+            run the checkpoint demonstration.
           </p>
         </section>
 
         <section className="docs-section docs-first-stream scroll-mt-24" id="send-first-stream">
           <div className="docs-section-heading">
-            <span className="docs-eyebrow">THREE STEPS / NO SDK MIGRATION</span>
-            <h2>Send Your First Stream</h2>
+            <span className="docs-eyebrow">THREE STEPS / LOCAL DEVELOPMENT</span>
+            <h2>Run the local runtime</h2>
             <p>
-              Start the runtime, point your existing client at its local
-              endpoint, then inspect the recovery flow.
+              The current daemon registers management and telemetry routes.
+              It does not expose an OpenAI-compatible <code>/v1</code> chat
+              completions endpoint.
             </p>
           </div>
 
@@ -43,14 +44,14 @@ export default function Quickstart() {
                 <span className="docs-step-number">01</span>
                 <span className="docs-step-tag">RUNTIME</span>
               </div>
-              <h3>Start the Runtime</h3>
+              <h3>Clone &amp; start the Go runtime</h3>
               <p>
-                Clone the runtime and start the daemon in a dedicated
-                terminal. Leave it running while you configure your agent.
+                Build the repository, then start the daemon. The default
+                listener uses port 8080; keep this terminal running.
               </p>
               <CopyCommand
                 language="shell"
-                command="git clone https://github.com/devloperdevesh/FaultPlane.git && cd FaultPlane && go run ./cmd/daemon"
+                command="git clone https://github.com/devloperdevesh/FaultPlane.git && cd FaultPlane && go build ./... && go run ./cmd/daemon"
               />
             </article>
 
@@ -59,10 +60,10 @@ export default function Quickstart() {
                 <span className="docs-step-number">02</span>
                 <span className="docs-step-tag">ENDPOINT</span>
               </div>
-              <h3>Point Your Agent Endpoint</h3>
+              <h3>Check the local HTTP API</h3>
               <p>
-                Keep your current SDK. Change only the base URL to the local
-                FaultPlane endpoint.
+                Use one of the source-registered daemon routes below. These
+                examples do not configure a model-provider SDK.
               </p>
               <EndpointTabs />
             </article>
@@ -72,17 +73,31 @@ export default function Quickstart() {
                 <span className="docs-step-number">03</span>
                 <span className="docs-step-tag">RECOVERY</span>
               </div>
-              <h3>Verify Zero-Drop Failover</h3>
+              <h3>Run the workflow recovery demo</h3>
               <p>
-                The Go simulator checkpoints a demo workflow, simulates a
-                crash, restores the checkpoint, then continues execution. It
-                does not measure token-level loss, so this walkthrough does
-                not claim a zero-token-loss result.
+                This Go simulator executes a sample workflow, saves a
+                checkpoint, simulates an agent crash, restores the saved
+                step, and continues. It is not a live socket, eBPF, or GPU
+                worker failover test.
               </p>
               <CopyCommand
                 language="shell"
                 command="go run ./data-plane/agent_sim"
               />
+              <div className="docs-simulator-output">
+                <span>OUTPUT FROM THE GO SIMULATOR</span>
+                <pre>
+                  <code>{`=== AgentMesh Recovery Demo ===
+[Agent] executed step 1
+[Agent] executed step 2
+[Checkpoint] saved at step 2
+[Agent] executed step 3
+[Crash] agent execution stopped
+[Recovery] restored checkpoint step 2
+[Agent] executed step 3
+=== Workflow Completed ===`}</code>
+                </pre>
+              </div>
               <Link className="docs-step-link" href="/failure-lab">
                 Explore the interactive Failure Lab
                 <span aria-hidden="true">→</span>
@@ -109,7 +124,7 @@ export default function Quickstart() {
                 Run the runtime on a supported Linux host and keep the agent
                 and model connection close to the transport layer.
               </p>
-              <span className="docs-deploy-note">Linux kernel 5.15+ · eBPF</span>
+              <span className="docs-deploy-note">Linux daemon · configured host and port</span>
             </article>
 
             <article className="docs-deploy-card">
@@ -119,7 +134,7 @@ export default function Quickstart() {
                 Place FaultPlane and your agent on the same Compose network,
                 then set the agent endpoint to the runtime service.
               </p>
-              <span className="docs-deploy-note">Private service network</span>
+              <span className="docs-deploy-note">Use a cluster-internal listener</span>
             </article>
 
             <article className="docs-deploy-card">
@@ -129,7 +144,7 @@ export default function Quickstart() {
                 Run the runtime alongside the workload or as an internal
                 service, and route traffic over the cluster network.
               </p>
-              <span className="docs-deploy-note">Cluster-internal endpoint</span>
+              <span className="docs-deploy-note">Review deployment requirements</span>
             </article>
           </div>
         </section>
@@ -144,26 +159,43 @@ export default function Quickstart() {
             <div className="docs-migration-copy">
               <span className="docs-migration-step">01 / KEEP YOUR STACK</span>
               <p>
-                Keep your existing model SDKs in place. Dual-route staging
-                traffic through FaultPlane first, then cut over production
-                agents with zero downtime.
+                Review the actual gateway routes and authentication
+                requirements before connecting workloads. Test changes in
+                staging and confirm provider and protocol compatibility.
               </p>
             </div>
             <div className="docs-migration-aside">
-              <span>NO SDK REWRITE</span>
-              <strong>Stage first. Cut over when ready.</strong>
-              <Link href="/architecture">
-                Review the architecture <span aria-hidden="true">→</span>
+              <span>LOCAL API</span>
+              <strong>Verify routes before integrating workloads.</strong>
+              <Link href="/docs">
+                Open the API reference <span aria-hidden="true">→</span>
               </Link>
             </div>
           </div>
         </section>
 
         <p className="docs-footnote">
-          Commands and deployment patterns may depend on the runtime release
-          and your local environment. Review the repository before production
-          rollout.
+          The documented routes and simulator reflect the public Go runtime
+          source. API capabilities and deployment options can vary by release.
         </p>
+
+        <section className="quickstart-cta-card">
+          <div>
+            <span className="docs-eyebrow">CONTINUE EXPLORING</span>
+            <h2>Ready to inspect the full runtime?</h2>
+          </div>
+          <div className="quickstart-cta-actions">
+            <a
+              href="https://faultplane.vercel.app/signup"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Launch Control Plane Workspace →
+            </a>
+            <Link href="/failure-lab">Try Browser Failure Lab →</Link>
+            <Link href="/docs">API Reference →</Link>
+          </div>
+        </section>
       </main>
 
       <Footer />

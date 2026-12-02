@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 
 const siteUrl = "https://faultplane-website.vercel.app";
-const inter = Inter({
+const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  variable: "--font-inter",
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-plus-jakarta",
   display: "swap",
 });
 const jetBrainsMono = JetBrains_Mono({
@@ -127,6 +128,7 @@ const structuredData = {
       logo: `${siteUrl}/icon.png`,
       sameAs: [
         "https://github.com/devloperdevesh/FaultPlane",
+        "https://www.linkedin.com/company/faultplane/",
       ],
     },
     {
@@ -181,7 +183,7 @@ export default function RootLayout({
     <html
       lang="en"
       data-scroll-behavior="smooth"
-      className={`${inter.variable} ${jetBrainsMono.variable}`}
+      className={`${plusJakartaSans.variable} ${jetBrainsMono.variable}`}
     >
       <head>
         <script

@@ -29,7 +29,7 @@ export function LossImpactExperience() {
   return (
     <>
       <section className="section loss-experience scroll-mt-24" id="loss-calculator">
-        <div className="container max-w-[1160px] mx-auto px-6">
+        <div className="container w-full max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-10">
           <div className="section-heading">
             <span className="section-kicker">THE COST OF FAILURE</span>
             <h2>Put an estimate on downtime.</h2>
@@ -91,7 +91,7 @@ export function LossImpactExperience() {
       </section>
 
       <section className="section section-muted loss-demo scroll-mt-24" id="failure-story">
-        <div className="container max-w-[1160px] mx-auto px-6">
+        <div className="container w-full max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-10">
           <div className="section-heading">
             <span className="section-kicker">FAILURE → RESPONSE</span>
             <h2>See the resilience control loop.</h2>
@@ -152,11 +152,12 @@ export function PricingRoadmap() {
         "Test live session recovery on a single GPU or local cluster before deploying to production.",
       features: [
         "Single-node live failover",
-        "Real-time token loss telemetry",
+        "Runtime health and recovery telemetry",
         "1-line endpoint integration",
         "Community Slack access",
       ],
       cta: "Start Sandbox",
+      href: "https://faultplane.vercel.app/signup",
       featured: false,
     },
     {
@@ -166,12 +167,13 @@ export function PricingRoadmap() {
       description:
         "Full production continuity powered by our proprietary Rust & Linux eBPF/XDP kernel engine.",
       features: [
-        "9.4ms multi-node live session handoff",
+        "Open-source failover benchmarks for local state transitions",
         "eBPF/XDP kernel-level overload & flood protection",
         "Runaway agent token-cap guard ($/hr limits)",
         "Hosted Control Plane & live checkpoint HUD",
       ],
       cta: "Deploy Shield™ Pro",
+      href: "https://faultplane.vercel.app/signup?plan=shield-pro",
       featured: true,
     },
     {
@@ -183,17 +185,18 @@ export function PricingRoadmap() {
       features: [
         "Multi-region GPU cluster continuity",
         "Custom eBPF/XDP policies & air-gapped VPC",
-        "SOC2-ready audit logs & RBAC",
-        "24/7 systems engineering SLA",
+        "Audit and access-control options defined per deployment",
+        "Engineering support scope set in the order",
       ],
       cta: "Book Enterprise Pilot",
+      href: "mailto:deveshchauhan00001@gmail.com?subject=FaultPlane%20Enterprise%20Pilot",
       featured: false,
     },
   ];
 
   return (
     <section className="section pricing-roadmap scroll-mt-24" id="pricing">
-      <div className="container max-w-[1160px] mx-auto px-6">
+      <div className="container w-full max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-10">
         <div className="section-heading">
           <span className="section-kicker">SESSION CONTINUITY PLANS</span>
           <h2>Start with a pilot. Scale to production.</h2>
@@ -215,7 +218,7 @@ export function PricingRoadmap() {
               <span className="fp-card-accent" aria-hidden="true" />
               {tier.featured ? (
                 <span className="pricing-featured-ribbon">
-                  MOST DEPLOYED • PRODUCTION CLUSTERS
+                  PRODUCTION PLAN
                 </span>
               ) : (
                 <span className="pricing-status">{tier.label}</span>
@@ -235,7 +238,13 @@ export function PricingRoadmap() {
               </ul>
               <a
                 className="button button-dark pricing-cta mt-auto"
-                href="https://faultplane.vercel.app/login"
+                href={tier.href}
+                target={tier.href.startsWith("mailto:") ? undefined : "_blank"}
+                rel={
+                  tier.href.startsWith("mailto:")
+                    ? undefined
+                    : "noopener noreferrer"
+                }
               >
                 {tier.cta} <ArrowRight size={15} />
               </a>

@@ -1,0 +1,158 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import SiteNav from "@/components/SiteNav";
+import Footer from "@/components/Footer";
+import CopyCommand from "@/components/CopyCommand";
+
+export const metadata: Metadata = {
+  title: "Documentation & API Reference",
+  description:
+    "Quickstart, local Go daemon API routes, architecture, and engineering resources for FaultPlane.",
+  alternates: { canonical: "/docs" },
+};
+
+const coreRoutes: [string, string][] = [
+  ["/health", "Daemon health response"],
+  ["/api/hardware/status", "Detected hardware profile"],
+  ["/api/metrics", "Runtime metrics"],
+  ["/api/memory/matrix", "Memory matrix"],
+  ["/api/memory/matrix/stream", "Memory matrix event stream"],
+  ["/api/smart/anomaly", "Smart anomaly handler"],
+  ["/api/v1/metrics/prometheus", "Prometheus metrics"],
+  ["/api/finops", "FinOps handler"],
+  ["/api/workers", "Worker collection and worker routes"],
+  ["/api/telemetry", "Telemetry handler"],
+  ["/api/logs", "Runtime logs"],
+  ["/api/network/events", "Network events"],
+];
+
+const conditionalRoutes: [string, string][] = [
+  ["/api/ebpf/status", "eBPF status (when kernel monitor is configured)"],
+  ["/api/ebpf/events", "eBPF events (when kernel monitor is configured)"],
+  ["/api/ebpf/hooks", "eBPF hooks (when kernel monitor is configured)"],
+  ["/api/topology", "Topology (when topology controller is configured)"],
+];
+
+const authenticatedRoutes: [string, string][] = [
+  ["/api/workflows", "Workflow operations"],
+  ["/api/checkpoint", "Checkpoint operations"],
+  ["/api/recover", "Recovery operations"],
+];
+
+function RouteTable({
+  rows,
+}: {
+  rows: readonly (readonly [string, string])[];
+}) {
+  return (
+    <div className="docs-api-table-wrap">
+      <table className="docs-api-table">
+        <thead>
+          <tr>
+            <th scope="col">Registered path</th>
+            <th scope="col">Handler</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(([path, description]) => (
+            <tr key={path}>
+              <td>
+                <code>{path}</code>
+              </td>
+              <td>{description}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+export default function DocsPage() {
+  return (
+    <>
+      <SiteNav />
+      <main className="docs-page docs-reference-page">
+        <section className="docs-hero">
+          <span className="docs-eyebrow">FAULTPLANE / DOCUMENTATION</span>
+          <h1>Documentation &amp; API Reference</h1>
+          <p>
+            Start the Go daemon, inspect its registered HTTP routes, and use
+            the architecture and engineering guides to validate a deployment.
+          </p>
+          <div className="docs-hero-actions">
+            <Link href="/quickstart">Open the quickstart →</Link>
+            <Link href="/architecture">Review architecture →</Link>
+          </div>
+        </section>
+
+        <section className="docs-section">
+          <div className="docs-section-heading">
+            <span className="docs-eyebrow">LOCAL DEVELOPMENT</span>
+            <h2>Start the daemon</h2>
+            <p>
+              The public Go configuration defaults to host <code>0.0.0.0</code>
+              and port <code>8080</code>. Set <code>FAULTPLANE_HOST</code> or{" "}
+              <code>FAULTPLANE_PORT</code> to override those defaults.
+            </p>
+          </div>
+          <CopyCommand
+            language="shell"
+            command="git clone https://github.com/devloperdevesh/FaultPlane.git && cd FaultPlane && go build ./... && go run ./cmd/daemon"
+          />
+        </section>
+
+        <section className="docs-section">
+          <div className="docs-section-heading">
+            <span className="docs-eyebrow">HTTP ROUTES</span>
+            <h2>Registered API paths</h2>
+            <p>
+              These paths are registered by the public Go gateway router.
+              Routes that depend on optional controllers appear only when
+              those components are configured.
+            </p>
+          </div>
+          <CopyCommand
+            language="shell"
+            command="curl http://localhost:8080/health"
+          />
+          <RouteTable rows={coreRoutes} />
+          <h3 className="docs-api-subheading">Conditionally registered paths</h3>
+          <RouteTable rows={conditionalRoutes} />
+          <h3 className="docs-api-subheading">Supabase-authenticated paths</h3>
+          <RouteTable rows={authenticatedRoutes} />
+          <p className="docs-api-note">
+            The current router does not register an OpenAI-compatible{" "}
+            <code>/v1/chat/completions</code> endpoint. Provider SDK examples
+            that assume one will not work against this daemon without a
+            compatible proxy implementation.
+          </p>
+        </section>
+
+        <section className="docs-section docs-resource-grid">
+          <Link href="/architecture">
+            <span className="docs-eyebrow">DESIGN</span>
+            <strong>Architecture</strong>
+            <span>Review the runtime boundaries and deployment model.</span>
+          </Link>
+          <Link href="/failure-lab">
+            <span className="docs-eyebrow">SIMULATION</span>
+            <strong>Browser Failure Lab</strong>
+            <span>Explore the illustrative recovery sequence.</span>
+          </Link>
+          <Link href="/guides">
+            <span className="docs-eyebrow">ENGINEERING</span>
+            <strong>Guides</strong>
+            <span>Read practical notes on recovery and policy design.</span>
+          </Link>
+          <Link href="/security">
+            <span className="docs-eyebrow">TRUST</span>
+            <strong>Security</strong>
+            <span>Review security and data-handling information.</span>
+          </Link>
+        </section>
+      </main>
+      <Footer />
+    </>
+  );
+}

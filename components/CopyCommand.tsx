@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import useCopyFeedback from "./useCopyFeedback";
 import { Check, Copy } from "lucide-react";
 
 type CopyCommandProps = {
@@ -9,21 +9,13 @@ type CopyCommandProps = {
 };
 
 export default function CopyCommand({ command, language }: CopyCommandProps) {
-  const [feedback, setFeedback] = useState("");
+  const { copied, error, copyToClipboard } = useCopyFeedback();
 
   async function copyCommand() {
-    if (!navigator.clipboard?.writeText) {
-      setFeedback("Clipboard unavailable. Select the command to copy it.");
-      return;
-    }
-
-    try {
-      await navigator.clipboard.writeText(command);
-      setFeedback("Copied to clipboard.");
-    } catch (error) {
-      console.error("Could not copy the command.", error);
-      setFeedback("Copy failed. Select the command and copy it manually.");
-    }
+    await copyToClipboard(
+      command,
+      "Copy failed. Select the command and copy it manually.",
+    );
   }
 
   return (
@@ -32,23 +24,23 @@ export default function CopyCommand({ command, language }: CopyCommandProps) {
         <span>{language}</span>
         <button
           type="button"
-          className="docs-copy-button"
+          className={`docs-copy-button${copied ? " is-copied" : ""}`}
           onClick={copyCommand}
           aria-label="Copy command to clipboard"
         >
-          {feedback === "Copied to clipboard." ? (
+          {copied ? (
             <Check aria-hidden="true" size={14} />
           ) : (
             <Copy aria-hidden="true" size={14} />
           )}
-          {feedback === "Copied to clipboard." ? "Copied" : "Copy"}
+          {copied ? "✓ Copied" : "Copy"}
         </button>
       </div>
       <pre>
         <code>{command}</code>
       </pre>
       <p className="docs-copy-feedback" aria-live="polite">
-        {feedback}
+        {error || (copied ? "Copied to clipboard." : "")}
       </p>
     </div>
   );

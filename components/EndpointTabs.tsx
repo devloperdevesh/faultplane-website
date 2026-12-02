@@ -5,22 +5,31 @@ import CopyCommand from "./CopyCommand";
 
 const endpointExamples = {
   python: {
-    label: "Python (OpenAI / LangChain)",
-    language: "shell",
-    hint: "Export this variable before starting your Python agent.",
-    command: 'export OPENAI_BASE_URL="http://localhost:9090/v1"',
+    label: "Python · health",
+    language: "python",
+    hint: "Check the daemon health endpoint with Python's standard library.",
+    command:
+      'from urllib.request import urlopen\n\nwith urlopen("http://localhost:8080/health") as response:\n    print(response.read().decode())',
   },
   typescript: {
-    label: "TypeScript / Next.js",
-    language: ".env.local",
-    hint: "Add this environment variable to your Next.js project.",
-    command: 'OPENAI_BASE_URL="http://localhost:9090/v1"',
+    label: "TypeScript · metrics",
+    language: "typescript",
+    hint: "Fetch the daemon's registered metrics endpoint.",
+    command:
+      'const response = await fetch("http://localhost:8080/api/metrics");\nconst metrics = await response.json();\nconsole.log(metrics);',
   },
-  docker: {
-    label: "Docker / Linux",
+  go: {
+    label: "Go · workers",
+    language: "go",
+    hint: "Call a route registered by the local Go daemon.",
+    command:
+      'package main\n\nimport (\n    "fmt"\n    "log"\n    "net/http"\n)\n\nfunc main() {\n    response, err := http.Get("http://localhost:8080/api/workers")\n    if err != nil {\n        log.Fatal(err)\n    }\n    defer response.Body.Close()\n    fmt.Println(response.Status)\n}',
+  },
+  curl: {
+    label: "cURL · health",
     language: "shell",
-    hint: "Pass the endpoint into the container environment when starting Compose.",
-    command: 'OPENAI_BASE_URL="http://localhost:9090/v1" docker compose up',
+    hint: "Confirm the local daemon is responding.",
+    command: "curl http://localhost:8080/health",
   },
 } as const;
 

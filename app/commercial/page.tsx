@@ -15,11 +15,12 @@ const tiers = [
       "Test live session recovery on a single GPU or local cluster before deploying to production.",
     bullets: [
       "Single-node live failover",
-      "Real-time token loss telemetry",
-      "1-line endpoint integration",
+      "Runtime health and recovery telemetry",
+      "Local daemon API access; provider proxy availability varies by deployment",
       "Community Slack access",
     ],
     action: "Start Sandbox",
+    href: "https://faultplane.vercel.app/signup",
     featured: false,
   },
   {
@@ -28,12 +29,13 @@ const tiers = [
     description:
       "Full production continuity powered by our proprietary Rust & Linux eBPF/XDP kernel engine.",
     bullets: [
-      "9.4ms multi-node live session handoff",
+      "Open-source failover benchmarks for local state transitions",
       "eBPF/XDP kernel-level overload & flood protection",
       "Runaway agent token-cap guard ($/hr limits)",
       "Hosted Control Plane & live checkpoint HUD",
     ],
     action: "Deploy Shield™ Pro",
+    href: "https://faultplane.vercel.app/signup?plan=shield-pro",
     featured: true,
   },
   {
@@ -44,10 +46,11 @@ const tiers = [
     bullets: [
       "Multi-region GPU cluster continuity",
       "Custom eBPF/XDP policies & air-gapped VPC",
-      "SOC2-ready audit logs & RBAC",
-      "24/7 systems engineering SLA",
+      "Audit and access-control options defined per deployment",
+      "Engineering support scope set in the order",
     ],
     action: "Book Architecture Call",
+    href: "mailto:deveshchauhan00001@gmail.com?subject=FaultPlane%20Enterprise%20Pilot",
     featured: false,
   },
 ];
@@ -61,9 +64,10 @@ export default function CommercialPage() {
           <span className="section-label">COMMERCIAL AI RUNTIME</span>
           <h1>Keep long-running AI sessions intact.</h1>
           <p>
-            FaultPlane checkpoints live agent memory at the OS socket layer and
-            resumes execution on a healthy GPU in 9.4ms. The agent keeps its
-            state; your application code stays unchanged.
+            Review the current Go daemon APIs and deployment requirements
+            before directing production model traffic through FaultPlane.
+            Recovery and provider integration must be validated for each
+            workload and commercial order.
           </p>
         </section>
 
@@ -100,7 +104,13 @@ export default function CommercialPage() {
                   </ul>
                   <a
                     className="button button-dark pricing-cta"
-                    href="https://faultplane.vercel.app/login"
+                    href={tier.href}
+                    target={tier.href.startsWith("mailto:") ? undefined : "_blank"}
+                    rel={
+                      tier.href.startsWith("mailto:")
+                        ? undefined
+                        : "noopener noreferrer"
+                    }
                   >
                     {tier.action} <ArrowRight size={15} />
                   </a>

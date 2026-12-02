@@ -9,7 +9,17 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/commercial",
     "/failure-lab",
     "/quickstart",
+    "/docs",
     "/feedback",
+    "/guides",
+    "/guides/spot-gpu-preemptions-ai-agents",
+    "/guides/stateless-gateways-live-llm-streams",
+    "/guides/kernel-token-caps-runaway-agents",
+    "/privacy",
+    "/terms",
+    "/cookies",
+    "/msa",
+    "/security",
   ];
 
   return pages.map((path) => ({

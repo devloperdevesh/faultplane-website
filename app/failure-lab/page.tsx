@@ -8,35 +8,37 @@ import {
   Play,
   RotateCcw,
 } from "lucide-react";
+import SiteNav from "@/components/SiteNav";
+import Footer from "@/components/Footer";
 
 const events = [
   {
     number: "01",
-    label: "SIGNAL",
-    title: "Transport degradation detected",
-    source: "kernel/rtnetlink",
-    detail: "The Go transport proxy receives a kernel network signal.",
+    label: "SIMULATED SIGNAL",
+    title: "Upstream failure scenario selected",
+    source: "browser/demo",
+    detail: "The page advances an illustrative browser-only failure timeline.",
   },
   {
     number: "02",
-    label: "STATE",
-    title: "Live stream state preserved",
-    source: "runtime/state",
-    detail: "In-flight checkpoints remain attached to the active stream.",
+    label: "EXAMPLE STATE",
+    title: "Checkpoint state reviewed",
+    source: "example/checkpoint",
+    detail: "Review the example checkpoint boundary; no live stream is attached.",
   },
   {
     number: "03",
     label: "POLICY",
-    title: "Recovery action selected",
-    source: "policy/engine",
-    detail: "Cluster policy selects the next healthy endpoint.",
+    title: "Recovery choice illustrated",
+    source: "example/policy",
+    detail: "A sample policy selects a hypothetical healthy endpoint.",
   },
   {
     number: "04",
-    label: "RECOVERY",
-    title: "Connection handoff completes",
-    source: "control/recovery",
-    detail: "The Rust/eBPF fast path hot-swaps the transport and emits telemetry.",
+    label: "SIMULATED RECOVERY",
+    title: "Example handoff sequence completes",
+    source: "browser/demo",
+    detail: "This visual sequence does not invoke a kernel or change a worker.",
   },
 ];
 
@@ -67,7 +69,9 @@ export default function FailureLabPage() {
   }
 
   return (
-    <main>
+    <>
+      <SiteNav />
+      <main>
       <section className="inner-hero scroll-mt-24">
         <div className="container narrow">
           <span className="section-label">FAILURE LAB</span>
@@ -89,10 +93,11 @@ export default function FailureLabPage() {
         <div className="container lab-shell">
           <div className="lab-top">
             <div>
-              <span className="section-label">LIVE SIMULATION</span>
+              <span className="section-label">ILLUSTRATIVE BROWSER SIMULATION</span>
               <h2>Network degradation</h2>
               <p>
-                One condition. One runtime decision. One observable result.
+                Follow a scripted visual timeline. This page does not trigger
+                a live worker, kernel, or daemon action.
               </p>
             </div>
 
@@ -232,6 +237,8 @@ export default function FailureLabPage() {
           </Link>
         </div>
       </section>
-    </main>
+      </main>
+      <Footer />
+    </>
   );
 }

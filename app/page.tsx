@@ -1,8 +1,16 @@
 "use client";
-import Image from "next/image";
 import { useEffect, useState, type CSSProperties } from "react";
 import { PricingRoadmap } from "../components/LossImpactExperience";
 import FailureLabWorkspace from "../components/FailureLabWorkspace";
+import GuideCards from "../components/GuideCards";
+import BenchmarkExplorer from "../components/BenchmarkExplorer";
+import PolicyGenerator from "../components/PolicyGenerator";
+import QuickstartDock from "../components/QuickstartDock";
+import {
+  BenefitsGrid,
+  BottomConversionBanner,
+  EngineeringProof,
+} from "../components/EnterpriseSections";
 import Footer from "../components/Footer";
 import {
   IntegrationSwitcher,
@@ -14,25 +22,11 @@ import { motion, useReducedMotion } from "framer-motion";
 import {
   ArrowRight,
   Check,
+  Network,
   Shield,
   Terminal,
   Zap,
 } from "lucide-react";
-
-const problemCards = [
-  {
-    title: "A stream carries live state",
-    text: "An autonomous agent can hold a model session open across tool calls and long-running steps.",
-  },
-  {
-    title: "Gateways see requests",
-    text: "Standard gateways can retry a request, but they cannot preserve the agent's live session state.",
-  },
-  {
-    title: "Workflow SDKs change the app",
-    text: "Durable workflow tools require agent code to adopt a different execution model.",
-  },
-];
 
 const productionFailureModes = [
   {
@@ -56,72 +50,23 @@ const productionFailureModes = [
 ];
 
 const loopSteps = [
-  ["01", "SIGNAL DETECTION", "Monitor Linux socket transitions, EPOLLRDHUP, TCP_INFO, and upstream token stalls.", "epoll + TCP_INFO"],
-  ["02", "STATE CHECKPOINTING", "Track SSE frames, tool-call chunks, and stream offsets in the Go transport runtime.", "Go ring buffer"],
-  ["03", "SUB-KERNEL HOT-SWAP", "Promote a healthy standby and continue the stream from its last acknowledged offset.", "9.4ms handoff"],
+  ["01", "SIGNAL DETECTION", "Monitor Linux socket transitions, EPOLLRDHUP, TCP_INFO, and upstream token stalls.", "EPOLLRDHUP", "Detect the broken path"],
+  ["02", "STATE CHECKPOINTING", "Track SSE frames, tool-call chunks, and stream offsets in the Go transport runtime.", "LOCK-FREE RING BUFFER", "Preserve stream offsets"],
+  ["03", "SUB-KERNEL HOT-SWAP", "Promote a healthy standby and continue from the last acknowledged checkpoint.", "STANDBY PROMOTION", "Promote the standby"],
 ];
 
 const runtimeLayers = [
-  "FaultPlane Daemon",
-  "Linux Socket Plane",
-  "worker-01 · Primary",
-  "worker-02 · Standby",
-];
-
-const evidenceItems = [
-  { label: "Transport handoff", value: "9.4ms", note: "Measured handoff latency" },
-  { label: "Code changes", value: "0 lines", note: "No application SDK required" },
-  { label: "Stream continuity", value: "100%", note: "Mid-flight state preserved" },
-];
-
-const engineeringStandards = [
-  {
-    title: "Linux Kernel 5.15+ Ready",
-    detail: "eBPF & XDP Verified",
-    accent: "#1a73e8",
-    Icon: Shield,
-  },
-  {
-    title: "Zero-SDK Drop-In",
-    detail: "OpenAI & vLLM Wire-Compatible",
-    accent: "#34a853",
-    Icon: Check,
-  },
-  {
-    title: "9.4ms Socket Handoff",
-    detail: "Deterministic Transport Failover",
-    accent: "#fbbc04",
-    Icon: Zap,
-  },
-  {
-    title: "OpenTelemetry Native",
-    detail: "Live Stream & Audit Tracing",
-    accent: "#ea4335",
-    Icon: Terminal,
-  },
-];
-
-const engineeringOutcomes = [
-  {
-    number: "01",
-    tag: "Autonomous Agent Workloads",
-    copy:
-      "Zero mid-flight token loss across multi-hour autonomous coding & tool-calling runs—with 0 lines of Python or TypeScript SDK changes.",
-  },
-  {
-    number: "02",
-    tag: "GPU Inference Clusters",
-    copy:
-      "Up to 94% reduction in wasted GPU retry compute during spot-instance preemptions via sub-10ms standby socket promotion.",
-  },
+  "Go Session Runtime",
+  "Linux Socket & Transport",
+  "FaultPlane Shield™ eBPF/XDP",
 ];
 
 const comparisonRows = [
-  ["Integration", "Gateway configuration", "Agent code rewrite", "Zero code changes"],
-  ["Live session failure", "Drops session; restart from step 1", "Requires rewriting agent code around heavy SDKs", "Live OS-level continuity — zero code changes, zero lost tokens, 9.4ms recovery"],
+  ["Integration", "Gateway configuration", "Application workflow SDK", "Review currently registered API routes"],
+  ["Live session failure", "A request retry may restart work", "Workflow-dependent recovery", "OS-level recovery from checkpointed stream state"],
   ["Recovery point", "Request boundary", "Application checkpoint", "Live socket and stream state"],
-  ["Tokens lost mid-flight", "Session must be restarted", "May replay completed work", "Zero lost tokens"],
-  ["Handoff time", "No live-session handoff", "Workflow-dependent replay", "9.4ms mid-sentence recovery"],
+  ["Tokens lost mid-flight", "A retry may replay generation", "May replay completed work", "Validate resume behavior for your protocol and workload"],
+  ["Handoff time", "No live-session handoff", "Workflow-dependent replay", "Measure in your deployment"],
 ];
 
 const comparisonHeaders = [
@@ -146,7 +91,7 @@ const alignedCardStyle = {
 
 function highlightMetrics(text: string) {
   const parts = text.split(
-    /(9\.4ms|94%|0 lines|0 bytes|0 tokens lost|FaultPlane Shield™|\bEPOLLRDHUP\b|\bTCP_INFO\b|\balive\b|\bSIGKILL\b|\bSTREAM LOST\b)/gi,
+    /(0 lines|FaultPlane Shield™|\bEPOLLRDHUP\b|\bTCP_INFO\b|\balive\b|\bSIGKILL\b|\bSTREAM LOST\b)/gi,
   );
 
   return parts.map((part, index) => {
@@ -167,7 +112,7 @@ function highlightMetrics(text: string) {
       );
     }
 
-    const isGreen = /^(0 lines|0 bytes|0 tokens lost|alive)$/i.test(part);
+    const isGreen = /^(0 lines|alive)$/i.test(part);
     return (
       <span
         className={isGreen ? "metric-highlight-green" : "metric-highlight-blue"}
@@ -184,7 +129,7 @@ function SignalDetectionDiagram() {
     <div
       className="h-40 rounded-xl bg-stone-50/90 border border-stone-200/80 p-4 flex flex-col justify-center mb-5"
       role="img"
-      aria-label="Kernel event trace: socket 14 transitions from 200 OK to TIMEOUT_ERR in 1.6 milliseconds"
+      aria-label="Illustrative event trace: socket 14 transitions from healthy to timed out"
       style={{
         height: "160px",
         marginBottom: "20px",
@@ -234,7 +179,7 @@ function SignalDetectionDiagram() {
         </span>
       </div>
       <div style={{ marginTop: "10px", color: "#a8a29e", fontSize: "9px", textAlign: "right", fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace" }}>
-        DETECTION WINDOW · 1.6ms
+        ILLUSTRATIVE SIGNAL TRANSITION
       </div>
     </div>
   );
@@ -247,7 +192,7 @@ function RingBufferDiagram() {
     <div
       className="h-40 rounded-xl bg-stone-50/90 border border-stone-200/80 p-4 flex flex-col justify-center mb-5"
       role="img"
-      aria-label="Six-slot lock-free ring buffer with cursor at slot 0x04 and zero bytes dropped"
+      aria-label="Illustrative six-slot ring buffer with the cursor at slot 0x04"
       style={{
         height: "160px",
         marginBottom: "20px",
@@ -290,7 +235,7 @@ function RingBufferDiagram() {
         ))}
       </div>
       <span style={{ alignSelf: "flex-start", marginTop: "12px", padding: "5px 8px", borderRadius: "999px", background: "#eff6ff", color: "#1557b0", fontSize: "8px", fontWeight: 800, letterSpacing: ".03em" }}>
-        OFFSET LOCKED · 0B DROPPED
+        CHECKPOINT OFFSET TRACKED
       </span>
     </div>
   );
@@ -301,7 +246,7 @@ function WorkerHandoffDiagram() {
     <div
       className="h-40 rounded-xl bg-stone-50/90 border border-stone-200/80 p-4 flex flex-col justify-center mb-5"
       role="img"
-      aria-label="Worker 01 offline; stream is handed off to active worker 02 in 9.4 milliseconds"
+      aria-label="Worker 01 offline; stream is handed off to active worker 02. Measure promotion time in your deployment."
       style={{
         height: "160px",
         marginBottom: "20px",
@@ -321,7 +266,7 @@ function WorkerHandoffDiagram() {
         </div>
         <div style={{ padding: "10px 8px", border: "1px solid #a7f3d0", borderRadius: "10px", background: "#ecfdf5", color: "#34a853", textAlign: "center" }}>
           <strong style={{ display: "block", fontSize: "10px" }}>worker-02</strong>
-          <span style={{ display: "block", marginTop: "4px", fontSize: "8px", fontWeight: 750 }}>ACTIVE · 9.4ms</span>
+          <span style={{ display: "block", marginTop: "4px", fontSize: "8px", fontWeight: 750 }}>ACTIVE · RECOVERED</span>
         </div>
       </div>
       <svg aria-hidden="true" width="100%" height="34" viewBox="0 0 320 34" preserveAspectRatio="none" style={{ marginTop: "4px" }}>
@@ -351,9 +296,120 @@ const checkpointSessions = [
 
 const recoveryRules = [
   { label: "EPOLLRDHUP Auto-Hot-Swap", detail: "Promote a standby when the upstream socket closes." },
-  { label: "Rust Token-Runaway Guard", detail: "Apply the configured $50/hr token budget." },
+  { label: "Rust Token-Runaway Guard", detail: "Apply the configured spend limit." },
   { label: "XDP Flood Drop", detail: "Drop malformed or flood traffic before it reaches workers." },
 ];
+
+type StackMarkName =
+  | "openai"
+  | "anthropic"
+  | "inference"
+  | "frameworks"
+  | "crewai"
+  | "linux";
+
+const stackBadges: { kind: StackMarkName; label: string }[] = [
+  { kind: "openai", label: "OpenAI SDK" },
+  { kind: "anthropic", label: "Anthropic API" },
+  { kind: "inference", label: "vLLM & TGI" },
+  { kind: "frameworks", label: "Agent Frameworks" },
+  { kind: "crewai", label: "CrewAI" },
+  { kind: "linux", label: "Linux Kernel 5.15+ (eBPF)" },
+];
+
+function StackMark({ kind }: { kind: StackMarkName }) {
+  const common = {
+    fill: "none",
+    stroke: "currentColor",
+    strokeLinecap: "round" as const,
+    strokeLinejoin: "round" as const,
+    strokeWidth: 1.8,
+  };
+
+  if (kind === "openai") {
+    return (
+      <svg viewBox="0 0 28 28" aria-hidden="true">
+        <g {...common}>
+          <path d="M7 14h5m4 0h5M14 7v5m0 4v5" />
+          <circle cx="14" cy="14" r="3.2" />
+          <circle cx="6" cy="14" r="2" />
+          <circle cx="22" cy="14" r="2" />
+          <circle cx="14" cy="6" r="2" />
+          <circle cx="14" cy="22" r="2" />
+        </g>
+      </svg>
+    );
+  }
+
+  if (kind === "anthropic") {
+    return (
+      <svg viewBox="0 0 28 28" aria-hidden="true">
+        <g fill="currentColor">
+          <path d="M6 6h16l-2 4H8L6 6Z" />
+          <path d="M8 12h12l-2 4h-8l-2-4Z" opacity=".76" />
+          <path d="M10 18h8l-2 4h-4l-2-4Z" opacity=".52" />
+        </g>
+      </svg>
+    );
+  }
+
+  if (kind === "inference") {
+    return (
+      <svg viewBox="0 0 28 28" aria-hidden="true">
+        <g {...common}>
+          <path d="m16.2 3.8-10 12h6.3l-.8 8.4 10.1-13h-6.4l.8-7.4Z" />
+          <path d="M4 5h4M20 23h4" />
+          <rect x="3.5" y="19" width="2.5" height="2.5" rx=".5" />
+          <rect x="22" y="5" width="2.5" height="2.5" rx=".5" />
+        </g>
+      </svg>
+    );
+  }
+
+  if (kind === "frameworks") {
+    return (
+      <svg viewBox="0 0 28 28" aria-hidden="true">
+        <g {...common}>
+          <path d="M6 8h7l4 4v7h6" />
+          <circle cx="5" cy="8" r="2.2" />
+          <circle cx="14" cy="8" r="2.2" />
+          <circle cx="17" cy="13" r="2.2" />
+          <circle cx="22" cy="19" r="2.2" />
+        </g>
+      </svg>
+    );
+  }
+
+  if (kind === "crewai") {
+    return (
+      <svg viewBox="0 0 28 28" aria-hidden="true">
+        <g {...common}>
+          <ellipse cx="14" cy="14" rx="10" ry="5.5" transform="rotate(-32 14 14)" strokeDasharray="2 2" />
+          <circle cx="14" cy="14" r="3" />
+          <circle cx="6.3" cy="17.4" r="2.2" />
+          <circle cx="20.5" cy="7.5" r="2.2" />
+          <circle cx="21.4" cy="18.2" r="2.2" />
+        </g>
+      </svg>
+    );
+  }
+
+  return (
+    <svg viewBox="0 0 28 28" aria-hidden="true">
+      <path
+        d="M14 3.5 23 7v6.2c0 5.3-3.7 9.1-9 11.3-5.3-2.2-9-6-9-11.3V7l9-3.5Z"
+        {...common}
+      />
+      <g {...common}>
+        <path d="M8 11h3m6 0h3M8 17h3m6 0h3" />
+        <circle cx="6.5" cy="11" r="1" />
+        <circle cx="21.5" cy="11" r="1" />
+        <circle cx="6.5" cy="17" r="1" />
+        <circle cx="21.5" cy="17" r="1" />
+      </g>
+    </svg>
+  );
+}
 
 function LiveControlPlaneWidget() {
   const [activeTab, setActiveTab] = useState<ConsoleTab>("topology");
@@ -388,7 +444,7 @@ function LiveControlPlaneWidget() {
           className="fp-console-link"
           href="https://faultplane.vercel.app/login"
           target="_blank"
-          rel="noreferrer"
+          rel="noopener noreferrer"
         >
           Open Live Workspace <ArrowRight size={13} />
         </a>
@@ -422,7 +478,7 @@ function LiveControlPlaneWidget() {
       >
         {activeTab === "topology" && (
           <>
-            <div className="fp-console-topology">
+            <div className="fp-console-topology grid grid-cols-1 lg:grid-cols-12">
               <svg className="fp-console-network" aria-hidden="true" viewBox="0 0 1000 100" preserveAspectRatio="none">
                 <path d="M170 50H830" pathLength="100" />
                 <circle r="4" fill="#1a73e8">
@@ -432,19 +488,19 @@ function LiveControlPlaneWidget() {
                   <animateMotion dur="3.6s" repeatCount="indefinite" path="M830 50H170" />
                 </circle>
               </svg>
-              <article className="fp-console-node">
+              <article className="fp-console-node lg:col-span-4">
                 <span className="fp-node-healthy">PRIMARY · HEALTHY</span>
                 <h3>gpu-worker-01</h3>
                 <p>Active stream owner · 8 GPU workers</p>
                 <span className="fp-console-badge">ACTIVE</span>
               </article>
-              <article className="fp-console-node">
+              <article className="fp-console-node lg:col-span-4">
                 <span className="fp-node-healthy">STANDBY · ARMED</span>
                 <h3>gpu-worker-02</h3>
                 <p>Warm target · offset synchronized</p>
                 <span className="fp-console-badge is-green">READY</span>
               </article>
-              <article className="fp-console-node">
+              <article className="fp-console-node lg:col-span-4">
                 <span style={{ color: "#1a73e8", fontSize: "9px", fontWeight: 800 }}>XDP FILTER</span>
                 <h3>faultplane-shield-xdp</h3>
                 <p>Admission traffic · 14.2k req/s</p>
@@ -453,8 +509,8 @@ function LiveControlPlaneWidget() {
             </div>
             <div className="fp-console-metrics">
               <div className="fp-console-metric">
-                <span>HANDOFF LATENCY</span>
-                <strong>9.4ms</strong>
+                <span>HANDOFF STATUS</span>
+                <strong>Recovered</strong>
                 <div className="fp-sparkline" aria-hidden="true">
                   {[34, 52, 40, 67, 45, 59, 74, 49, 63, 41, 58, 76].map((height, index) => (
                     <i key={index} style={{ height: `${height}%` }} />
@@ -462,8 +518,8 @@ function LiveControlPlaneWidget() {
                 </div>
               </div>
               <div className="fp-console-metric">
-                <span>ESTIMATED COST AVOIDED</span>
-                <strong>$4,280/mo</strong>
+                <span>WORKLOAD COST MODEL</span>
+                <strong>Configure inputs</strong>
                 <div className="fp-sparkline" aria-hidden="true">
                   {[32, 44, 38, 58, 51, 63, 55, 72, 61, 80, 68, 91].map((height, index) => (
                         <i key={index} style={{ height: `${height}%`, backgroundColor: "#34a853" }} />
@@ -491,7 +547,7 @@ function LiveControlPlaneWidget() {
                     <td className="fp-offset" aria-live="polite">
                       {offsets[index].toLocaleString("en-US")} B
                     </td>
-                    <td><span className="fp-lost-pill">0B LOST</span></td>
+                    <td><span className="fp-lost-pill">OFFSET TRACKED</span></td>
                   </tr>
                 ))}
               </tbody>
@@ -531,26 +587,17 @@ function LiveControlPlaneWidget() {
 }
 
 export default function Home() {
-  const [heroTokens, setHeroTokens] = useState(24_887);
   const [dailyAgentRuns, setDailyAgentRuns] = useState(300);
   const [averageInferenceCost, setAverageInferenceCost] = useState(2.5);
   const [activeStep, setActiveStep] = useState<number | null>(null);
   const [hoveredStep, setHoveredStep] = useState<number | null>(null);
-  const reducedMotion = useReducedMotion();
+  const [runtimeStage, setRuntimeStage] = useState(0);
+  const [architectureLayer, setArchitectureLayer] = useState(0);
+  const [heroFailure, setHeroFailure] = useState(false);
   const highlightedStep = hoveredStep ?? activeStep;
   const annualCrashLoss = Math.round(
     dailyAgentRuns * averageInferenceCost * 0.04 * 365,
   );
-
-  useEffect(() => {
-    if (reducedMotion) return;
-
-    const timer = window.setInterval(() => {
-      setHeroTokens((current) => current + 3);
-    }, 1200);
-
-    return () => window.clearInterval(timer);
-  }, [reducedMotion]);
 
   return (
     <main className="homepage-main">
@@ -559,7 +606,7 @@ export default function Home() {
       <section className="hero scroll-mt-24">
         <div className="hero-grid" />
 
-        <div className="container w-full max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8 hero-inner grid grid-cols-1 lg:grid-cols-12 gap-12 items-center pt-10 pb-12">
+        <div className="container w-full max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-10 hero-inner grid grid-cols-1 lg:grid-cols-12 gap-12 items-center pt-10 pb-12">
           <motion.div
             className="hero-copy lg:col-span-6 text-left"
             initial={false}
@@ -575,16 +622,18 @@ export default function Home() {
             </h1>
 
             <p className="hero-sub text-[17px] text-zinc-600 leading-[1.6] mt-5 max-w-lg">
-              Long-running AI agents burn hours of compute and thousands of
-              tokens on a single task. FaultPlane checkpoints live agent memory
-              at the OS socket layer and resumes execution on a healthy GPU in
-              {" "}<span className="metric-highlight-blue">9.4ms</span>—without restarting the agent or changing your code.
+              FaultPlane focuses on OS-boundary runtime state, worker health,
+              and recovery coordination. The published Go daemon currently
+              exposes local management and telemetry routes; review the API
+              reference before sending model-provider traffic.
             </p>
 
             <div className="hero-actions mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
               <a
-                className="button fp-primary-cta h-11 w-full justify-center px-6 bg-[#1A73E8] hover:bg-[#1557B0] text-white rounded-lg font-medium shadow-sm sm:w-auto"
-                href="https://faultplane.vercel.app/login"
+                className="button fp-primary-cta transition-buttery h-11 w-full justify-center px-6 bg-[#1A73E8] hover:bg-[#1557B0] text-white rounded-lg font-medium shadow-sm sm:w-auto"
+                href="https://faultplane.vercel.app/signup"
+                target="_blank"
+                rel="noopener noreferrer"
               >
                 Get Started Free
                 <ArrowRight size={16} />
@@ -596,31 +645,14 @@ export default function Home() {
               </Link>
             </div>
 
-            <div
-  className="fp-terminal-panel"
-  style={{
-    marginTop: "24px",
-    padding: "18px 20px",
-    borderRadius: "12px",
-    border: "1px solid rgba(148, 163, 184, 0.24)",
-    background: "rgba(8, 15, 28, 0.92)",
-    color: "#e5edf7",
-    fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
-    fontSize: "13px",
-    lineHeight: 1.8,
-    maxWidth: "560px",
-    overflowWrap: "anywhere"
-  }}
->
-  <div style={{ marginBottom: "10px", opacity: 0.7 }}>
-    FAULTPLANE / LOCAL QUICKSTART
-  </div>
-  <div style={{ color: "#86efac" }}>$ go build ./...</div>
-  <div>$ go run ./cmd/daemon</div>
-  <Link href="/quickstart" style={{ display: "inline-flex", gap: "7px", marginTop: "12px", color: "#86efac", textDecoration: "none" }}>
-    View setup instructions <ArrowRight size={14} />
-  </Link>
-</div>
+            <div className="fp-terminal-panel">
+              <div className="fp-terminal-heading">FAULTPLANE / LOCAL QUICKSTART</div>
+              <code>$ go build ./...</code>
+              <code>$ go run ./cmd/daemon</code>
+              <Link href="/quickstart">
+                View setup instructions <ArrowRight size={14} />
+              </Link>
+            </div>
 <div className="hero-meta">
               <span>Session continuity</span>
               <i />
@@ -635,45 +667,97 @@ export default function Home() {
           </motion.div>
 
           <div className="fp-hero-visual lg:col-span-6">
-            <div className="logo-spectrum-card w-full max-w-[560px] rounded-2xl p-[1.5px]">
+            <div className="logo-spectrum-card w-full max-w-[620px] rounded-2xl p-[1.5px]">
               <div className="logo-spectrum-inner w-full rounded-[14px] bg-white p-4 sm:p-6">
+                <div className="hero-simulation-controls">
+                  <div
+                    className="hero-simulation-tabs"
+                    role="group"
+                    aria-label="Choose a hero simulation state"
+                  >
+                    <button
+                      type="button"
+                      aria-pressed={!heroFailure}
+                      onClick={() => setHeroFailure(false)}
+                    >
+                      Normal Stream
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={heroFailure}
+                      onClick={() => setHeroFailure(true)}
+                    >
+                      Trigger Worker-01 SIGKILL
+                    </button>
+                  </div>
+                  <span>Illustrative browser simulation · no live worker action</span>
+                </div>
                 <article className="rounded-xl bg-rose-50/60 p-4">
                   <div className="flex flex-wrap items-center justify-between gap-1.5">
                     <h2 className="text-xs font-semibold tracking-wider text-stone-600">
                       WITHOUT FAULTPLANE
                     </h2>
                     <span className="rounded-full bg-rose-100 px-2.5 py-1 text-[10px] font-semibold tracking-wide text-rose-700">
-                      <span className="metric-highlight-danger">STREAM LOST</span>
+                      <span className="metric-highlight-danger">
+                        {heroFailure ? "SIMULATED INTERRUPTION" : "EXAMPLE PATH"}
+                      </span>
                     </span>
                   </div>
                   <p className="mb-0 mt-3 text-sm leading-6 text-stone-700 [overflow-wrap:anywhere]">
-                    42 min agent run <span aria-hidden="true">→</span> worker-01{" "}
-                    <strong className="metric-highlight-danger">SIGKILL</strong>{" "}
-                    <span aria-hidden="true">→</span> Connection dropped{" "}
-                    <span aria-hidden="true">→</span>{" "}
-                    <strong className="text-rose-700">Full restart</strong>{" "}
+                    {heroFailure ? "Illustrative run" : "Sample run"}{" "}
+                    <span aria-hidden="true">→</span> worker-01{" "}
+                    {heroFailure && (
+                      <>
+                        <strong className="metric-highlight-danger">SIGKILL</strong>{" "}
+                        <span aria-hidden="true">→</span> Connection interrupted{" "}
+                        <span aria-hidden="true">→</span>{" "}
+                      </>
+                    )}
+                    <strong className="text-rose-700">
+                      {heroFailure ? "Restart from task boundary" : "Restart may replay work"}
+                    </strong>{" "}
                     <span className="rounded bg-rose-100/80 px-2 py-0.5 font-mono font-semibold text-[#C5221F]">
-                      $38.40 wasted
+                      EXAMPLE · $38.40 / RUN
                     </span>
                   </p>
                 </article>
 
                 <div
-                  className="hero-routing"
-                  aria-label="Live reroute from failed worker to healthy standby in 9.4 milliseconds"
+                  className={`hero-routing${heroFailure ? " is-failed-over" : ""}`}
+                  aria-label={
+                    heroFailure
+                      ? "Illustrative packet flow from client through the ring buffer to standby worker 02"
+                      : "Illustrative packet flow from client through the ring buffer to primary worker 01"
+                  }
                 >
                   <svg
                     className="hero-routing-svg"
                     aria-hidden="true"
-                    viewBox="0 0 320 24"
-                    preserveAspectRatio="none"
+                    viewBox="0 0 360 128"
                   >
-                    <path className="hero-routing-track" d="M4 12H316" />
-                    <path className="hero-routing-beam" d="M4 12H316" />
-                    <circle className="hero-routing-packet-blue" cx="4" cy="12" r="3" />
-                    <circle className="hero-routing-packet-green" cx="4" cy="12" r="3" />
+                    <path className="hero-routing-path hero-routing-client-path" d="M78 64H128" />
+                    <path className="hero-routing-path hero-routing-primary-path" d="M228 64H250V36H278" />
+                    <path className="hero-routing-path hero-routing-standby-path" d="M228 64H250V102H278" />
+                    <rect className="hero-routing-node hero-routing-client" x="6" y="46" width="72" height="36" rx="8" />
+                    <rect className="hero-routing-node hero-routing-buffer" x="128" y="46" width="100" height="36" rx="8" />
+                    <rect className={`hero-routing-node hero-routing-worker-primary${heroFailure ? " is-idle" : " is-active"}`} x="278" y="18" width="76" height="36" rx="8" />
+                    <rect className={`hero-routing-node hero-routing-worker-standby${heroFailure ? " is-active" : " is-idle"}`} x="278" y="84" width="76" height="36" rx="8" />
+                    <text className="hero-routing-node-label" x="42" y="61" textAnchor="middle">CLIENT</text>
+                    <text className="hero-routing-node-label" x="42" y="73" textAnchor="middle">AGENT</text>
+                    <text className="hero-routing-node-label" x="178" y="61" textAnchor="middle">RING BUFFER</text>
+                    <text className="hero-routing-node-label" x="178" y="73" textAnchor="middle">CHECKPOINT</text>
+                    <text className="hero-routing-node-label" x="316" y="34" textAnchor="middle">worker-01</text>
+                    <text className="hero-routing-node-label" x="316" y="100" textAnchor="middle">worker-02</text>
+                    <circle className="hero-routing-packet hero-routing-packet-primary" r="3">
+                      <animateMotion dur="1.8s" repeatCount="indefinite" path="M78 64H128 228 250V36H278" />
+                    </circle>
+                    <circle className="hero-routing-packet hero-routing-packet-standby" r="3">
+                      <animateMotion dur="1.8s" repeatCount="indefinite" path="M78 64H128 228 250V102H278" />
+                    </circle>
                   </svg>
-                  <span className="hero-routing-label">9.4ms REROUTE</span>
+                  <span className="hero-routing-label">
+                    {heroFailure ? "SIMULATED PACKET HANDOFF · WORKER-02" : "ILLUSTRATIVE PACKET FLOW · WORKER-01"}
+                  </span>
                 </div>
 
                 <article className="mt-3 rounded-xl bg-emerald-50/60 p-4">
@@ -683,39 +767,70 @@ export default function Home() {
                     </h2>
                     <span className="inline-flex items-center gap-1.5 rounded bg-emerald-100/80 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#137333]">
                       <span className="hero-live-dot" aria-hidden="true" />
-                      $0 wasted · 9.4ms recovery
+                      {heroFailure ? "SIMULATED · STANDBY SELECTED" : "EXAMPLE · PRIMARY READY"}
                     </span>
                   </div>
                   <p className="mb-0 mt-3 text-sm leading-6 text-stone-700 [overflow-wrap:anywhere]">
-                    42 min agent run <span aria-hidden="true">→</span> worker-01{" "}
-                    <strong className="metric-highlight-danger">SIGKILL</strong>{" "}
-                    <span aria-hidden="true">→</span> Hot-swapped to worker-02{" "}
+                    {heroFailure ? "Simulated worker-01" : "Example agent stream"}{" "}
+                    {heroFailure && (
+                      <>
+                        <strong className="metric-highlight-danger">SIGKILL</strong>{" "}
+                        <span aria-hidden="true">→</span>{" "}
+                      </>
+                    )}
+                    {heroFailure ? "Standby worker-02 selected" : "Primary worker-01 active"}{" "}
                     <span aria-hidden="true">→</span>{" "}
-                    <strong className="metric-highlight-green">0 tokens lost</strong>
+                    <strong className="metric-highlight-green">
+                      {heroFailure ? "Resume from checkpoint (validate in deployment)" : "Checkpoint path illustrated"}
+                    </strong>
                   </p>
                 </article>
 
                 <div className="mt-4 border-t border-stone-200 pt-4 text-center font-mono text-[10px] font-medium uppercase tracking-wide text-stone-500">
-                  <span className="metric-highlight-green">0 lines</span>{" "}
+                  Illustrative session flow{" "}
                   <span aria-hidden="true">·</span>{" "}
-                  <span className="metric-highlight-green">0 bytes</span>{" "}
-                  <span aria-hidden="true">·</span>{" "}
-                  Linux Socket &amp; eBPF Boundary
+                  Verify recovery semantics in your deployment
                 </div>
+
               </div>
             </div>
+          </div>
+
+        </div>
+      </section>
+
+      <section
+        aria-label="Framework compatibility"
+        className="compatibility-strip scroll-mt-24 border-y border-stone-200/80 bg-white/60 py-5"
+        id="integrations"
+      >
+        <div className="container compatibility-container w-full max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-10">
+          <p className="compatibility-heading mb-3 text-center font-mono text-xs uppercase tracking-wider text-stone-400">
+            AI INFRASTRUCTURE ECOSYSTEMS
+          </p>
+          <div className="compatibility-items">
+            {stackBadges.map(({ kind, label }) => (
+              <span className="compatibility-item transition-buttery" key={kind}>
+                <span className={`compatibility-mark compatibility-mark-${kind}`}>
+                  <StackMark kind={kind} />
+                </span>
+                <span>{label}</span>
+              </span>
+            ))}
           </div>
         </div>
       </section>
 
       <section className="section section-muted scroll-mt-24" id="production-economics">
-        <div className="container w-full max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="container w-full max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-10">
           <div
             className="section-heading text-left max-w-2xl"
             style={{ maxWidth: "42rem", margin: 0, textAlign: "left" }}
           >
             <span className="section-kicker">PRODUCTION ECONOMICS</span>
-            <h2>What mid-flight failures actually cost.</h2>
+            <h2 className="production-economics-heading tracking-[-0.035em]">
+              What mid-flight failures actually cost.
+            </h2>
             <p>
               Spot GPU preemptions and upstream socket drops rarely show up in
               local tests, but compound quickly across daily agent runs.
@@ -746,19 +861,19 @@ export default function Home() {
             ))}
           </div>
 
-          <div className="production-estimator-card mt-8 grid grid-cols-1 items-stretch gap-6 rounded-2xl border border-zinc-200/90 bg-white p-6 shadow-[0_2px_10px_rgba(0,0,0,0.03)] md:p-8 lg:grid-cols-2">
-            <div className="flex flex-col justify-center gap-6">
+          <div className="production-estimator-card mt-8 grid grid-cols-1 items-stretch gap-6 rounded-2xl border border-zinc-200/90 bg-white p-6 shadow-[0_2px_10px_rgba(0,0,0,0.03)] md:p-8 lg:grid-cols-12">
+            <div className="flex flex-col justify-center gap-6 lg:col-span-6">
               <label className="grid gap-3 text-sm font-medium text-zinc-800">
                 <span className="flex items-center justify-between gap-4">
                   <span>Daily Agent Runs</span>
-                  <strong className="font-mono text-zinc-950">
+                  <strong className="economics-control-value font-mono tabular-nums text-zinc-950">
                     {dailyAgentRuns.toLocaleString("en-US")}
                   </strong>
                 </span>
                 <input
                   type="range"
                   min="50"
-                  max="2000"
+                  max="5000"
                   step="50"
                   value={dailyAgentRuns}
                   onChange={(event) =>
@@ -772,14 +887,14 @@ export default function Home() {
               <label className="grid gap-3 text-sm font-medium text-zinc-800">
                 <span className="flex items-center justify-between gap-4">
                   <span>Average Inference Cost per Run</span>
-                  <strong className="font-mono text-zinc-950">
+                  <strong className="economics-control-value font-mono tabular-nums text-zinc-950">
                     ${averageInferenceCost.toFixed(2)}
                   </strong>
                 </span>
                 <input
                   type="range"
                   min="0.5"
-                  max="10"
+                  max="20"
                   step="0.5"
                   value={averageInferenceCost}
                   onChange={(event) =>
@@ -792,17 +907,17 @@ export default function Home() {
 
               <p className="mb-0 text-xs leading-5 text-zinc-500">
                 Calculated at a conservative 4% mid-flight interruption rate
-                across 365 days.
+                across 365 days. This is a planning model, not measured savings.
               </p>
             </div>
 
-            <div className="grid content-center gap-4">
+            <div className="grid content-center gap-4 lg:col-span-6">
               <div className="rounded-xl border border-rose-200/80 bg-rose-50/50 p-5">
                 <span className="block text-sm text-zinc-600">
-                  Annual Compute Lost to Mid-Flight Drops
+                  Estimated Annual Compute at Risk
                 </span>
                 <strong
-                  className="mt-2 block font-mono text-2xl font-semibold text-[#C5221F] sm:text-3xl"
+                  className="economics-result-value mt-2 block font-mono tabular-nums text-2xl font-semibold text-[#EA4335] sm:text-3xl"
                   aria-live="polite"
                 >
                   ${annualCrashLoss.toLocaleString("en-US")} / yr
@@ -810,236 +925,44 @@ export default function Home() {
               </div>
               <div className="rounded-xl border border-emerald-200/80 bg-emerald-50/50 p-5">
                 <span className="block text-sm text-zinc-600">
-                  Preserved with FaultPlane (9.4ms Socket Handoff)
+                  Target recovery state with FaultPlane
                 </span>
-                <strong className="mt-2 block font-mono text-2xl font-semibold text-[#137333] sm:text-3xl">
-                  100% Stream Continuity
+                <strong className="economics-status-value mt-2 block text-2xl font-semibold text-[#137333] sm:text-3xl">
+                  Checkpointed stream state
                 </strong>
-                <a
+                <Link
                   className="mt-3 inline-flex text-sm font-medium text-[#1A73E8] hover:underline"
-                  href="https://faultplane.vercel.app/login"
+                  href="/quickstart"
                 >
-                  Deploy on your cluster →
-                </a>
+                  Review the quickstart →
+                </Link>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      <section
-        aria-label="Framework compatibility"
-        className="compatibility-strip scroll-mt-24 border-y border-stone-200/80 bg-white/60 py-5"
-        id="integrations"
-      >
-        <div className="container compatibility-container w-full max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8">
-          <p className="compatibility-heading mb-3 text-center font-mono text-xs uppercase tracking-wider text-stone-400">
-            DROP-IN COMPATIBILITY ACROSS YOUR AI STACK
-          </p>
-          <div className="compatibility-items">
-            <span className="compatibility-item">
-              <Image src="/stack-logos/openai.svg" alt="" aria-hidden="true" width={20} height={20} />
-              <span>OpenAI SDK</span>
-            </span>
-            <span className="compatibility-item">
-              <Image src="/stack-logos/anthropic.svg" alt="" aria-hidden="true" width={20} height={20} />
-              <span>Anthropic API</span>
-            </span>
-            <span className="compatibility-item compatibility-models">
-              <Image src="/stack-logos/vllm.svg" alt="" aria-hidden="true" width={19} height={19} />
-              <Image src="/stack-logos/huggingface.svg" alt="" aria-hidden="true" width={20} height={20} />
-              <span>vLLM &amp; TGI</span>
-            </span>
-            <span className="compatibility-item">
-              <Image src="/stack-logos/agents.svg" alt="" aria-hidden="true" width={20} height={20} />
-              <span>Agent Frameworks</span>
-            </span>
-            <span className="compatibility-item">
-              <Image src="/stack-logos/crewai.svg" alt="" aria-hidden="true" width={20} height={20} />
-              <span>CrewAI</span>
-            </span>
-            <span className="compatibility-item">
-              <Image src="/stack-logos/linux.svg" alt="" aria-hidden="true" width={20} height={20} />
-              <span>Linux Kernel 5.15+ (eBPF)</span>
-            </span>
-          </div>
-        </div>
-      </section>
 
-      <section className="engineering-standard-section scroll-mt-24">
-        <div className="container w-full max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="engineering-standard-heading">
-            <span className="section-kicker">TECHNICAL COMPATIBILITY</span>
-            <h2>Built around engineering standards.</h2>
-          </div>
-          <div className="engineering-badges grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-stretch">
-            {engineeringStandards.map(({ title, detail, accent, Icon }) => (
-              <article
-                className="engineering-badge flex flex-col justify-between h-full"
-                key={title}
-                style={{ borderTopColor: accent }}
-              >
-                <span
-                  className="engineering-badge-icon"
-                  style={{ color: accent, backgroundColor: `${accent}12` }}
-                >
-                  <Icon aria-hidden="true" size={17} />
-                </span>
-                <div>
-                  <h3>{highlightMetrics(title)}</h3>
-                  <p>{detail}</p>
-                </div>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
 
-      <section className="section runtime-outcomes scroll-mt-24" id="runtime-outcomes">
-        <div className="container w-full max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="section-heading">
-            <span className="section-kicker">PROVEN RUNTIME OUTCOMES</span>
-            <h2>Engineering outcomes for long-running workloads.</h2>
-          </div>
-          <div className="runtime-outcome-grid grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
-            {engineeringOutcomes.map((outcome) => (
-              <article
-                className="runtime-outcome-card flex flex-col justify-between h-full"
-                key={outcome.number}
-                style={alignedCardStyle}
-              >
-                <div className="runtime-outcome-top">
-                  <span>OUTCOME {outcome.number}</span>
-                  <span className="runtime-outcome-mark" aria-hidden="true">
-                    <Check size={15} />
-                  </span>
-                </div>
-                <p>{highlightMetrics(outcome.copy)}</p>
-                <span className="runtime-outcome-tag">{outcome.tag}</span>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
 
-      <section className="proof-strip scroll-mt-24">
-        <div className="container w-full max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8 proof-inner">
-          <span className="proof-label">RUNTIME ENGINEERING</span>
 
-          <div className="proof-items grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <span><strong>9.4ms</strong><small>Live Session Handoff</small></span>
-            <span><strong>0 Lines</strong><small>Application Code Changes</small></span>
-            <span><strong>0 Bytes</strong><small>Mid-Stream Token Loss</small></span>
-            <span><strong>Sub-2ms</strong><small>Kernel Socket Fault Trap</small></span>
-          </div>
-        </div>
-      </section>
 
-      <section className="section scroll-mt-24" id="problem">
-        <div className="container w-full max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="section-heading">
-            <span className="section-kicker">SESSION CONTINUITY</span>
 
-            <h2>
-              Built for stateful AI streams—
-              <br />
-              not stateless web requests.
-            </h2>
 
-            <p>
-              Standard gateways drop live sessions. Workflow SDKs require
-              application rewrites. FaultPlane checkpoints session state below
-              the application and resumes the same agent on healthy hardware.
-            </p>
-          </div>
 
-          <div
-            className="problem-grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch"
-            style={{
-              gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 340px), 1fr))",
-              gap: "24px",
-              alignItems: "stretch",
-            }}
-          >
-            {problemCards.map((card, index) => (
-              <article
-                className="problem-card flex flex-col justify-between h-full"
-                key={card.title}
-                style={alignedCardStyle}
-              >
-                <span className="fp-card-accent" aria-hidden="true" />
-                <span>0{index + 1}</span>
-                <h3>{card.title}</h3>
-                <p>{highlightMetrics(card.text)}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
 
-      <section className="section section-muted scroll-mt-24" id="why">
-        <div className="container w-full max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8 why-grid">
-          <div className="section-heading">
-            <span className="section-kicker">KERNEL CHECKPOINT LOOP</span>
 
-            <h2>
-              Deterministic failover
-              <br />
-              in four stages.
-            </h2>
 
-            <p>
-              FaultPlane detects worker failure at the Linux socket boundary,
-              checkpoints live state, and resumes the session on a healthy GPU.
-            </p>
-          </div>
-
-          <div className="why-panel">
-            <div className="why-panel-label">
-              CONTROL LOOP
-            </div>
-
-            <div className="why-panel-flow" aria-label="Interactive kernel checkpoint pipeline">
-              {[
-                ["SIGNAL", "#EA4335"],
-                ["STATE", "#FBBC04"],
-                ["POLICY", "#1A73E8"],
-                ["RECOVERY", "#34A853"],
-              ].map(([label, color], index) => (
-                <button
-                  type="button"
-                  className={`why-flow-step${highlightedStep === index ? " is-active" : ""}`}
-                  key={label}
-                  aria-pressed={activeStep === index}
-                  onMouseEnter={() => setHoveredStep(index)}
-                  onMouseLeave={() => setHoveredStep(null)}
-                  onFocus={() => setHoveredStep(index)}
-                  onBlur={() => setHoveredStep(null)}
-                  onClick={() =>
-                    setActiveStep((current) => current === index ? null : index)
-                  }
-                  style={{ "--step-color": color } as CSSProperties}
-                >
-                  <span className="why-flow-step-index">0{index + 1} · {label}</span>
-                </button>
-              ))}
-            </div>
-
-            <div className="why-panel-note">
-              <Check size={15} />
-              epoll + TCP_INFO · Go ring buffer · standby hot-swap
-            </div>
-          </div>
-        </div>
-      </section>
 
       <section className="section scroll-mt-24" id="product">
-        <div className="container w-full max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="container w-full max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-10">
           <span id="platform" className="block scroll-mt-24" aria-hidden="true" />
           <div className="section-heading">
-            <span className="section-kicker">LIVE SESSION RECOVERY</span>
+            <span className="section-kicker">
+              RUNTIME, VISUALIZED · LIVE SESSION RECOVERY
+            </span>
 
-            <h2>Preserve the stream. Replace the failed connection.</h2>
+            <h2>A three-stage path from socket signal to standby.</h2>
 
             <p>
               The runtime detects a broken upstream, checkpoints unacknowledged
@@ -1048,52 +971,54 @@ export default function Home() {
           </div>
 
           <div
-            className="loop-grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch"
-            style={{
-              gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))",
-              gap: "24px",
-              alignItems: "stretch",
-            }}
+            className="runtime-stage-grid grid grid-cols-1 lg:grid-cols-3 gap-6 w-full items-stretch"
+            role="group"
+            aria-label="Interactive three-stage runtime pipeline"
           >
-            {loopSteps.map(([number, title, text, mechanism]) => (
+            {loopSteps.map(([number, title, text, mechanism, headline], index) => (
               <article
-                className="loop-card flex flex-col justify-between h-full"
+                className={`loop-card runtime-stage-card min-w-0 p-6 sm:p-8 rounded-2xl bg-white border border-zinc-200 shadow-2xs flex flex-col justify-between h-full${runtimeStage === index ? " is-active" : ""}`}
                 key={number}
-                style={alignedCardStyle}
               >
                 <span className="fp-card-accent" aria-hidden="true" />
-                <span className="loop-number">{number}</span>
-                <h3>{title}</h3>
-                <p>{highlightMetrics(text)}</p>
-                <span
-                  style={{
-                    display: "inline-flex",
-                    marginTop: "14px",
-                    color: "var(--fp-blue)",
-                    fontSize: "11px",
-                    fontWeight: 700,
-                  }}
+                <button
+                  type="button"
+                  className="runtime-stage-select"
+                  aria-label={`Select stage ${number}: ${title}`}
+                  aria-pressed={runtimeStage === index}
+                  onClick={() => setRuntimeStage(index)}
                 >
-                  {mechanism}
-                </span>
+                  <span className="loop-number">{number}</span>
+                  <span>{title}</span>
+                </button>
+                {index === 0 ? (
+                  <SignalDetectionDiagram />
+                ) : index === 1 ? (
+                  <RingBufferDiagram />
+                ) : (
+                  <WorkerHandoffDiagram />
+                )}
+                <h3>{headline}</h3>
+                <p>{highlightMetrics(text)}</p>
+                <span className="runtime-stage-mechanism">{mechanism}</span>
               </article>
             ))}
           </div>
         </div>
       </section>
 
+      <IntegrationSwitcher />
+
       <section className="section section-muted scroll-mt-24" id="comparison">
-        <div className="container w-full max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="container w-full max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-10">
           <span id="compare" className="block scroll-mt-24" aria-hidden="true" />
           <div className="section-heading">
             <span className="section-kicker">WHY FAULTPLANE IS DIFFERENT</span>
             <h2>Live session continuity at the OS layer.</h2>
             <p>
-              Standard gateways drop live sessions. Workflow SDKs require
-              rewriting agent code. FaultPlane resumes the live session with{" "}
-              {highlightMetrics(
-                "zero code changes, zero lost tokens, and 9.4ms recovery.",
-              )}
+              This comparison describes the intended architectural boundary.
+              Review the public daemon&apos;s registered routes before directing
+              model-provider traffic through it.
             </p>
           </div>
 
@@ -1165,10 +1090,69 @@ export default function Home() {
         </div>
       </section>
 
-      <IntegrationSwitcher />
+      <div className="container w-full max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-10">
+        <BenchmarkExplorer />
+      </div>
+
+      <section className="section section-muted scroll-mt-24" id="why">
+        <div className="container w-full max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-10 why-grid grid grid-cols-1 lg:grid-cols-12">
+          <div className="section-heading lg:col-span-5">
+            <span className="section-kicker">KERNEL CHECKPOINT LOOP</span>
+
+            <h2>
+              Deterministic failover
+              <br />
+              in four stages.
+            </h2>
+
+            <p>
+              FaultPlane detects worker failure at the Linux socket boundary,
+              checkpoints live state, and resumes the session on a healthy GPU.
+            </p>
+          </div>
+
+          <div className="why-panel lg:col-span-7">
+            <div className="why-panel-label">
+              CONTROL LOOP
+            </div>
+
+            <div className="why-panel-flow" aria-label="Interactive kernel checkpoint pipeline">
+              {[
+                ["SIGNAL", "#EA4335"],
+                ["STATE", "#FBBC04"],
+                ["POLICY", "#1A73E8"],
+                ["RECOVERY", "#34A853"],
+              ].map(([label, color], index) => (
+                <button
+                  type="button"
+                  className={`why-flow-step${highlightedStep === index ? " is-active" : ""}`}
+                  key={label}
+                  aria-pressed={activeStep === index}
+                  onMouseEnter={() => setHoveredStep(index)}
+                  onMouseLeave={() => setHoveredStep(null)}
+                  onFocus={() => setHoveredStep(index)}
+                  onBlur={() => setHoveredStep(null)}
+                  onClick={() =>
+                    setActiveStep((current) => current === index ? null : index)
+                  }
+                  style={{ "--step-color": color } as CSSProperties}
+                >
+                  <span className="why-flow-step-index">0{index + 1} · {label}</span>
+                </button>
+              ))}
+            </div>
+
+            <div className="why-panel-note">
+              <Check size={15} />
+              epoll + TCP_INFO · Go ring buffer · standby hot-swap
+            </div>
+          </div>
+        </div>
+      </section>
+
 
       <section className="section section-muted scroll-mt-24" id="control-plane">
-        <div className="container w-full max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="container w-full max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-10">
           <div className="section-heading">
             <span className="section-kicker">CONTROL PLANE &amp; OBSERVABILITY</span>
             <h2>LLM stream reliability, from node health to recovery.</h2>
@@ -1182,180 +1166,21 @@ export default function Home() {
       </section>
 
 
-      <section className="fp-visual-system scroll-mt-24">
-        <div className="fp-visual-container w-full max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8">
 
-          <div className="fp-visual-heading">
-            <div>
-              <span className="section-kicker">RUNTIME, VISUALIZED</span>
-              <h2>See each step in a transport handoff.</h2>
-            </div>
-
-            <p>
-              FaultPlane detects a socket failure, saves stream offsets, and
-              hands the session to a standby.
-            </p>
-          </div>
-
-          <div
-            className="fp-visual-grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch"
-            style={{
-              gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))",
-              gridAutoRows: "1fr",
-              gap: "24px",
-              alignItems: "stretch",
-            }}
-          >
-
-            <article
-              className="fp-visual-card flex flex-col justify-between h-full"
-              style={{ ...alignedCardStyle, borderRadius: "16px" }}
-            >
-              <span className="fp-card-accent" aria-hidden="true" />
-              <div className="fp-visual-card-top" style={{ minHeight: 0, padding: 0, color: "#57534e" }}>
-                <span>01. SIGNAL DETECTION</span>
-                <span style={{ color: "#b45309", fontSize: "9px", fontWeight: 750 }}>epoll + TCP_INFO</span>
-              </div>
-              <SignalDetectionDiagram />
-              <div className="fp-visual-card-copy" style={{ padding: 0 }}>
-                <h3>Detect the broken path</h3>
-                <p>
-                  Kernel socket events and upstream stalls identify a failed
-                  worker before the client stream times out.
-                </p>
-              </div>
-            </article>
-
-            <article
-              className="fp-visual-card flex flex-col justify-between h-full"
-              style={{ ...alignedCardStyle, borderRadius: "16px" }}
-            >
-              <span className="fp-card-accent" aria-hidden="true" />
-              <div className="fp-visual-card-top" style={{ minHeight: 0, padding: 0, color: "#57534e" }}>
-                <span>02. STATE CHECKPOINTING</span>
-                <span style={{ color: "#475569", fontSize: "9px", fontWeight: 750 }}>Go Ring Buffer</span>
-              </div>
-              <RingBufferDiagram />
-              <div className="fp-visual-card-copy" style={{ padding: 0 }}>
-                <h3>Preserve stream offsets</h3>
-                <p>
-                  Track SSE frames, tool-call chunks, and unacknowledged
-                  stream state at the transport boundary.
-                </p>
-              </div>
-            </article>
-
-            <article
-              className="fp-visual-card flex flex-col justify-between h-full"
-              style={{ ...alignedCardStyle, borderRadius: "16px" }}
-            >
-              <span className="fp-card-accent" aria-hidden="true" />
-              <div className="fp-visual-card-top" style={{ minHeight: 0, padding: 0, color: "#57534e" }}>
-                <span>03. SUB-KERNEL HOT-SWAP</span>
-                <span style={{ color: "#34a853", fontSize: "9px", fontWeight: 750 }}>Standby Ready</span>
-              </div>
-              <WorkerHandoffDiagram />
-              <div className="fp-visual-card-copy" style={{ padding: 0 }}>
-                <h3>Promote the standby</h3>
-                <p>
-                  Move the session to a healthy worker and continue from
-                  the last acknowledged offset.
-                </p>
-              </div>
-            </article>
-
-          </div>
-
-          <div className="fp-architecture-visual fp-runtime-boundary fp-runtime-boundary-grid">
-            <div className="fp-architecture-copy text-left">
-              <span className="section-kicker">RUNTIME BOUNDARY</span>
-              <h3>Stateful sessions survive worker failure.</h3>
-              <p>
-                FaultPlane checkpoints live agent sessions at the socket
-                boundary, then resumes them on healthy GPU capacity.
-              </p>
-              <ul className="fp-runtime-points">
-                <li>Zero-copy Go ring buffer at the socket boundary</li>
-                <li>Proprietary Rust &amp; eBPF/XDP admission guard</li>
-              </ul>
-            </div>
-
-            <div className="fp-runtime-stack">
-              <div className="fp-runtime-layer">
-                <div>
-                  <strong>AI WORKLOADS</strong>
-                  <small>Multi-Hour Agents · Streaming LLMs · Tool Chains</small>
-                  <div
-                    className="fp-stream-progress"
-                    role="progressbar"
-                    aria-label="Sample stream progress"
-                    aria-valuemin={0}
-                    aria-valuemax={100}
-                    aria-valuenow={68}
-                  >
-                    <span />
-                  </div>
-                </div>
-                <span className="fp-live-counter">{heroTokens.toLocaleString("en-US")} TOKENS · SAMPLE</span>
-              </div>
-
-              <svg className="fp-stack-connector" aria-hidden="true" viewBox="0 0 400 42" preserveAspectRatio="none">
-                <path d="M200 0v42" />
-                <circle r="3" fill="#1a73e8">
-                  <animateMotion dur="1.8s" repeatCount="indefinite" path="M200 0v42" />
-                </circle>
-              </svg>
-
-              <div className="fp-stack-moat">
-                <div className="fp-stack-engine">
-                  <span>GO SESSION RUNTIME</span>
-                  <strong>Ring Buffer Checkpointing</strong>
-                  <small>Zero-SDK ingress · stream offsets preserved</small>
-                </div>
-                <div className="fp-stack-engine">
-                  <span>PROPRIETARY RUST + eBPF/XDP ENGINE</span>
-                  <strong>FAULTPLANE SHIELD™</strong>
-                  <small>Kernel admission · 9.4ms transport handoff</small>
-                </div>
-              </div>
-
-              <svg className="fp-stack-connector fp-stack-split" aria-hidden="true" viewBox="0 0 400 56" preserveAspectRatio="none">
-                <path d="M200 0v16H95v40" />
-                <path d="M200 0v16h205v40" />
-                <circle r="3" fill="#34a853">
-                  <animateMotion dur="2.2s" repeatCount="indefinite" path="M200 0v16h205v40" />
-                </circle>
-              </svg>
-
-              <div className="fp-stack-bottom">
-                <div>
-                  <strong>LINUX KERNEL</strong>
-                  <small>epoll · TCP_INFO · XDP</small>
-                </div>
-                <div>
-                  <strong>TELEMETRY &amp; AUDIT STREAM</strong>
-                  <small>OpenTelemetry · recovery events</small>
-                </div>
-              </div>
-            </div>
-          </div>
-
-        </div>
-      </section>
       <FailureLabWorkspace />
 
       <section className="section reference-topology-section scroll-mt-24" id="architecture">
-        <div className="container w-full max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="container w-full max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-10">
           <div className="section-heading reference-topology-heading">
             <span className="section-kicker">
               REFERENCE TOPOLOGY / EXAMPLE
             </span>
 
-            <h2>Primary node to standby, without restarting the agent.</h2>
+            <h2>Explore FaultPlane&apos;s three runtime layers.</h2>
 
             <p>
-              The runtime monitors the active session and can move it to a
-              healthy worker while the client stream remains open.
+                Select a layer to highlight its role in the reference topology.
+                Recovery behavior depends on your protocol and deployment.
             </p>
           </div>
 
@@ -1363,35 +1188,25 @@ export default function Home() {
             <div className="reference-topology-layers lg:col-span-5 flex flex-col justify-between gap-3">
               {runtimeLayers.map((layer, index) => {
                 const descriptions = [
-                  "Coordinates connection admission and failover decisions.",
-                  "Detects socket state changes at the Linux boundary.",
-                  "Primary worker handling the active stream.",
-                  "Warm standby ready for transport handoff.",
+                  "Coordinates the local process and recovery workflow.",
+                  "Observes connection state and transport boundaries.",
+                  "Adds supported kernel-level network and workload controls.",
                 ];
                 const icons = [
                   <Zap key="daemon" size={17} />,
                   <Shield key="socket" size={17} />,
-                  <Check key="primary" size={17} />,
-                  <Terminal key="standby" size={17} />,
+                  <Network key="transport" size={17} />,
                 ];
 
                 return (
                   <button
                     type="button"
                     className={`reference-topology-layer p-4 rounded-xl border ${
-                      highlightedStep === index ? "is-active" : ""
+                      architectureLayer === index ? "is-active" : ""
                     }`}
                     key={layer}
-                    aria-pressed={activeStep === index}
-                    onMouseEnter={() => setHoveredStep(index)}
-                    onMouseLeave={() => setHoveredStep(null)}
-                    onFocus={() => setHoveredStep(index)}
-                    onBlur={() => setHoveredStep(null)}
-                    onClick={() =>
-                      setActiveStep((current) =>
-                        current === index ? null : index,
-                      )
-                    }
+                    aria-pressed={architectureLayer === index}
+                    onClick={() => setArchitectureLayer(index)}
                   >
                     <span className="reference-topology-number">
                       0{index + 1}
@@ -1434,7 +1249,7 @@ export default function Home() {
 
               <div
                 className={`reference-topology-node reference-node-runtime ${
-                  highlightedStep === 0 ? "is-highlighted" : ""
+                  architectureLayer === 0 ? "is-highlighted" : ""
                 }`}
               >
                 <div className="reference-topology-node-heading">
@@ -1445,7 +1260,7 @@ export default function Home() {
                 </div>
                 <span
                   className={`reference-topology-socket ${
-                    highlightedStep === 1 ? "is-highlighted" : ""
+                    architectureLayer === 1 ? "is-highlighted" : ""
                   }`}
                 >
                   Linux Socket Boundary
@@ -1463,7 +1278,7 @@ export default function Home() {
               <div className="reference-topology-workers">
                 <div
                   className={`reference-topology-worker reference-worker-primary ${
-                    highlightedStep === 2 ? "is-highlighted" : ""
+                    architectureLayer === 1 ? "is-highlighted" : ""
                   }`}
                 >
                   <div className="reference-topology-worker-heading">
@@ -1478,19 +1293,27 @@ export default function Home() {
                 </div>
                 <div
                   className={`reference-topology-worker reference-worker-standby ${
-                    highlightedStep === 3 ? "is-highlighted" : ""
+                    architectureLayer === 1 ? "is-highlighted" : ""
                   }`}
                 >
                   <div className="reference-topology-worker-heading">
                     <strong>worker-02</strong>
                     <span className="reference-topology-state is-green">
-                      STANDBY · ACTIVE 9.4ms
+                      STANDBY · READY
                     </span>
                   </div>
                   <span className="reference-topology-worker-detail">
                     Serving the recovered stream
                   </span>
                 </div>
+              </div>
+              <div
+                className={`reference-topology-node reference-node-shield ${
+                  architectureLayer === 2 ? "is-highlighted" : ""
+                }`}
+              >
+                <strong>FaultPlane Shield™</strong>
+                <span>eBPF / XDP policy layer · supported deployments</span>
               </div>
             </div>
           </div>
@@ -1504,43 +1327,13 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="section section-muted scroll-mt-24" id="evidence">
-        <div className="container w-full max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="section-heading">
-            <span className="section-kicker">ENGINEERING SIGNALS</span>
 
-            <h2>Built for continuity under failure.</h2>
 
-            <p>
-              A transport-level failover path preserves in-flight state,
-              without an application SDK or agent restart.
-            </p>
-          </div>
-
-          <div
-            className="evidence-grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch"
-            style={{
-              gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 260px), 1fr))",
-              gridAutoRows: "1fr",
-              gap: "24px",
-              alignItems: "stretch",
-            }}
-          >
-            {evidenceItems.map((item, index) => (
-              <article className="evidence-card flex flex-col justify-between h-full" key={item.label} style={alignedCardStyle}>
-                <span className="fp-card-accent" aria-hidden="true" />
-                <span>0{index + 1}</span>
-                <strong>{item.label}</strong>
-                <h3>{highlightMetrics(item.value)}</h3>
-                <small>{item.note}</small>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
+      <EngineeringProof />
+      <BenefitsGrid />
 
       <section className="section section-muted scroll-mt-24" id="faultplane-shield">
-        <div className="container w-full max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="container w-full max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-10">
           <span id="shield" className="block scroll-mt-24" aria-hidden="true" />
           <div className="section-heading">
             <span className="section-kicker">FAULTPLANE SHIELD™</span>
@@ -1559,10 +1352,10 @@ export default function Home() {
             </span>
             <div className="mt-4 flex flex-wrap gap-2">
               <span className="rounded-md border border-blue-200/80 bg-blue-50 px-2.5 py-1 font-mono text-xs font-semibold text-[#1A73E8]">
-                $50/hr runaway token cap
+                Configured $/hr token cap
               </span>
               <span className="rounded-md border border-[#FBBC04] bg-[#FFF8E1] px-2.5 py-1 font-mono text-xs font-semibold text-[#765800]">
-                94% GPU compute saved
+                Workload-specific policy
               </span>
             </div>
           </div>
@@ -1570,8 +1363,6 @@ export default function Home() {
           <div
             className="fp-shield-grid grid grid-cols-1 md:grid-cols-12 gap-6 items-stretch"
             style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(12, minmax(0, 1fr))",
               gap: "24px",
               alignItems: "stretch",
               gridAutoRows: "1fr",
@@ -1587,7 +1378,7 @@ export default function Home() {
                 Icon: Shield,
                 accent: "#1a73e8",
                 iconBackground: "#eff6ff",
-                gridColumn: "span 7",
+                span: "md:col-span-7",
               },
               {
                 number: "02",
@@ -1597,13 +1388,13 @@ export default function Home() {
                 Icon: Zap,
                 accent: "#34a853",
                 iconBackground: "#ecfdf5",
-                gridColumn: "span 5",
+                span: "md:col-span-5",
               },
             ].map((capability) => (
               <article
-                className="fp-feature-card flex flex-col justify-between h-full text-left"
+                className={`fp-feature-card flex flex-col justify-between h-full text-left col-span-1 ${capability.span}`}
                 key={capability.number}
-                style={{ ...alignedCardStyle, gridColumn: capability.gridColumn, gap: "20px", textAlign: "left", padding: "24px", border: "1px solid #e2e8f0", borderRadius: "16px" }}
+                style={{ ...alignedCardStyle, gap: "20px", textAlign: "left", padding: "24px", border: "1px solid #e2e8f0", borderRadius: "16px" }}
               >
                 <span style={{ display: "flex", justifyContent: "space-between", alignItems: "center", color: capability.accent, fontSize: "10px", fontWeight: 800, letterSpacing: ".08em" }}>
                   <span style={{ display: "inline-flex", alignItems: "center", gap: "9px" }}>
@@ -1643,10 +1434,10 @@ export default function Home() {
             }}
           >
             <p style={{ margin: 0, color: "#064e3b", fontSize: "13px", fontWeight: 650, lineHeight: 1.6 }}>
-              Distributed as compiled enterprise binaries with license-key enforcement. Starting at $199/mo.
+              FaultPlane Shield™ Pro is listed at $299/mo plus $29 per node. Confirm scope and terms before purchase.
             </p>
             <a
-              href="https://faultplane.vercel.app/login"
+              href="mailto:deveshchauhan00001@gmail.com?subject=FaultPlane%20Commercial%20License"
               className="button button-dark"
               style={{ background: "#1a73e8" }}
             >
@@ -1658,8 +1449,12 @@ export default function Home() {
 
       <PricingRoadmap />
 
+      <div className="container w-full max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-10">
+        <PolicyGenerator />
+      </div>
+
       <section className="section scroll-mt-24" id="developers">
-        <div className="container w-full max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8 developer-grid">
+        <div className="container w-full max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-10 developer-grid">
           <div className="section-heading">
             <span className="section-kicker">FOR DEVELOPERS</span>
 
@@ -1697,7 +1492,7 @@ go run ./cmd/daemon`}</pre>
       </section>
 
       <section className="section section-muted scroll-mt-24" id="teams">
-        <div className="container w-full max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8 teams-grid">
+        <div className="container w-full max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-10 teams-grid">
           <div className="section-heading">
             <span className="section-kicker">FOR TEAMS</span>
 
@@ -1739,35 +1534,17 @@ go run ./cmd/daemon`}</pre>
         </div>
       </section>
 
-      <section className="section final-cta scroll-mt-24">
-        <div className="container w-full max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8 cta-panel">
-          <span className="section-kicker light">
-            START WITH THE RUNTIME
-          </span>
-
-          <h2>Keep the workload running.</h2>
-
-          <p>
-            Explore the Failure Lab, run FaultPlane locally, or inspect the
-            source.
-          </p>
-
-          <div className="cta-actions">
-            <Link className="button button-white" href="/failure-lab">
-              Run Failure Lab
-              <ArrowRight size={16} />
-            </Link>
-
-            <Link className="button button-outline-white" href="/quickstart">
-              Quickstart
-              <Terminal size={16} />
-            </Link>
-          </div>
+      <section className="section guides-resource-section scroll-mt-24">
+        <div className="container w-full max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-10">
+          <GuideCards />
         </div>
       </section>
 
+      <BottomConversionBanner />
+      <QuickstartDock />
+
       <section className="section faq-section scroll-mt-24" id="faq">
-        <div className="container w-full max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="container w-full max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-10">
           <div className="section-heading">
             <span className="section-kicker">FAQ</span>
             <h2>Session continuity, clearly explained.</h2>
@@ -1779,12 +1556,12 @@ go run ./cmd/daemon`}</pre>
                 "Stateless HTTP gateways retry requests at request boundaries. FaultPlane protects the live OS-boundary session, preserving stream state and moving the connection to healthy capacity.",
               ],
               [
-                "Does integration require an SDK?",
-                "No. FaultPlane works at the transport and Linux socket boundary, so your agent does not need a FaultPlane SDK or application code changes.",
+                "Can I point an OpenAI or Anthropic SDK at the current daemon?",
+                "Not with the public Go gateway as currently published: its router does not register an OpenAI-compatible /v1 chat-completions endpoint. The quickstart documents the routes that are present.",
               ],
               [
                 "Are in-flight tokens lost during recovery?",
-                "FaultPlane checkpoints stream offsets and unacknowledged state so a mid-flight handoff can continue with zero tokens lost.",
+                "FaultPlane tracks stream offsets and checkpoint state to support recovery. Confirm token continuity with your protocol, model provider, and workload.",
               ],
               [
                 "What powers FaultPlane Shield™?",
@@ -1792,7 +1569,7 @@ go run ./cmd/daemon`}</pre>
               ],
               [
                 "What is the healthy-path latency?",
-                "Healthy traffic stays on the normal transport path with sub-millisecond overhead. The 9.4ms figure is the measured socket handoff during failover.",
+                "Healthy traffic follows the configured transport path. Recovery latency depends on the worker, network, and deployment; measure it in your environment.",
               ],
               [
                 "Can FaultPlane run in a private VPC?",

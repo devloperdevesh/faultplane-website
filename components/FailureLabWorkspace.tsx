@@ -183,15 +183,13 @@ export default function FailureLabWorkspace() {
         </div>
 
         <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 310px), 1fr))",
-            gap: 20,
-            alignItems: "stretch",
-          }}
+          className="failure-lab-grid grid grid-cols-1 lg:grid-cols-12"
+          style={{ gap: 20, alignItems: "stretch" }}
         >
           <div
+            className="lg:col-span-6"
             style={{
+              minWidth: 0,
               background: "var(--fp-card, #fff)",
               color: "var(--fp-text, #111827)",
               border: "1px solid var(--fp-border)",
@@ -201,6 +199,7 @@ export default function FailureLabWorkspace() {
             }}
           >
             <div
+              className="failure-lab-terminal lg:col-span-6"
               style={{
                 display: "flex",
                 justifyContent: "space-between",

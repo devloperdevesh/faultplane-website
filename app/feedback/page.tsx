@@ -30,7 +30,7 @@ export default function Feedback() {
             className="feedback-card"
             href="https://github.com/devloperdevesh/FaultPlane/issues"
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
           >
             <span>01</span>
             <h2>Report a problem</h2>
@@ -42,7 +42,7 @@ export default function Feedback() {
             className="feedback-card"
             href="https://github.com/devloperdevesh/FaultPlane/issues"
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
           >
             <span>02</span>
             <h2>Request a capability</h2>

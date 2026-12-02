@@ -2,52 +2,45 @@
 
 import { useState } from "react";
 import { ArrowRight, Check, Copy } from "lucide-react";
+import useCopyFeedback from "./useCopyFeedback";
 
-const endpoint = "http://localhost:9090/v1";
-const integrationComment =
-  "Point to FaultPlane—zero SDK changes, 9.4ms failover active";
+const endpoint = "http://localhost:8080";
 
-const snippets = [
+type Snippet = {
+  id: string;
+  label: string;
+  copy: string;
+  lines: { text: string; changed?: boolean }[];
+};
+
+const snippets: Snippet[] = [
   {
     id: "python",
-    label: "Python (OpenAI / LangChain)",
-    copy: `from openai import OpenAI\n\nclient = OpenAI(\n    api_key="YOUR_API_KEY",\n    base_url="${endpoint}",  # ${integrationComment}\n)`,
+    label: "Python · health",
+    copy: `from urllib.request import urlopen\n\nwith urlopen("${endpoint}/health") as response:\n    print(response.read().decode())`,
     lines: [
-      { text: "from openai import OpenAI" },
+      { text: "from urllib.request import urlopen" },
       { text: "" },
-      { text: "client = OpenAI(" },
-      { text: '    api_key="YOUR_API_KEY",' },
-      {
-        text: `    base_url="${endpoint}",  # ${integrationComment}`,
-        changed: true,
-      },
-      { text: ")" },
+      { text: `with urlopen("${endpoint}/health") as response:` },
+      { text: "    print(response.read().decode())" },
     ],
   },
   {
     id: "typescript",
-    label: "TypeScript (Vercel AI SDK)",
-    copy: `const openai = createOpenAI({\n  apiKey: process.env.OPENAI_API_KEY,\n  baseURL: "${endpoint}", // ${integrationComment}\n});`,
+    label: "TypeScript · metrics",
+    copy: `const response = await fetch("${endpoint}/api/metrics");\nconst metrics = await response.json();\nconsole.log(metrics);`,
     lines: [
-      { text: "const openai = createOpenAI({" },
-      { text: "  apiKey: process.env.OPENAI_API_KEY," },
-      {
-        text: `  baseURL: "${endpoint}", // ${integrationComment}`,
-        changed: true,
-      },
-      { text: "});" },
+      { text: `const response = await fetch("${endpoint}/api/metrics");` },
+      { text: "const metrics = await response.json();" },
+      { text: "console.log(metrics);" },
     ],
   },
   {
     id: "curl",
-    label: "cURL / Environment",
-    copy: `export OPENAI_BASE_URL="${endpoint}" # ${integrationComment}\ncurl "$OPENAI_BASE_URL/chat/completions"`,
+    label: "cURL · health",
+    copy: `curl ${endpoint}/health`,
     lines: [
-      {
-        text: `export OPENAI_BASE_URL="${endpoint}" # ${integrationComment}`,
-        changed: true,
-      },
-      { text: 'curl "$OPENAI_BASE_URL/chat/completions"' },
+      { text: `curl ${endpoint}/health` },
     ],
   },
 ];
@@ -61,26 +54,25 @@ const formatCurrency = (amount: number) =>
 
 export function IntegrationSwitcher() {
   const [activeSnippet, setActiveSnippet] = useState(snippets[0]);
-  const [copyStatus, setCopyStatus] = useState("");
+  const { copied, error, copyToClipboard, clearStatus } = useCopyFeedback();
 
   const copySnippet = async () => {
-    try {
-      await navigator.clipboard.writeText(activeSnippet.copy);
-      setCopyStatus("Snippet copied.");
-    } catch {
-      setCopyStatus("Copy failed. Select and copy the snippet manually.");
-    }
+    await copyToClipboard(
+      activeSnippet.copy,
+      "Copy failed. Select and copy the snippet manually.",
+    );
   };
 
   return (
     <section className="section integration-section scroll-mt-24" id="integration">
-      <div className="container max-w-[1160px] mx-auto px-6">
+      <div className="container w-full max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-10">
         <div className="section-heading">
-          <span className="section-kicker">1-LINE DROP-IN INTEGRATION</span>
-          <h2>Keep your SDK. Change the endpoint.</h2>
+          <span className="section-kicker">LOCAL GATEWAY API</span>
+          <h2>Try a route registered by the Go daemon.</h2>
           <p>
-            Point your existing client at the local session runtime. Your model
-            SDK and agent code stay the same.
+            These examples use the verified local HTTP API. The current public
+            gateway does not register an OpenAI-compatible chat-completions
+            endpoint.
           </p>
         </div>
 
@@ -92,10 +84,12 @@ export function IntegrationSwitcher() {
                   key={snippet.id}
                   type="button"
                   role="tab"
+                  id={`integration-tab-${snippet.id}`}
                   aria-selected={activeSnippet.id === snippet.id}
+                  aria-controls={`integration-panel-${snippet.id}`}
                   onClick={() => {
                     setActiveSnippet(snippet);
-                    setCopyStatus("");
+                    clearStatus();
                   }}
                 >
                   {snippet.label}
@@ -104,19 +98,25 @@ export function IntegrationSwitcher() {
             </div>
             <button
               type="button"
-              className="integration-copy"
+              className={`integration-copy${copied ? " is-copied" : ""}`}
               onClick={copySnippet}
             >
-              {copyStatus === "Snippet copied." ? (
+              {copied ? (
                 <Check size={14} aria-hidden="true" />
               ) : (
                 <Copy size={14} aria-hidden="true" />
               )}
-              {copyStatus === "Snippet copied." ? "Copied" : "Copy Snippet"}
+              {copied ? "✓ Copied" : "Copy Snippet"}
             </button>
           </div>
 
-          <pre className="integration-code" aria-label={activeSnippet.label}>
+          <pre
+            className="integration-code"
+            id={`integration-panel-${activeSnippet.id}`}
+            role="tabpanel"
+            aria-labelledby={`integration-tab-${activeSnippet.id}`}
+            aria-label={activeSnippet.label}
+          >
             <code>
               {activeSnippet.lines.map((line, index) => (
                 <span
@@ -130,9 +130,9 @@ export function IntegrationSwitcher() {
             </code>
           </pre>
           <div className="integration-foot">
-            <span>One endpoint line changes. No SDK migration.</span>
+            <span>Current daemon API example · default port 8080</span>
             <span className="integration-copy-status" aria-live="polite">
-              {copyStatus}
+              {error || (copied ? "Copied to clipboard." : "")}
             </span>
           </div>
         </div>
@@ -148,7 +148,7 @@ export function TokenSavingsCalculator() {
 
   return (
     <section className="section savings-section scroll-mt-24" id="savings-calculator">
-      <div className="container max-w-[1160px] mx-auto px-6">
+      <div className="container w-full max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-10">
         <div className="section-heading">
           <span className="section-kicker">TOKEN &amp; GPU SAVINGS</span>
           <h2>Estimate the cost of lost sessions.</h2>
@@ -200,17 +200,14 @@ export function TokenSavingsCalculator() {
           </div>
 
           <div className="savings-result" aria-live="polite">
-            <span>ANNUAL CAPITAL SAVED WITH FAULTPLANE</span>
+            <span>MODELED ANNUAL LOSS EXPOSURE</span>
             <strong>{formatCurrency(annualSavings)} / yr</strong>
             <small>
               Estimate assumes recovered sessions avoid the listed loss. Actual
               savings vary by workload.
             </small>
-            <a
-              className="button button-dark"
-              href="https://faultplane.vercel.app/login"
-            >
-              Deploy FaultPlane Shield™ <ArrowRight size={15} />
+            <a className="button button-dark" href="/quickstart">
+              Review the quickstart <ArrowRight size={15} />
             </a>
           </div>
         </div>
