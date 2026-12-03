@@ -5,7 +5,7 @@ import FailureLabWorkspace from "../components/FailureLabWorkspace";
 import GuideCards from "../components/GuideCards";
 import BenchmarkExplorer from "../components/BenchmarkExplorer";
 import PolicyGenerator from "../components/PolicyGenerator";
-import CopyCommand, { CopyCommandPill } from "../components/CopyCommand";
+import CopyCommand from "../components/CopyCommand";
 import {
   BenefitsGrid,
   BottomConversionBanner,
@@ -1053,23 +1053,6 @@ export default function Home() {
               </strong>
               .
             </p>
-
-            <div className="hero-actions mt-8 flex flex-wrap items-center gap-3 pt-2">
-              <a
-                className="button fp-primary-cta rounded-full bg-[#1A73E8] hover:bg-[#1557B0] text-white font-semibold px-7 py-3.5 shadow-[0_8px_24px_rgba(26,115,232,0.32)] hover:shadow-[0_12px_32px_rgba(26,115,232,0.44)] hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] inline-flex items-center gap-2.5 w-full justify-center sm:w-auto"
-                href="https://faultplane.vercel.app/signup"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Get Started Free
-                <ArrowRight size={16} />
-              </a>
-
-              <CopyCommandPill
-                className="hero-command-pill"
-                command="go run ./cmd/daemon"
-              />
-            </div>
 
           </motion.div>
 
