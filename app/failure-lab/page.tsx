@@ -12,6 +12,7 @@ import SiteNav from "@/components/SiteNav";
 import Footer from "@/components/Footer";
 import InnerPageCTA from "@/components/InnerPageCTA";
 import CopyCommand from "@/components/CopyCommand";
+import EditorialPageHero from "@/components/EditorialPageHero";
 
 const events = [
   {
@@ -73,27 +74,24 @@ export default function FailureLabPage() {
   return (
     <>
       <SiteNav />
-      <main className="editorial-page">
-      <section className="inner-hero scroll-mt-24">
-        <div className="container narrow page-hero-header">
-          <span className="section-label page-hero-eyebrow">FAILURE LAB</span>
-
-          <h1>
-            Watch the runtime
-            <br />
+      <main className="w-full max-w-[100vw] overflow-x-clip editorial-page">
+      <EditorialPageHero
+        eyebrow="FAILURE LAB"
+        title={
+          <>
+            Watch the runtime{" "}
             <span className="editorial-accent editorial-accent-green">
               respond to change.
             </span>
-          </h1>
+          </>
+        }
+        description="Trigger an illustrative infrastructure condition and follow the browser-rendered timeline from signal detection through checkpoint and worker handoff."
+        visual="network"
+        primaryAction={{ href: "#failure-simulator", label: "Run the simulation" }}
+        secondaryAction={{ href: "/architecture", label: "Review architecture" }}
+      />
 
-          <p>
-            Trigger an infrastructure condition and follow the runtime from
-            signal to recovery.
-          </p>
-        </div>
-      </section>
-
-      <section className="section scroll-mt-24">
+      <section className="section scroll-mt-24" id="failure-simulator">
         <div className="container lab-shell">
           <div className="lab-top">
             <div>

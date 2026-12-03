@@ -136,7 +136,7 @@ export default function CopyCommand({
           {copied ? "✓ Copied" : "Copy"}
         </button>
       </div>
-      <pre>
+      <pre className="w-full max-w-full min-w-0 overflow-x-auto text-xs sm:text-sm">
         <code>{renderHighlightedCode(command)}</code>
       </pre>
       <p className="docs-copy-feedback" aria-live="polite">

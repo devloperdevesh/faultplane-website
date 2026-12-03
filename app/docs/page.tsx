@@ -4,6 +4,7 @@ import SiteNav from "@/components/SiteNav";
 import Footer from "@/components/Footer";
 import CopyCommand from "@/components/CopyCommand";
 import InnerPageCTA from "@/components/InnerPageCTA";
+import EditorialPageHero from "@/components/EditorialPageHero";
 
 export const metadata: Metadata = {
   title: "Documentation & API Reference",
@@ -46,7 +47,7 @@ function RouteTable({
   rows: readonly (readonly [string, string])[];
 }) {
   return (
-    <div className="docs-api-table-wrap">
+    <div className="docs-api-table-wrap w-full max-w-full overflow-x-auto -mx-1 px-1">
       <table className="docs-api-table">
         <thead>
           <tr>
@@ -73,26 +74,22 @@ export default function DocsPage() {
   return (
     <>
       <SiteNav />
-      <main className="docs-page docs-reference-page editorial-page">
-        <section className="docs-hero page-hero-header">
-          <span className="docs-eyebrow page-hero-eyebrow">
-            FAULTPLANE / DOCUMENTATION
-          </span>
-          <h1>
-            Documentation &amp;{" "}
-            <span className="editorial-accent editorial-accent-red">
-              API Reference
-            </span>
-          </h1>
-          <p>
-            Start the Go daemon, inspect its registered HTTP routes, and use
-            the architecture and engineering guides to validate a deployment.
-          </p>
-          <div className="docs-hero-actions">
-            <Link href="/quickstart">Open the quickstart →</Link>
-            <Link href="/architecture">Review architecture →</Link>
-          </div>
-        </section>
+      <main className="w-full max-w-[100vw] overflow-x-clip docs-page docs-reference-page editorial-page">
+        <EditorialPageHero
+          eyebrow="FAULTPLANE / DOCUMENTATION"
+          title={
+            <>
+              Documentation &amp;{" "}
+              <span className="editorial-accent editorial-accent-red">
+                API Reference
+              </span>
+            </>
+          }
+          description="Start the Go daemon, inspect its registered HTTP routes, and use the architecture and engineering guides to validate a deployment."
+          visual="network"
+          primaryAction={{ href: "/quickstart", label: "Open the quickstart" }}
+          secondaryAction={{ href: "/architecture", label: "Review architecture" }}
+        />
 
         <section className="docs-section">
           <div className="docs-section-heading">

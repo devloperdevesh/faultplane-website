@@ -68,39 +68,51 @@ const loopSteps = [
 const faqEntries = [
   {
     number: "01",
-    question: "How is FaultPlane different from standard API gateways like LiteLLM or Nginx?",
+    question: "How is FaultPlane different from LiteLLM, Nginx, or Temporal?",
     answer:
-      "Standard gateways retry at the HTTP request boundary, which can restart a long-running agent stream. FaultPlane is designed to checkpoint acknowledged stream offsets at the Linux socket layer and coordinate a standby-worker handoff. For compatible routes, integration is a base-URL change rather than an SDK rewrite.",
+      "Gateways such as LiteLLM and Nginx operate at the request boundary; workflow engines such as Temporal coordinate application workflows and usually require application-level integration. FaultPlane is a Go session runtime focused on Linux transport signals and stream-offset tracking. For supported proxy routes, integration can use a base-URL change instead of a workflow-SDK rewrite.",
   },
   {
     number: "02",
-    question: "How does FaultPlane scale across large multi-GPU clusters?",
+    question: "Does FaultPlane work with serverless GPUs or hosted model APIs without kernel access?",
     answer:
-      "Each connection uses an independent lock-free Go ring buffer without shared global locks. FaultPlane Shield™ applies packet-admission filtering at the NIC with Linux eBPF/XDP. This design supports horizontal scaling across multi-node GPU fleets.",
+      "The Go runtime can run in userspace without root privileges. eBPF/XDP protection requires a compatible Linux host with the required capabilities. A hosted or serverless model endpoint can be used only when its traffic can be routed through a FaultPlane endpoint; provider-specific routing and recovery must be validated for the deployment.",
   },
   {
     number: "03",
-    question: "Are in-flight tokens lost during worker recovery?",
+    question: "Can eBPF/XDP programs cause a Linux kernel panic?",
     answer:
-      "For supported streaming protocols, FaultPlane tracks acknowledged SSE frames and tool-call byte offsets in memory. Recovery resumes from the last confirmed offset, preserving completed steps and avoiding replay of acknowledged work.",
+      "The Linux eBPF verifier checks programs before loading, including control flow and memory-access constraints. That safety check reduces risk, but it is not a blanket guarantee against every kernel, driver, or hardware failure; validate Shield on the supported kernel configurations you plan to run.",
   },
   {
     number: "04",
-    question: "What powers FaultPlane Shield™?",
+    question: "What prevents FaultPlane from becoming a single point of failure?",
     answer:
-      "FaultPlane Shield™ is our commercial Rust and Linux eBPF/XDP engine. It enforces kernel-level flood protection, deterministic load shedding, and configurable $/hr runaway-token spend caps.",
+      "The public deployment guidance does not define active-active replicas with shared checkpoint state or a universal fail-open guarantee. Treat proxy-node availability as part of your deployment architecture: use your orchestrator and health checks, then test node-loss and upstream-failure behavior before production.",
   },
   {
     number: "05",
-    question: "Does FaultPlane add latency to healthy requests?",
+    question: "How are external tool calls and side effects handled?",
     answer:
-      "Healthy-path streams use a lightweight transport pass-through while FaultPlane monitors socket signals such as EPOLLRDHUP and TCP_INFO. Health observation stays at the transport boundary without application-level SDK hooks.",
+      "FaultPlane can track acknowledged stream progress, but that does not make external tool execution exactly-once. Add application-level idempotency keys or deduplication and reconcile side effects before retrying a tool call; the runtime does not promise to inject Idempotency-Key headers automatically.",
   },
   {
     number: "06",
-    question: "Can FaultPlane run inside our private VPC?",
+    question: "How does FaultPlane scale across large multi-GPU clusters?",
     answer:
-      "Yes. Deploy the Apache-2.0 Go runtime on Linux hosts, Docker, or Kubernetes; Shield™ runs on supported Linux deployments. Your team controls model-provider routes and key handling inside the VPC, while the hosted control plane stays outside the model-traffic path.",
+      "The runtime uses per-connection Go ring buffers without a shared global mutex, while Shield can apply packet filtering through XDP on supported Linux hosts. Practical capacity depends on buffer sizing, CPU, memory, network conditions, and workload; benchmark the target cluster and treat the ring buffer as runtime state, not a distributed durable workflow database.",
+  },
+  {
+    number: "07",
+    question: "Why won't cloud providers or model APIs replace this?",
+    answer:
+      "A provider can manage requests to its own service, but continuity across providers or between a hosted API and a self-hosted model needs routing and session state outside any one provider. Spot GPU capacity is also interruptible by design, so recovery behavior should be validated in the workload's deployment environment.",
+  },
+  {
+    number: "08",
+    question: "What is open source and what is commercial?",
+    answer:
+      "The Go session runtime is Apache-2.0 and can be self-hosted. Commercial FaultPlane Shield™ adds supported-deployment eBPF/XDP protections, fleet controls, configurable spend limits, and hosted Control Plane features; confirm the exact capabilities and support in the selected plan.",
   },
 ] as const;
 
@@ -287,7 +299,7 @@ function WorkerHandoffDiagram({ isActive }: { isActive: boolean }) {
         </div>
       </div>
       <svg
-        className="stage-handoff-arrow"
+        className="stage-handoff-arrow w-full max-w-full h-auto"
         aria-hidden="true"
         width="100%"
         height="34"
@@ -509,7 +521,7 @@ function LiveControlPlaneWidget() {
         {activeTab === "topology" && (
           <>
             <div className="fp-console-topology grid grid-cols-1 lg:grid-cols-12">
-              <svg className="fp-console-network" aria-hidden="true" viewBox="0 0 1000 100" preserveAspectRatio="none">
+              <svg className="fp-console-network w-full max-w-full h-auto" aria-hidden="true" viewBox="0 0 1000 100" preserveAspectRatio="none">
                 <path className={`fp-console-network-route${faultInjected ? " is-fault" : ""}`} d="M165 50H500" />
                 <path className={`fp-console-network-route${faultInjected ? " is-recovery" : ""}`} d="M500 50H835" />
                 {!reducedMotion && (
@@ -566,7 +578,7 @@ function LiveControlPlaneWidget() {
                   <span>ILLUSTRATIVE DATA</span>
                 </div>
                 <svg
-                  className="fp-console-chart"
+                  className="fp-console-chart w-full max-w-full h-auto"
                   viewBox="0 0 720 120"
                   role="img"
                   aria-label="Illustrative stream offset and traffic trace shown as a simulated preview"
@@ -601,26 +613,28 @@ function LiveControlPlaneWidget() {
 
         {activeTab === "checkpoints" && (
           <div className="fp-console-checkpoints">
-            <table className="fp-checkpoint-table">
-              <thead>
-                <tr>
-                  <th scope="col">AGENT SESSION</th>
-                  <th scope="col">CHECKPOINT OFFSET</th>
-                  <th scope="col">STREAM STATE</th>
-                </tr>
-              </thead>
-              <tbody>
-                {checkpointSessions.map((session, index) => (
-                  <tr key={session.name}>
-                    <td>{session.name}</td>
-                    <td className="fp-offset" aria-live="polite">
-                      {offsets[index].toLocaleString("en-US")} B
-                    </td>
-                    <td><span className="fp-lost-pill">OFFSET TRACKED</span></td>
+            <div className="w-full max-w-full overflow-x-auto -mx-1 px-1">
+              <table className="fp-checkpoint-table">
+                <thead>
+                  <tr>
+                    <th scope="col">AGENT SESSION</th>
+                    <th scope="col">CHECKPOINT OFFSET</th>
+                    <th scope="col">STREAM STATE</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {checkpointSessions.map((session, index) => (
+                    <tr key={session.name}>
+                      <td>{session.name}</td>
+                      <td className="fp-offset" aria-live="polite">
+                        {offsets[index].toLocaleString("en-US")} B
+                      </td>
+                      <td><span className="fp-lost-pill">OFFSET TRACKED</span></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         )}
 
@@ -687,7 +701,7 @@ const marketPositions = [
     tone: "green",
     title: "FaultPlane",
     summary:
-      "A Go session runtime with an optional Rust eBPF/XDP protection layer for supported deployments. The public daemon provides local management and telemetry routes; the architecture centers on OS-boundary state and recovery coordination.",
+      "OS-boundary Go session runtime with optional Rust + Linux eBPF/XDP kernel protection. Checkpoints live stream offsets in a lock-free ring buffer and hot-swaps failed workers with 0 lines of SDK code changed.",
     href: "/architecture",
     link: "Explore the architecture",
     featured: true,
@@ -701,7 +715,7 @@ function PositioningCard({
 }) {
   const card = (
     <article
-      className={`blue-ocean-card${position.featured ? " blue-ocean-card-featured" : ""}`}
+      className={`blue-ocean-card h-full flex flex-col justify-between${position.featured ? " blue-ocean-card-featured" : ""}`}
     >
       <div className="blue-ocean-card-topline">
         <span className="blue-ocean-category">{position.category}</span>
@@ -713,7 +727,7 @@ function PositioningCard({
       <h3>{position.title}</h3>
       <p>{position.summary}</p>
       <Link
-        className="blue-ocean-link relative z-20 cursor-pointer"
+        className="blue-ocean-link relative z-20 cursor-pointer inline-flex items-center gap-1.5 text-sm font-semibold text-[#1A73E8] transition-transform hover:translate-x-0.5"
         href={position.href}
       >
         {position.link} <ArrowRight size={15} aria-hidden="true" />
@@ -744,6 +758,7 @@ function PositioningDiagram({
   return (
     <div className={`blue-ocean-diagram blue-ocean-diagram-${type}`}>
       <svg
+        className="w-full max-w-full h-auto"
         viewBox="0 0 480 96"
         role="img"
         aria-label={labels[type]}
@@ -991,7 +1006,7 @@ export default function Home() {
   }, [runtimeSequencePlaying]);
 
   return (
-    <main className="homepage-main pb-24">
+    <main className="w-full max-w-[100vw] overflow-x-clip homepage-main pb-24">
       <SiteNav />
 
       <section className="hero scroll-mt-24">
@@ -1004,12 +1019,26 @@ export default function Home() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55 }}
           >
-            <div className="eyebrow">
+            <div className="hero-brand-lockup group">
+              <span className="hero-brand-emblem p-1.5 rounded-2xl bg-white border border-zinc-200/90 shadow-[0_6px_20px_rgba(26,115,232,0.14)] transition-transform duration-300 group-hover:scale-105">
+                <Image
+                  src="/icon.png"
+                  alt=""
+                  width={32}
+                  height={32}
+                  className="h-8 w-8 rounded-xl object-cover"
+                />
+              </span>
+              <span className="font-bold tracking-[-0.035em]">FaultPlane</span>
+            </div>
+
+            <div className="eyebrow hero-eyebrow-pill">
+              <span className="eyebrow-dot" aria-hidden="true" />
               AUTONOMOUS AGENT CONTINUITY · SUB-KERNEL RUNTIME
             </div>
 
               <h1 className="break-words text-3xl leading-[1.08] tracking-[-0.035em] text-zinc-950 sm:text-4xl lg:text-[46px]">
-                Keep AI agents <span className="hero-highlight-alive">alive</span> when underlying servers <span className="hero-highlight-fail">fail</span>.
+                Keep AI agents <span className="hero-value-gradient">alive</span> when underlying servers <span className="hero-value-gradient">fail</span>.
             </h1>
 
             <p className="hero-sub text-[17px] text-zinc-600 leading-[1.6] mt-5 max-w-lg">
@@ -1021,7 +1050,7 @@ export default function Home() {
 
             <div className="hero-actions mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
               <a
-                className="button fp-primary-cta transition-buttery w-full justify-center rounded-full bg-[#1A73E8] px-7 py-3.5 font-semibold text-white shadow-[0_6px_20px_rgba(26,115,232,0.28)] hover:bg-[#1557B0] sm:w-auto"
+                className="button fp-primary-cta rounded-full bg-[#1A73E8] hover:bg-[#1557B0] text-white font-semibold px-7 py-3.5 shadow-[0_8px_24px_rgba(26,115,232,0.32)] hover:shadow-[0_12px_32px_rgba(26,115,232,0.44)] hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] inline-flex items-center gap-2.5 w-full justify-center sm:w-auto"
                 href="https://faultplane.vercel.app/signup"
                 target="_blank"
                 rel="noopener noreferrer"
@@ -1031,11 +1060,13 @@ export default function Home() {
               </a>
 
               <Link
-                className="button button-light w-full justify-center rounded-full border border-zinc-200/90 bg-white/90 px-7 py-3.5 shadow-sm backdrop-blur transition-all sm:w-auto"
+                className="button button-light hero-quickstart-cta rounded-full bg-white border border-zinc-200/90 hover:border-zinc-400 hover:bg-zinc-50 text-zinc-900 font-semibold pl-2.5 pr-6 py-2 shadow-2xs hover:-translate-y-0.5 transition-all duration-300 inline-flex items-center gap-2.5 w-full justify-center sm:w-auto"
                 href="/quickstart"
               >
+                <span className="hero-terminal-badge" aria-hidden="true">
+                  <code>&gt;_</code>
+                </span>
                 Quickstart CLI
-                <Terminal size={16} />
               </Link>
               <CopyCommandPill
                 className="hero-command-pill"
@@ -1085,14 +1116,52 @@ export default function Home() {
                       aria-pressed={!heroFailure}
                       onClick={() => setHeroFailure(false)}
                     >
-                      Normal Stream
+                      {!heroFailure && (
+                        <motion.span
+                          layoutId="hero-mode-indicator"
+                          className="hero-mode-indicator"
+                          transition={
+                            prefersReducedMotion
+                              ? { duration: 0 }
+                              : {
+                                  type: "spring",
+                                  stiffness: 440,
+                                  damping: 34,
+                                }
+                          }
+                        />
+                      )}
+                      <span className="hero-mode-label">
+                        <span className="hero-mode-dot" aria-hidden="true">
+                          ●
+                        </span>
+                        Normal Stream
+                      </span>
                     </button>
                     <button
                       type="button"
                       aria-pressed={heroFailure}
                       onClick={() => setHeroFailure(true)}
                     >
-                      Inject Worker-01 SIGKILL
+                      {heroFailure && (
+                        <motion.span
+                          layoutId="hero-mode-indicator"
+                          className="hero-mode-indicator"
+                          transition={
+                            prefersReducedMotion
+                              ? { duration: 0 }
+                              : {
+                                  type: "spring",
+                                  stiffness: 440,
+                                  damping: 34,
+                                }
+                          }
+                        />
+                      )}
+                      <span className="hero-mode-label">
+                        <Zap size={13} aria-hidden="true" />
+                        Inject Worker-01 Crash
+                      </span>
                     </button>
                   </div>
                   <span>Illustrative browser simulation · no live worker action</span>
@@ -1136,7 +1205,7 @@ export default function Home() {
                   }
                 >
                   <svg
-                    className="hero-routing-svg"
+                    className="hero-routing-svg w-full max-w-full h-auto"
                     aria-hidden="true"
                     viewBox="0 0 360 128"
                   >
@@ -1166,6 +1235,21 @@ export default function Home() {
                   </svg>
                   <span className="hero-routing-label">
                     {heroFailure ? "SIMULATED PACKET HANDOFF · WORKER-02" : "ILLUSTRATIVE PACKET FLOW · WORKER-01"}
+                  </span>
+                </div>
+
+                <div
+                  className={`hero-live-progress${heroFailure ? " is-failed-over" : ""}`}
+                  aria-hidden="true"
+                >
+                  <span className="hero-live-progress-track">
+                    <i className="hero-live-progress-fill is-short" />
+                  </span>
+                  <span className="hero-live-progress-track">
+                    <i className="hero-live-progress-fill is-medium" />
+                  </span>
+                  <span className="hero-live-progress-track">
+                    <i className="hero-live-progress-fill is-long" />
                   </span>
                 </div>
 
@@ -1510,7 +1594,7 @@ export default function Home() {
             </p>
           </div>
 
-          <div className="comparison-table-scroll w-full overflow-x-auto rounded-2xl border border-zinc-200" style={{ marginTop: "32px" }}>
+          <div className="comparison-table-scroll w-full max-w-full overflow-x-auto -mx-1 px-1 rounded-2xl border border-zinc-200" style={{ marginTop: "32px" }}>
             <table
               className="comparison-table w-full min-w-[640px]"
               aria-label="Comparison of standard gateways, workflow SDKs, and FaultPlane"
@@ -1625,7 +1709,7 @@ export default function Home() {
               aria-label="Kernel checkpoint stages"
             >
               <svg
-                className="why-flow-beam"
+                className="why-flow-beam w-full max-w-full h-auto"
                 aria-hidden="true"
                 viewBox="0 0 1000 100"
                 preserveAspectRatio="none"
@@ -1800,7 +1884,7 @@ export default function Home() {
                 <span>Open Stream · Port 443</span>
               </div>
 
-              <svg className="reference-topology-beam" aria-hidden="true" width="100%" height="42" viewBox="0 0 400 42" preserveAspectRatio="none">
+              <svg className="reference-topology-beam w-full max-w-full h-auto" aria-hidden="true" width="100%" height="42" viewBox="0 0 400 42" preserveAspectRatio="none">
                 <path d="M200 0v42" />
                 <circle cx="200" cy="0" r="3">
                   <animate attributeName="cy" values="0;42" dur="1.7s" repeatCount="indefinite" />
@@ -1827,7 +1911,7 @@ export default function Home() {
                 </span>
               </div>
 
-              <svg className="reference-topology-split" aria-hidden="true" width="100%" height="60" viewBox="0 0 400 60" preserveAspectRatio="none">
+              <svg className="reference-topology-split w-full max-w-full h-auto" aria-hidden="true" width="100%" height="60" viewBox="0 0 400 60" preserveAspectRatio="none">
                 <path className="reference-topology-branch-primary" d="M200 0v14H95v46" />
                 <path className="reference-topology-branch-standby" d="M200 0v14h105v46" />
                 <circle className="reference-topology-handoff-dot" cx="0" cy="0" r="3">
@@ -2095,16 +2179,36 @@ go run ./cmd/daemon`}
 
       <section className="section section-muted scroll-mt-24" id="teams">
         <div className="container w-full max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-10 teams-grid items-stretch">
-          <div className="section-heading">
-            <span className="section-kicker">FOR TEAMS</span>
+          <div className="section-heading teams-editorial-card flex flex-col justify-between p-8 sm:p-10 rounded-3xl bg-white border border-zinc-200/90 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_12px_36px_rgba(15,23,42,0.05)]">
+            <div>
+              <span className="section-kicker">FOR TEAMS</span>
 
-            <h2>Build resilience into the runtime.</h2>
+              <h2>Build resilience into the runtime.</h2>
 
-            <p>
-              For teams operating long-running workloads, FaultPlane provides
-              a foundation for explicit resilience policies, runtime
-              enforcement, and operational visibility.
-            </p>
+              <p>
+                For teams operating long-running workloads, FaultPlane provides
+                a foundation for explicit resilience policies, runtime
+                enforcement, and operational visibility.
+              </p>
+            </div>
+
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <Link
+                className="rounded-full bg-[#1A73E8] hover:bg-[#1557B0] text-white text-sm font-semibold px-6 py-2.5 shadow-[0_4px_14px_rgba(26,115,232,0.28)] hover:-translate-y-0.5 transition-all"
+                href="https://faultplane.vercel.app/signup"
+              >
+                Get Started Free →
+              </Link>
+              <Link
+                className="rounded-full bg-zinc-50 hover:bg-zinc-100 border border-zinc-200/90 text-zinc-900 text-sm font-semibold px-4 py-2 transition-all flex items-center gap-2"
+                href="/quickstart"
+              >
+                <span className="teams-quickstart-icon" aria-hidden="true">
+                  <Terminal size={13} />
+                </span>
+                Quickstart CLI
+              </Link>
+            </div>
           </div>
 
           <div className="teams-capability-panel">
@@ -2121,24 +2225,27 @@ go run ./cmd/daemon`}
               role="img"
               aria-label="Illustrative runtime sequence: observe infrastructure signals, apply a resilience policy, and coordinate recovery."
             >
-              <span>
+              <span className="teams-capability-stage is-blue">
+                <i aria-hidden="true" />
                 <Activity size={14} aria-hidden="true" />
                 SIGNAL
               </span>
               <i aria-hidden="true" />
-              <span>
+              <span className="teams-capability-stage is-amber">
+                <i aria-hidden="true" />
                 <Layers3 size={14} aria-hidden="true" />
                 POLICY
               </span>
               <i aria-hidden="true" />
-              <span>
+              <span className="teams-capability-stage is-green">
+                <i aria-hidden="true" />
                 <Check size={14} aria-hidden="true" />
                 RECOVERY
               </span>
             </div>
 
             <div className="teams-capability-grid">
-              <article className="teams-capability-card">
+              <article className="teams-capability-card cursor-pointer">
                 <span className="teams-capability-icon is-blue">
                   <Shield size={17} aria-hidden="true" />
                 </span>
@@ -2146,7 +2253,7 @@ go run ./cmd/daemon`}
                 <strong>Runtime resilience policies</strong>
                 <small>Define responses for supported failure signals.</small>
               </article>
-              <article className="teams-capability-card">
+              <article className="teams-capability-card cursor-pointer">
                 <span className="teams-capability-icon is-red">
                   <Activity size={17} aria-hidden="true" />
                 </span>
@@ -2154,7 +2261,7 @@ go run ./cmd/daemon`}
                 <strong>Infrastructure signal handling</strong>
                 <small>Connect host and transport events to runtime behavior.</small>
               </article>
-              <article className="teams-capability-card">
+              <article className="teams-capability-card cursor-pointer">
                 <span className="teams-capability-icon is-green">
                   <Network size={17} aria-hidden="true" />
                 </span>
@@ -2162,7 +2269,7 @@ go run ./cmd/daemon`}
                 <strong>Recovery and enforcement controls</strong>
                 <small>Coordinate checkpoint and standby workflows.</small>
               </article>
-              <article className="teams-capability-card">
+              <article className="teams-capability-card cursor-pointer">
                 <span className="teams-capability-icon is-amber">
                   <Zap size={17} aria-hidden="true" />
                 </span>
@@ -2172,7 +2279,7 @@ go run ./cmd/daemon`}
               </article>
             </div>
 
-            <Link className="teams-capability-cta" href="/commercial">
+            <Link className="teams-capability-cta" href="/architecture">
               Explore team capabilities
               <ArrowRight size={15} aria-hidden="true" />
             </Link>

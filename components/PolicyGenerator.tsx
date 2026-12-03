@@ -99,7 +99,7 @@ policy:
               {copiedLabel}
             </button>
           </div>
-          <pre>
+          <pre className="w-full max-w-full min-w-0 overflow-x-auto text-xs sm:text-sm">
             <code>{renderHighlightedCode(policy)}</code>
           </pre>
           <p aria-live="polite">{error || (copied ? "Policy copied." : "")}</p>

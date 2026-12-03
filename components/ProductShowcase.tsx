@@ -48,7 +48,7 @@ function SessionFlowDiagram({ dark = false }: { dark?: boolean }) {
   return (
     <svg
       aria-hidden="true"
-      className="product-flow-diagram"
+      className="product-flow-diagram w-full max-w-full h-auto"
       fill="none"
       viewBox="0 0 620 250"
     >
@@ -97,7 +97,7 @@ function ShieldFlowDiagram() {
   return (
     <svg
       aria-hidden="true"
-      className="product-flow-diagram"
+      className="product-flow-diagram w-full max-w-full h-auto"
       fill="none"
       viewBox="0 0 620 250"
     >

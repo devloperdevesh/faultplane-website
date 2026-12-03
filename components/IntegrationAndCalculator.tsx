@@ -120,7 +120,7 @@ export function IntegrationSwitcher() {
           </div>
 
           <pre
-            className="integration-code"
+            className="integration-code w-full max-w-full min-w-0 overflow-x-auto text-xs sm:text-sm"
             id={`integration-panel-${activeSnippet.id}`}
             role="tabpanel"
             aria-labelledby={`integration-tab-${activeSnippet.id}`}

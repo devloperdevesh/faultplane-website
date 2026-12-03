@@ -2,6 +2,7 @@ import Link from "next/link";
 import Footer from "@/components/Footer";
 import SiteNav from "@/components/SiteNav";
 import InnerPageCTA from "@/components/InnerPageCTA";
+import EditorialPageHero from "@/components/EditorialPageHero";
 
 export type LegalSection = {
   heading: string;
@@ -23,19 +24,28 @@ export default function LegalDocument({
   return (
     <>
       <SiteNav />
-      <main className="legal-page editorial-page">
+      <main className="w-full max-w-[100vw] overflow-x-clip legal-page editorial-page">
+        <EditorialPageHero
+          eyebrow="FAULTPLANE · LEGAL & TRUST"
+          title={
+            <>
+              <span className="editorial-accent editorial-accent-blue">
+                FaultPlane
+              </span>{" "}
+              {title}
+            </>
+          }
+          description={intro}
+          visual="legal"
+          meta={
+            <span className="legal-document-date">
+              Effective December 2, 2026 · Last updated December 2, 2026
+            </span>
+          }
+          primaryAction={{ href: "/architecture", label: "Explore architecture" }}
+          secondaryAction={{ href: "/docs", label: "Read the documentation" }}
+        />
         <article className="legal-document">
-          <span className="docs-eyebrow">FAULTPLANE · LEGAL &amp; TRUST</span>
-          <h1>
-            <span className="editorial-accent editorial-accent-blue">
-              FaultPlane
-            </span>{" "}
-            {title}
-          </h1>
-          <p className="legal-document-date">
-            Effective December 2, 2026 · Last updated December 2, 2026
-          </p>
-          <p className="legal-document-intro">{intro}</p>
           {sections.map((section) => (
             <section className="legal-document-section" key={section.heading}>
               <h2>{section.heading}</h2>

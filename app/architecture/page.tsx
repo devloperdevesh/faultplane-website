@@ -3,6 +3,7 @@ import SiteNav from "@/components/SiteNav";
 import InnerPageCTA from "@/components/InnerPageCTA";
 import CopyCommand from "@/components/CopyCommand";
 import Footer from "@/components/Footer";
+import EditorialPageHero from "@/components/EditorialPageHero";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/architecture" },
@@ -46,21 +47,22 @@ export default function Architecture() {
     <>
       <SiteNav />
 
-      <main className="inner-page editorial-page">
-        <section className="inner-hero page-hero-header container max-w-6xl mx-auto px-6 scroll-mt-24">
-          <div className="section-label page-hero-eyebrow">HOW IT WORKS</div>
-          <h1>
-            <span className="editorial-accent editorial-accent-blue">
-              Stateful session
-            </span>{" "}
-            continuity for AI agents.
-          </h1>
-          <p>
-            FaultPlane checkpoints live agent memory at the OS socket layer,
-            then resumes the session on a healthy GPU without restarting the
-            agent or changing application code.
-          </p>
-        </section>
+      <main className="w-full max-w-[100vw] overflow-x-clip inner-page editorial-page">
+        <EditorialPageHero
+          eyebrow="HOW IT WORKS"
+          title={
+            <>
+              <span className="editorial-accent editorial-accent-blue">
+                Stateful session
+              </span>{" "}
+              continuity for AI agents.
+            </>
+          }
+          description="Explore how transport signals, stream-state tracking, deployment policy, and recovery work together. Validate recovery against your own provider and workload."
+          visual="architecture"
+          primaryAction={{ href: "/quickstart", label: "Run the quickstart" }}
+          secondaryAction={{ href: "/docs", label: "Read the API reference" }}
+        />
 
         <section className="architecture-system container max-w-6xl mx-auto px-6 scroll-mt-24">
           <div className="system-line" />

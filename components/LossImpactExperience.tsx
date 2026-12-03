@@ -172,6 +172,7 @@ export function PricingRoadmap() {
         "eBPF/XDP kernel-level overload & flood protection",
         "Runaway agent token-cap guard ($/hr limits)",
         "Hosted Control Plane & live checkpoint HUD",
+        "Self-Serve Fleet Console + Priority Slack/Email Support",
       ],
       cta: "Deploy Shield™ Pro",
       href: "https://faultplane.vercel.app/signup?plan=shield-pro",
@@ -180,14 +181,14 @@ export function PricingRoadmap() {
     {
       label: "DEDICATED",
       title: "Enterprise Dedicated",
-      price: "Custom ACV",
+      price: "Custom / $2,500+ mo",
       description:
         "Dedicated kernel-tuned infrastructure for high-scale AI labs and multi-region GPU clusters.",
       features: [
         "Multi-region GPU cluster continuity",
         "Custom eBPF/XDP policies & air-gapped VPC",
         "Audit and access-control options defined per deployment",
-        "Engineering support scope set in the order",
+        "Direct Systems Engineer Support & Custom SLA",
       ],
       cta: "Book Enterprise Pilot",
       href: "mailto:deveshchauhan00001@gmail.com?subject=FaultPlane%20Enterprise%20Pilot",

@@ -65,7 +65,7 @@ export default function QuickstartDock() {
   return (
     <aside
       ref={dockRef}
-      className={`quickstart-dock fixed hidden md:flex bottom-5 right-5 z-40${isObscuringContent ? " is-obscured" : ""}`}
+      className={`quickstart-dock fixed hidden md:flex bottom-5 left-1/2 -translate-x-1/2 z-40 rounded-full bg-zinc-950/90 backdrop-blur-md border border-zinc-800 px-4 py-2 shadow-2xl items-center gap-3${isObscuringContent ? " is-obscured" : ""}`}
       aria-label="Quickstart shortcuts"
       aria-hidden={isObscuringContent}
     >
@@ -88,7 +88,7 @@ export default function QuickstartDock() {
         target="_blank"
         rel="noopener noreferrer"
       >
-        Start Free
+        Start Free →
       </a>
       <span className="sr-only" aria-live="polite">
         {error || (copied ? "Command copied." : "")}

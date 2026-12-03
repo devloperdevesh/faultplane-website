@@ -4,6 +4,7 @@ import SiteNav from "@/components/SiteNav";
 import Footer from "@/components/Footer";
 import CopyCommand from "@/components/CopyCommand";
 import EndpointTabs from "@/components/EndpointTabs";
+import EditorialPageHero from "@/components/EditorialPageHero";
 
 export const metadata: Metadata = {
   title: "FaultPlane Documentation | Quickstart",
@@ -17,23 +18,23 @@ export default function Quickstart() {
     <>
       <SiteNav />
 
-      <main className="docs-page editorial-page">
-        <section className="docs-hero page-hero-header scroll-mt-24">
-          <span className="docs-eyebrow page-hero-eyebrow">
-            FAULTPLANE DOCS / QUICKSTART
-          </span>
-          <h1>
-            Build, run, and inspect{" "}
-            <span className="editorial-accent editorial-accent-blue">
-              FaultPlane
-            </span>
-            .
-          </h1>
-          <p>
-            Start the Go daemon, verify its registered local API routes, and
-            run the checkpoint demonstration.
-          </p>
-        </section>
+      <main className="w-full max-w-[100vw] overflow-x-clip docs-page editorial-page">
+        <EditorialPageHero
+          eyebrow="FAULTPLANE DOCS / QUICKSTART"
+          title={
+            <>
+              Build, run, and inspect{" "}
+              <span className="editorial-accent editorial-accent-blue">
+                FaultPlane
+              </span>
+              .
+            </>
+          }
+          description="Start the Go daemon, verify its registered local API routes, and run the checkpoint demonstration."
+          visual="quickstart"
+          primaryAction={{ href: "#send-first-stream", label: "Run the quickstart" }}
+          secondaryAction={{ href: "/docs", label: "API reference" }}
+        />
 
         <section className="docs-section docs-first-stream scroll-mt-24" id="send-first-stream">
           <div className="docs-section-heading">

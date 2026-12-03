@@ -193,7 +193,7 @@ export default function RootLayout({
         />
       </head>
 
-      <body className="antialiased selection:bg-blue-100 selection:text-blue-900">
+      <body className="w-full max-w-[100vw] overflow-x-hidden antialiased selection:bg-blue-100 selection:text-blue-900">
         {children}
       </body>
     </html>

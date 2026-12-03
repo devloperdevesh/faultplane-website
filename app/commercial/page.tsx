@@ -4,6 +4,7 @@ import Footer from "@/components/Footer";
 import SiteNav from "@/components/SiteNav";
 import InnerPageCTA from "@/components/InnerPageCTA";
 import CopyCommand from "@/components/CopyCommand";
+import EditorialPageHero from "@/components/EditorialPageHero";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/commercial" },
@@ -27,7 +28,7 @@ const tiers = [
   },
   {
     name: "FaultPlane Shield™ Pro",
-    price: "$299 / mo + usage",
+    price: "$299/mo + $29/node",
     description:
       "Full production continuity powered by our proprietary Rust & Linux eBPF/XDP kernel engine.",
     bullets: [
@@ -35,6 +36,7 @@ const tiers = [
       "eBPF/XDP kernel-level overload & flood protection",
       "Runaway agent token-cap guard ($/hr limits)",
       "Hosted Control Plane & live checkpoint HUD",
+      "Self-Serve Fleet Console + Priority Slack/Email Support",
     ],
     action: "Deploy Shield™ Pro",
     href: "https://faultplane.vercel.app/signup?plan=shield-pro",
@@ -42,14 +44,14 @@ const tiers = [
   },
   {
     name: "Enterprise Dedicated",
-    price: "Custom Annual Contract",
+    price: "Custom / $2,500+ mo",
     description:
       "Dedicated kernel-tuned infrastructure for high-scale AI labs and multi-region GPU clusters.",
     bullets: [
       "Multi-region GPU cluster continuity",
       "Custom eBPF/XDP policies & air-gapped VPC",
       "Audit and access-control options defined per deployment",
-      "Engineering support scope set in the order",
+      "Direct Systems Engineer Support & Custom SLA",
     ],
     action: "Book Architecture Call",
     href: "mailto:deveshchauhan00001@gmail.com?subject=FaultPlane%20Enterprise%20Pilot",
@@ -61,27 +63,25 @@ export default function CommercialPage() {
   return (
     <>
       <SiteNav />
-      <main className="editorial-page">
-        <section className="inner-hero page-hero-header container scroll-mt-24">
-          <span className="section-label page-hero-eyebrow">
-            COMMERCIAL AI RUNTIME
-          </span>
-          <h1>
-            Keep{" "}
-            <span className="editorial-accent editorial-accent-yellow">
-              long-running AI sessions
-            </span>{" "}
-            intact.
-          </h1>
-          <p>
-            Review the current Go daemon APIs and deployment requirements
-            before directing production model traffic through FaultPlane.
-            Recovery and provider integration must be validated for each
-            workload and commercial order.
-          </p>
-        </section>
+      <main className="w-full max-w-[100vw] overflow-x-clip editorial-page">
+        <EditorialPageHero
+          eyebrow="COMMERCIAL AI RUNTIME"
+          title={
+            <>
+              Keep{" "}
+              <span className="editorial-accent editorial-accent-yellow">
+                long-running AI sessions
+              </span>{" "}
+              intact.
+            </>
+          }
+          description="Compare self-hosted and commercial options for session continuity, fleet controls, and supported Linux protection."
+          visual="shield"
+          primaryAction={{ href: "#deployment-options", label: "Compare plans" }}
+          secondaryAction={{ href: "/architecture", label: "Review architecture" }}
+        />
 
-        <section className="section pricing-roadmap scroll-mt-24">
+        <section className="section pricing-roadmap scroll-mt-24" id="deployment-options">
           <div className="container">
             <div className="section-heading">
               <span className="section-kicker">DEPLOYMENT OPTIONS</span>

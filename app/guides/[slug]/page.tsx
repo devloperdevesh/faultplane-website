@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import Footer from "@/components/Footer";
 import SiteNav from "@/components/SiteNav";
 import CopyCommand from "@/components/CopyCommand";
+import EditorialPageHero from "@/components/EditorialPageHero";
 import { engineeringGuides } from "../guides";
 
 function highlightGuideTerms(text: string) {
@@ -94,31 +95,30 @@ export default async function GuidePage({ params }: GuidePageProps) {
   return (
     <>
       <SiteNav />
-      <main className="guide-article-page editorial-page">
+      <main className="w-full max-w-[100vw] overflow-x-clip guide-article-page editorial-page">
         <article className="guide-article">
           <Link className="guide-back-link" href="/">
             ← Back to FaultPlane
           </Link>
-          <Link className="guide-directory-link" href="/guides">
-            All engineering guides
-          </Link>
-          <header className="page-hero-header guide-article-header">
-            <span className="page-hero-eyebrow">
-              ENGINEERING GUIDE · {guide.category}
-            </span>
-            <div className="guide-article-meta">
-              <span>{guide.readingTime}</span>
-              <span>Devesh Chauhan · Founder, FaultPlane</span>
-            </div>
-            <h1>
-              {renderGuideTitle(
-                guide.title,
-                guide.titleAccent,
-                guide.titleAccentTone,
-              )}
-            </h1>
-            <p className="guide-article-summary">{guide.summary}</p>
-          </header>
+          <EditorialPageHero
+            inset
+            eyebrow={`ENGINEERING GUIDE · ${guide.category}`}
+            title={renderGuideTitle(
+              guide.title,
+              guide.titleAccent,
+              guide.titleAccentTone,
+            )}
+            description={guide.summary}
+            visual="guides"
+            meta={
+              <>
+                <span>{guide.readingTime}</span>
+                <span>Devesh Chauhan · Founder, FaultPlane</span>
+              </>
+            }
+            primaryAction={{ href: "/quickstart", label: "Try the runtime" }}
+            secondaryAction={{ href: "/guides", label: "All engineering guides" }}
+          />
           <div className="guide-article-layout">
             <nav className="guide-table-of-contents" aria-label="Table of contents">
               <strong>ON THIS PAGE</strong>
