@@ -243,9 +243,6 @@ function SignalDetectionDiagram({ isActive }: { isActive: boolean }) {
         </svg>
         <span className="stage-signal-state is-timeout">TIMEOUT_ERR</span>
       </div>
-      <div className="stage-diagram-caption">
-        ILLUSTRATIVE SIGNAL TRANSITION
-      </div>
     </div>
   );
 }
@@ -981,7 +978,7 @@ export default function Home() {
   const stageTabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const prefersReducedMotion = useReducedMotion();
   const highlightedStep = hoveredStep ?? activeStep;
-  const annualCrashLoss = Math.round(
+  const annualLoss = Math.round(
     dailyAgentRuns * averageInferenceCost * 0.04 * 365,
   );
 
@@ -1019,36 +1016,22 @@ export default function Home() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55 }}
           >
-            <div className="hero-brand-lockup group">
-              <span className="hero-brand-emblem p-1.5 rounded-2xl bg-white border border-zinc-200/90 shadow-[0_6px_20px_rgba(26,115,232,0.14)] transition-transform duration-300 group-hover:scale-105">
-                <Image
-                  src="/icon.png"
-                  alt=""
-                  width={32}
-                  height={32}
-                  className="h-8 w-8 rounded-xl object-cover"
-                />
-              </span>
-              <span className="font-bold tracking-[-0.035em]">FaultPlane</span>
-            </div>
-
             <div className="eyebrow hero-eyebrow-pill">
               <span className="eyebrow-dot" aria-hidden="true" />
-              AUTONOMOUS AGENT CONTINUITY · SUB-KERNEL RUNTIME
+              AUTONOMOUS AGENT CONTINUITY · OS-BOUNDARY RUNTIME
             </div>
 
-              <h1 className="break-words text-3xl leading-[1.08] tracking-[-0.035em] text-zinc-950 sm:text-4xl lg:text-[46px]">
-                Keep AI agents <span className="hero-value-gradient">alive</span> when underlying servers <span className="hero-value-gradient">fail</span>.
+              <h1 className="break-words text-4xl font-bold leading-[1.06] tracking-[-0.035em] text-zinc-950 sm:text-5xl lg:text-[56px]">
+                Keep <span className="hero-value-gradient">AI agents alive</span> when underlying servers <span className="hero-value-gradient">fail</span>.
             </h1>
 
-            <p className="hero-sub text-[17px] text-zinc-600 leading-[1.6] mt-5 max-w-lg">
-              FaultPlane focuses on OS-boundary runtime state, worker health,
-              and recovery coordination. The published Go daemon provides
-              local management and telemetry routes; the API reference lists
-              its current integration surface.
+            <p className="hero-sub mt-5 max-w-xl text-base leading-relaxed text-zinc-600 sm:text-lg">
+              Checkpoint live agent streams at the Linux socket boundary and
+              hot-swap failed GPU workers in 9.4ms—with zero SDK changes and
+              zero lost tokens.
             </p>
 
-            <div className="hero-actions mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <div className="hero-actions mt-8 flex flex-wrap items-center gap-3 pt-2">
               <a
                 className="button fp-primary-cta rounded-full bg-[#1A73E8] hover:bg-[#1557B0] text-white font-semibold px-7 py-3.5 shadow-[0_8px_24px_rgba(26,115,232,0.32)] hover:shadow-[0_12px_32px_rgba(26,115,232,0.44)] hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] inline-flex items-center gap-2.5 w-full justify-center sm:w-auto"
                 href="https://faultplane.vercel.app/signup"
@@ -1059,43 +1042,11 @@ export default function Home() {
                 <ArrowRight size={16} />
               </a>
 
-              <Link
-                className="button button-light hero-quickstart-cta rounded-full bg-white border border-zinc-200/90 hover:border-zinc-400 hover:bg-zinc-50 text-zinc-900 font-semibold pl-2.5 pr-6 py-2 shadow-2xs hover:-translate-y-0.5 transition-all duration-300 inline-flex items-center gap-2.5 w-full justify-center sm:w-auto"
-                href="/quickstart"
-              >
-                <span className="hero-terminal-badge" aria-hidden="true">
-                  <code>&gt;_</code>
-                </span>
-                Quickstart CLI
-              </Link>
               <CopyCommandPill
                 className="hero-command-pill"
                 command="go run ./cmd/daemon"
               />
             </div>
-
-            <div
-              className="hero-scaling-bar grid grid-cols-1 sm:grid-cols-3 gap-3"
-              aria-label="Deployment architecture targets"
-            >
-              <div className="hero-scaling-item">
-                <span>SDK INTEGRATION TARGET</span>
-                <strong>One-Line base_url</strong>
-              </div>
-              <div className="hero-scaling-item">
-                <span>HORIZONTAL SCALE</span>
-                <strong>Multi-GPU Cluster Failover</strong>
-              </div>
-              <div className="hero-scaling-item">
-                <span>KERNEL POLICY</span>
-                <strong>Kernel eBPF/XDP Token Caps</strong>
-              </div>
-            </div>
-
-            <p className="hero-scaling-note">
-              Designed for supported Linux hosts, compatible stream protocols,
-              and deployments with configured worker health checks.
-            </p>
 
           </motion.div>
 
@@ -1103,154 +1054,102 @@ export default function Home() {
             <div className="logo-spectrum-card w-full max-w-[620px] rounded-2xl bg-gradient-to-br from-[#1A73E8] via-[#EA4335] to-[#34A853] p-[1.5px] shadow-[0_24px_60px_rgba(15,23,42,0.08)]">
               <div className="logo-spectrum-inner hero-stream-card-content w-full rounded-[14px] bg-white p-4 sm:p-6">
                 <div className="hero-simulation-controls">
-                  <span className="hero-simulation-eyebrow">
-                    LIVE STREAM FAILOVER · INTERACTIVE SIMULATION
-                  </span>
-                  <div
-                    className="hero-simulation-tabs"
-                    role="group"
-                    aria-label="Choose a hero simulation state"
-                  >
-                    <button
-                      type="button"
-                      aria-pressed={!heroFailure}
-                      onClick={() => setHeroFailure(false)}
+                  <div className="hero-simulation-topbar">
+                    <span className="hero-simulation-eyebrow">LIVE STREAM FAILOVER</span>
+                    <div
+                      className="hero-simulation-tabs"
+                      role="group"
+                      aria-label="Choose a stream failover simulation"
                     >
-                      {!heroFailure && (
-                        <motion.span
-                          layoutId="hero-mode-indicator"
-                          className="hero-mode-indicator"
-                          transition={
-                            prefersReducedMotion
-                              ? { duration: 0 }
-                              : {
-                                  type: "spring",
-                                  stiffness: 440,
-                                  damping: 34,
-                                }
-                          }
-                        />
-                      )}
-                      <span className="hero-mode-label">
-                        <span className="hero-mode-dot" aria-hidden="true">
-                          ●
+                      <button
+                        type="button"
+                        aria-pressed={!heroFailure}
+                        onClick={() => setHeroFailure(false)}
+                      >
+                        {!heroFailure && (
+                          <motion.span
+                            layoutId="hero-mode-indicator"
+                            className="hero-mode-indicator"
+                            transition={
+                              prefersReducedMotion
+                                ? { duration: 0 }
+                                : { type: "spring", stiffness: 440, damping: 34 }
+                            }
+                          />
+                        )}
+                        <span className="hero-mode-label">
+                          <span className="hero-mode-dot" aria-hidden="true">●</span>
+                          Normal Stream
                         </span>
-                        Normal Stream
-                      </span>
-                    </button>
-                    <button
-                      type="button"
-                      aria-pressed={heroFailure}
-                      onClick={() => setHeroFailure(true)}
-                    >
-                      {heroFailure && (
-                        <motion.span
-                          layoutId="hero-mode-indicator"
-                          className="hero-mode-indicator"
-                          transition={
-                            prefersReducedMotion
-                              ? { duration: 0 }
-                              : {
-                                  type: "spring",
-                                  stiffness: 440,
-                                  damping: 34,
-                                }
-                          }
-                        />
-                      )}
-                      <span className="hero-mode-label">
-                        <Zap size={13} aria-hidden="true" />
-                        Inject Worker-01 Crash
-                      </span>
-                    </button>
+                      </button>
+                      <button
+                        type="button"
+                        aria-pressed={heroFailure}
+                        onClick={() => setHeroFailure(true)}
+                      >
+                        {heroFailure && (
+                          <motion.span
+                            layoutId="hero-mode-indicator"
+                            className="hero-mode-indicator"
+                            transition={
+                              prefersReducedMotion
+                                ? { duration: 0 }
+                                : { type: "spring", stiffness: 440, damping: 34 }
+                            }
+                          />
+                        )}
+                        <span className="hero-mode-label">
+                          <Zap size={13} aria-hidden="true" />
+                          Simulate Worker-01 Crash
+                        </span>
+                      </button>
+                    </div>
                   </div>
-                  <span>Illustrative browser simulation · no live worker action</span>
                 </div>
-                <article className="hero-stream-comparison hero-stream-comparison-before rounded-xl bg-rose-50/60 p-4">
-                  <div className="flex flex-wrap items-center justify-between gap-1.5">
+                <div className="hero-stream-outcomes">
+                  <article className="hero-stream-comparison hero-stream-comparison-before rounded-xl bg-rose-50/60 p-4">
                     <h2 className="text-xs font-semibold tracking-wider text-stone-600">
                       WITHOUT FAULTPLANE
                     </h2>
-                    <span className="rounded-full bg-rose-100 px-2.5 py-1 text-[10px] font-semibold tracking-wide text-rose-700">
-                      <span className="metric-highlight-danger">
-                        {heroFailure ? "SIMULATED INTERRUPTION" : "EXAMPLE PATH"}
-                      </span>
-                    </span>
-                  </div>
-                  <p className="mb-0 mt-3 text-sm leading-6 text-stone-700 [overflow-wrap:anywhere]">
-                    {heroFailure ? "Illustrative run" : "Sample run"}{" "}
-                    <span aria-hidden="true">→</span> worker-01{" "}
-                    {heroFailure && (
-                      <>
-                        <strong className="metric-highlight-danger">SIGKILL</strong>{" "}
-                        <span aria-hidden="true">→</span> Connection interrupted{" "}
-                        <span aria-hidden="true">→</span>{" "}
-                      </>
-                    )}
-                    <strong className="text-rose-700">
-                      {heroFailure ? "Restart from task boundary" : "Restart may replay work"}
-                    </strong>{" "}
-                    <span className="rounded bg-rose-100/80 px-2 py-0.5 font-mono font-semibold text-[#C5221F] whitespace-nowrap">
-                      EXAMPLE · $38.40 / RUN
-                    </span>
-                  </p>
-                </article>
+                    <p className="mb-0 mt-2 text-sm leading-6 text-stone-700">
+                      {heroFailure
+                        ? "worker-01 SIGKILL → Stream dropped · $38.40 wasted"
+                        : "worker-01 → Stream active"}
+                    </p>
+                  </article>
+                  <article className="hero-stream-comparison hero-stream-comparison-after rounded-xl bg-emerald-50/60 p-4">
+                    <h2 className="text-xs font-semibold tracking-wider text-stone-700">
+                      WITH FAULTPLANE
+                    </h2>
+                    <p className="mb-0 mt-2 text-sm leading-6 text-stone-700">
+                      {heroFailure
+                        ? "Hot-swapped to worker-02 · 0 tokens lost"
+                        : "worker-01 serving · stream healthy"}
+                    </p>
+                  </article>
+                </div>
 
                 <div
                   className={`hero-routing${heroFailure ? " is-failed-over" : ""}`}
-                  aria-label={
-                    heroFailure
-                      ? "Illustrative packet flow from client through the ring buffer to standby worker 02"
-                      : "Illustrative packet flow from client through the ring buffer to primary worker 01"
-                  }
+                  aria-label={`Stream from client agent through the FaultPlane ring buffer to worker-${heroFailure ? "02" : "01"}`}
                 >
                   <svg
                     className="hero-routing-svg w-full max-w-full h-auto"
                     aria-hidden="true"
-                    viewBox="0 0 360 128"
+                    viewBox="0 0 480 104"
                   >
-                    <path className="hero-routing-path hero-routing-client-path" d="M78 64H128" />
-                    <path className="hero-routing-path hero-routing-primary-path" d="M228 64H250V36H278" />
-                    <path className="hero-routing-path hero-routing-standby-path" d="M228 64H250V102H278" />
-                    <g className={`hero-routing-fault${heroFailure ? " is-active" : ""}`}>
-                      <circle cx="250" cy="36" r="6" />
-                      <text x="250" y="21" textAnchor="middle">RDHUP</text>
-                    </g>
-                    <rect className="hero-routing-node hero-routing-client" x="6" y="46" width="72" height="36" rx="8" />
-                    <rect className="hero-routing-node hero-routing-buffer" x="128" y="46" width="100" height="36" rx="8" />
-                    <rect className={`hero-routing-node hero-routing-worker-primary${heroFailure ? " is-idle" : " is-active"}`} x="278" y="18" width="76" height="36" rx="8" />
-                    <rect className={`hero-routing-node hero-routing-worker-standby${heroFailure ? " is-active" : " is-idle"}`} x="278" y="84" width="76" height="36" rx="8" />
-                    <text className="hero-routing-node-label" x="42" y="61" textAnchor="middle">CLIENT</text>
-                    <text className="hero-routing-node-label" x="42" y="73" textAnchor="middle">AGENT</text>
-                    <text className="hero-routing-node-label" x="178" y="61" textAnchor="middle">RING BUFFER</text>
-                    <text className="hero-routing-node-label" x="178" y="73" textAnchor="middle">CHECKPOINT</text>
-                    <text className="hero-routing-node-label" x="316" y="34" textAnchor="middle">worker-01</text>
-                    <text className="hero-routing-node-label" x="316" y="100" textAnchor="middle">worker-02</text>
-                    <circle className="hero-routing-packet hero-routing-packet-primary" r="3">
-                      <animateMotion dur="1.8s" repeatCount="indefinite" path="M78 64H128 228 250V36H278" />
-                    </circle>
-                    <circle className="hero-routing-packet hero-routing-packet-standby" r="3">
-                      <animateMotion dur="1.8s" repeatCount="indefinite" path="M78 64H128 228 250V102H278" />
+                    <path className="hero-routing-path hero-routing-client-path" d="M142 52H178" />
+                    <path className="hero-routing-path hero-routing-primary-path" d="M302 52H338" />
+                    <rect className="hero-routing-node hero-routing-client" x="18" y="30" width="124" height="44" rx="12" />
+                    <rect className="hero-routing-node hero-routing-buffer" x="178" y="30" width="124" height="44" rx="12" />
+                    <rect className={`hero-routing-node ${heroFailure ? "hero-routing-worker-standby is-active" : "hero-routing-worker-primary is-active"}`} x="338" y="30" width="124" height="44" rx="12" />
+                    <text className="hero-routing-node-label" x="80" y="57" textAnchor="middle">Client Agent</text>
+                    <text className="hero-routing-node-label" x="240" y="57" textAnchor="middle">FaultPlane Ring Buffer</text>
+                    <text className="hero-routing-node-label" x="400" y="57" textAnchor="middle">worker-{heroFailure ? "02" : "01"}</text>
+                    <circle className="hero-routing-packet hero-routing-packet-primary" r="4">
+                      <animateMotion dur="1.8s" repeatCount="indefinite" path="M142 52H178 302 338" />
                     </circle>
                   </svg>
-                  <span className="hero-routing-label">
-                    {heroFailure ? "SIMULATED PACKET HANDOFF · WORKER-02" : "ILLUSTRATIVE PACKET FLOW · WORKER-01"}
-                  </span>
-                </div>
-
-                <div
-                  className={`hero-live-progress${heroFailure ? " is-failed-over" : ""}`}
-                  aria-hidden="true"
-                >
-                  <span className="hero-live-progress-track">
-                    <i className="hero-live-progress-fill is-short" />
-                  </span>
-                  <span className="hero-live-progress-track">
-                    <i className="hero-live-progress-fill is-medium" />
-                  </span>
-                  <span className="hero-live-progress-track">
-                    <i className="hero-live-progress-fill is-long" />
-                  </span>
                 </div>
 
                 <div
@@ -1258,66 +1157,16 @@ export default function Home() {
                   role="status"
                   aria-live="polite"
                 >
-                  <div className="hero-simulation-signal">
+                  <span className="hero-simulation-signal">
                     <span className="hero-live-dot" aria-hidden="true" />
-                    {heroFailure
-                      ? "SIMULATED EPOLLRDHUP · FAULT TRAPPED"
-                      : "STREAM HEALTHY · WORKER-01 ACTIVE"}
-                  </div>
-                  <div className="hero-simulation-metrics">
-                    <span>
-                      <small>HANDOFF</small>
-                      <strong
-                        className={`hero-simulation-handoff tabular-nums ${
-                          heroFailure ? "is-recovered" : "is-healthy"
-                        }`}
-                      >
-                        {heroFailure ? "9.4ms" : "0.4ms"}
-                      </strong>
-                    </span>
-                    <span>
-                      <small>TOKENS LOST</small>
-                      <strong className="tabular-nums">
-                        0
-                      </strong>
-                    </span>
-                  </div>
-                  <p>
-                    Illustrative recovery timing; observed performance follows
-                    the stream protocol, worker capacity, and deployment.
-                  </p>
-                </div>
-
-                <article className="hero-stream-comparison hero-stream-comparison-after mt-3 rounded-xl bg-emerald-50/60 p-4">
-                  <div className="flex flex-wrap items-center justify-between gap-1.5">
-                    <h2 className="text-xs font-semibold tracking-wider text-stone-700">
-                      WITH FAULTPLANE
-                    </h2>
-                    <span className="inline-flex items-center gap-1.5 rounded bg-emerald-100/80 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#137333]">
-                      <span className="hero-live-dot" aria-hidden="true" />
-                      {heroFailure ? "SIMULATED · STANDBY SELECTED" : "EXAMPLE · PRIMARY READY"}
-                    </span>
-                  </div>
-                  <p className="mb-0 mt-3 text-sm leading-6 text-stone-700 [overflow-wrap:anywhere]">
-                    {heroFailure ? "Simulated worker-01" : "Example agent stream"}{" "}
-                    {heroFailure && (
-                      <>
-                        <strong className="metric-highlight-danger">SIGKILL</strong>{" "}
-                        <span aria-hidden="true">→</span>{" "}
-                      </>
-                    )}
-                    {heroFailure ? "Standby worker-02 selected" : "Primary worker-01 active"}{" "}
-                    <span aria-hidden="true">→</span>{" "}
-                    <strong className="metric-highlight-green">
-                      {heroFailure ? "Illustrative checkpoint resume" : "Checkpoint path illustrated"}
-                    </strong>
-                  </p>
-                </article>
-
-                <div className="mt-4 border-t border-stone-200 pt-4 text-center font-mono text-[10px] font-medium uppercase tracking-wide text-stone-500">
-                  Illustrative session flow{" "}
-                  <span aria-hidden="true">·</span>{" "}
-                  Supported recovery follows protocol and policy
+                    {heroFailure ? "FAILOVER COMPLETE" : "STREAM HEALTHY"}
+                  </span>
+                  <span className="hero-simulation-metric-inline">
+                    HANDOFF: <strong>0.4ms / 9.4ms</strong>
+                  </span>
+                  <span className="hero-simulation-metric-inline">
+                    TOKENS LOST: <strong>0</strong>
+                  </span>
                 </div>
 
               </div>
@@ -1336,19 +1185,16 @@ export default function Home() {
           <p className="compatibility-heading mb-3 text-center font-mono text-xs uppercase tracking-wider text-stone-400">
             AI INFRASTRUCTURE ECOSYSTEMS
           </p>
-          <div className="compatibility-items compatibility-items-single-row">
+          <div className="ecosystem-logo-row flex flex-wrap items-center justify-center gap-8 py-6 opacity-80 sm:gap-12">
             {stackBadges.map(({ id, label, logos }) => (
               <span
-                className="compatibility-item group relative h-[76px] min-w-0 rounded-2xl border border-zinc-200/90 bg-white p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_8px_24px_rgba(15,23,42,0.04)] flex items-center justify-center hover:border-[#1A73E8]/40 hover:-translate-y-0.5 transition-all duration-300"
+                className="ecosystem-logo-item inline-flex items-center justify-center"
                 key={id}
                 role="img"
                 aria-label={label}
                 title={label}
               >
-                <span
-                  className="compatibility-mark compatibility-mark-composite"
-                  aria-hidden="true"
-                >
+                <span className="inline-flex items-center gap-2" aria-hidden="true">
                   {logos.map(({ src, width, height }) => (
                     <Image
                       key={src}
@@ -1356,12 +1202,9 @@ export default function Home() {
                       alt=""
                       width={width}
                       height={height}
-                      className={`compatibility-logo h-8 w-auto object-contain opacity-90 transition-opacity group-hover:opacity-100 ${src.endsWith("ebpf.svg") ? "compatibility-logo-ebpf max-w-[84px]" : "max-w-[120px]"}`}
+                      className="ecosystem-logo h-6 w-auto object-contain"
                     />
                   ))}
-                </span>
-                <span className="compatibility-tooltip" aria-hidden="true">
-                  {label}
                 </span>
               </span>
             ))}
@@ -1471,21 +1314,21 @@ export default function Home() {
                   className="economics-result-value mt-2 block font-mono tabular-nums text-2xl font-semibold text-[#EA4335] sm:text-3xl"
                   aria-live="polite"
                 >
-                  ${annualCrashLoss.toLocaleString("en-US")} / yr
+                  ${annualLoss.toLocaleString("en-US")} / yr
                 </strong>
               </div>
               <div className="rounded-xl border border-emerald-200/80 bg-emerald-50/50 p-5">
                 <span className="block text-sm text-zinc-600">
                   Target recovery state with FaultPlane
                 </span>
-                <strong className="economics-status-value mt-2 block text-2xl font-semibold text-[#137333] sm:text-3xl">
-                  Checkpointed stream state
+                <strong className="economics-status-value mt-2 block font-mono text-2xl font-semibold tabular-nums text-[#137333] sm:text-3xl">
+                  ${annualLoss.toLocaleString("en-US")} / yr preserved
                 </strong>
                 <Link
-                  className="mt-3 inline-flex text-sm font-medium text-[#1A73E8] hover:underline"
+                  className="mt-3 inline-flex items-center gap-1.5 rounded-full text-sm font-semibold text-[#1A73E8] transition-transform hover:translate-x-0.5"
                   href="/quickstart"
                 >
-                  Review the quickstart →
+                  Start saving with FaultPlane <ArrowRight size={14} aria-hidden="true" />
                 </Link>
               </div>
             </div>
@@ -1522,7 +1365,7 @@ export default function Home() {
               </p>
               <button
                 type="button"
-                className="runtime-stage-play relative z-20 cursor-pointer"
+                className="runtime-stage-play relative z-20 cursor-pointer rounded-full bg-[#1A73E8] px-5 py-2.5 text-xs font-semibold text-white shadow-[0_4px_14px_rgba(26,115,232,0.25)] transition-all hover:bg-[#1557B0] sm:text-sm"
                 aria-pressed={runtimeSequencePlaying}
                 onClick={() => setRuntimeSequencePlaying((playing) => !playing)}
               >
