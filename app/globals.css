@@ -24825,8 +24825,8 @@ main.legal-page.editorial-page {
   line-height: 1;
 }
 
-.site-nav .wordmark > svg,
-.site-nav .wordmark .logo-mark-badge > svg {
+.site-nav .wordmark > img,
+.site-nav .wordmark .logo-mark-badge > img {
   display: block;
   width: 28px;
   height: 28px;
