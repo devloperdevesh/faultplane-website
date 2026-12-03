@@ -133,7 +133,7 @@ export default async function GuidePage({ params }: GuidePageProps) {
               <div
                 className="guide-flow-diagram"
                 role="img"
-                aria-label="Illustrative sequence from failure signal to checkpoint review and deployment validation"
+                aria-label="Sequence from failure signal to checkpoint review and deployment validation"
               >
                 <span>Failure signal</span>
                 <i aria-hidden="true">→</i>

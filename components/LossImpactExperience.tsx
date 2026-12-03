@@ -97,7 +97,7 @@ export function LossImpactExperience() {
             <h2>See the resilience control loop.</h2>
             <p>
               An interactive walkthrough of FaultPlane&apos;s recovery concepts.
-              Scenario values are illustrative; observed performance follows
+              Scenario values are modeled examples; actual outcomes depend on
               your workload and deployment.
             </p>
           </div>

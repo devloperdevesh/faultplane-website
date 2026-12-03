@@ -142,7 +142,7 @@ export default function DocsPage() {
           <Link href="/failure-lab">
             <span className="docs-eyebrow">SIMULATION</span>
             <strong>Browser Failure Lab</strong>
-            <span>Explore the illustrative recovery sequence.</span>
+            <span>Explore the recovery sequence.</span>
           </Link>
           <Link href="/guides">
             <span className="docs-eyebrow">ENGINEERING</span>

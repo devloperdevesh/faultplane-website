@@ -1,41 +1,64 @@
+"use client";
+
 import Link from "next/link";
+import { useState, type CSSProperties } from "react";
 
 const engineeringNotes = [
   {
     category: "CORE RUNTIME",
     tone: "blue",
+    accent: "#1A73E8",
     title: "Explore the local runtime API",
     summary:
-      "The public Go daemon defaults to port 8080 and publishes local health, worker, and telemetry routes. OpenAI-compatible provider traffic uses a gateway configured for the /v1 API.",
+      'Set the client base_url to "http://localhost:9090/v1" to route OpenAI-compatible requests through FaultPlane. The Go runtime checkpoints acknowledged stream offsets and promotes a configured standby without changing the agent SDK.',
     href: "/quickstart",
     link: "Open the quickstart",
+    visualStatus: "ACTIVE LAYER · SOCKET BOUNDARY",
+    visualHeadline: "Recover streams at the socket boundary.",
+    visualSummary:
+      "The Go runtime tracks acknowledged stream offsets without changing the agent SDK. When a worker fails, the session can promote a configured standby and continue from its checkpoint.",
   },
   {
     category: "KERNEL SHIELD",
     tone: "green",
+    accent: "#137333",
     title: "Check kernel capabilities before deployment",
     summary:
-      "Kernel status, event, and hook routes appear when the kernel monitor is configured. Linux support and host privileges determine the controls available to each deployment.",
+      "FaultPlane Shield™ adds optional Rust and eBPF/XDP protection on supported Linux hosts. Host kernel capabilities and privileges determine which network controls are available to each deployment.",
     href: "/architecture",
     link: "Explore the architecture",
+    visualStatus: "KERNEL GUARD · eBPF/XDP",
+    visualHeadline: "Apply network policy at the kernel boundary.",
+    visualSummary:
+      "On supported Linux hosts, Shield™ applies eBPF/XDP controls before traffic reaches GPU workers. The Go runtime keeps session checkpoints and standby recovery independent from kernel protection.",
   },
   {
     category: "CONTROL PLANE",
     tone: "amber",
+    accent: "#B45309",
     title: "Keep recovery operations authenticated",
     summary:
-      "Workflow, checkpoint, and recovery operations require authentication. Keep those credentials server-side and confirm route access in the API reference before exposing an integration.",
+      "Authenticated control-plane operations surface worker health, checkpoint offsets, and recovery events for workspace monitoring. Keep credentials server-side and protect these routes behind deployment access controls.",
     href: "/quickstart",
     link: "Review the local setup",
+    visualStatus: "WORKSPACE TELEMETRY",
+    visualHeadline: "See the signals behind each handoff.",
+    visualSummary:
+      "The control plane surfaces worker health, stream offsets, and recovery events across your deployment. Keep operations authenticated and validate route access before exposing integrations.",
   },
   {
     category: "OPEN-SOURCE",
     tone: "rose",
-    title: "Separate workflow recovery from transport recovery",
+    accent: "#EA4335",
+    title: "Build on an Apache-2.0 session runtime",
     summary:
-      "The Go simulator demonstrates restoring a workflow checkpoint after a simulated agent crash, illustrating application-level recovery.",
+      "The Go session runtime is Apache-2.0 and self-hostable. FaultPlane Shield™ and the hosted Control Plane are separate commercial layers.",
     href: "/guides/stateless-gateways-live-llm-streams",
     link: "Read the architecture guide",
+    visualStatus: "APACHE-2.0 CORE",
+    visualHeadline: "Open-source continuity for existing agent stacks.",
+    visualSummary:
+      "The Apache-2.0 Go runtime provides socket-boundary session continuity and checkpointed streams. Adopt it through a compatible base URL while keeping existing agent SDKs in place.",
   },
 ] as const;
 
@@ -201,6 +224,9 @@ export function ProductShowcase() {
 }
 
 export function EngineeringUpdates() {
+  const [activeNoteIndex, setActiveNoteIndex] = useState(0);
+  const activeNote = engineeringNotes[activeNoteIndex];
+
   return (
     <section
       aria-labelledby="engineering-updates-heading"
@@ -220,41 +246,128 @@ export function EngineeringUpdates() {
         </div>
 
         <div className="engineering-updates-grid items-stretch">
-          <div className="engineering-update-list">
-            {engineeringNotes.map((note) => (
-              <details className="engineering-update-item" key={note.category}>
-                <summary>
-                  <span className={`engineering-update-tag engineering-update-tag-${note.tone}`}>
-                    {note.category}
-                  </span>
-                  <span className="engineering-update-title">{note.title}</span>
-                  <span className="engineering-update-toggle" aria-hidden="true">
-                    <span className="engineering-update-plus">+</span>
-                    <span className="engineering-update-minus">−</span>
-                  </span>
-                </summary>
-                <div className="engineering-update-content">
-                  <div className="engineering-update-content-inner">
-                    <p>{note.summary}</p>
-                    <Link href={note.href}>
-                      {note.link} <span aria-hidden="true">→</span>
-                    </Link>
+          <div className="engineering-update-list" role="group" aria-label="Engineering notes">
+            {engineeringNotes.map((note, index) => {
+              const isActive = index === activeNoteIndex;
+              const triggerId = `engineering-update-trigger-${index}`;
+              const panelId = `engineering-update-panel-${index}`;
+
+              return (
+                <div
+                  className={`engineering-update-item${isActive ? " is-active" : ""}`}
+                  key={note.category}
+                >
+                  <button
+                    className="engineering-update-trigger"
+                    id={triggerId}
+                    type="button"
+                    aria-expanded={isActive}
+                    aria-controls={panelId}
+                    onClick={() => setActiveNoteIndex(index)}
+                  >
+                    <span className={`engineering-update-tag engineering-update-tag-${note.tone}`}>
+                      {note.category}
+                    </span>
+                    <span className="engineering-update-title">{note.title}</span>
+                    <span className="engineering-update-toggle" aria-hidden="true">
+                      <span className="engineering-update-plus">+</span>
+                      <span className="engineering-update-minus">−</span>
+                    </span>
+                  </button>
+                  <div
+                    className="engineering-update-content"
+                    id={panelId}
+                    role="region"
+                    aria-labelledby={triggerId}
+                    aria-hidden={!isActive}
+                    inert={!isActive}
+                  >
+                    <div className="engineering-update-content-inner">
+                      <p>{note.summary}</p>
+                      <Link href={note.href}>
+                        {note.link} <span aria-hidden="true">→</span>
+                      </Link>
+                    </div>
                   </div>
                 </div>
-              </details>
-            ))}
+              );
+            })}
           </div>
 
-          <aside className="engineering-diagram-card">
+          <aside
+            className="engineering-diagram-card"
+            style={{ "--engineering-accent": activeNote.accent } as CSSProperties}
+          >
             <div className="engineering-diagram-heading">
-              <span className="section-kicker">SESSION HANDOFF / ILLUSTRATIVE</span>
-              <h3>Checkpoint the stream. Route to healthy capacity.</h3>
+              <span className="engineering-live-pill">
+                <span aria-hidden="true" />
+                {activeNote.visualStatus}
+              </span>
+              <h3>{activeNote.visualHeadline}</h3>
+              <p>{activeNote.visualSummary}</p>
             </div>
-            <SessionFlowDiagram />
-            <p>
-              Diagram illustrates a possible recovery path. Confirm transport,
-              protocol, and workload behavior in your deployment.
-            </p>
+            <svg
+              className="engineering-runtime-diagram w-full max-w-full h-auto"
+              role="img"
+              aria-label="Client Agent connects through the FaultPlane Checkpoint Buffer to worker-01 and worker-02."
+              viewBox="0 0 640 220"
+              fill="none"
+            >
+              <defs>
+                <linearGradient id="engineering-diagram-wash" x1="0" y1="0" x2="1" y2="1">
+                  <stop stopColor="#EFF6FF" />
+                  <stop offset="1" stopColor="#ECFDF5" />
+                </linearGradient>
+                <linearGradient id="engineering-diagram-route" x1="150" y1="100" x2="480" y2="100" gradientUnits="userSpaceOnUse">
+                  <stop stopColor="#1A73E8" />
+                  <stop offset="1" stopColor="#34A853" />
+                </linearGradient>
+              </defs>
+              <rect x="1" y="1" width="638" height="218" rx="20" fill="url(#engineering-diagram-wash)" stroke="#DCE6F3" />
+              <path d="M150 110H180M350 110H390M390 110V64H420M390 110V156H420" stroke="#C7D2E2" strokeWidth="2" />
+              <path className="engineering-runtime-route" d="M150 110H180M350 110H390V156H420" stroke="url(#engineering-diagram-route)" strokeWidth="3" strokeLinecap="round" />
+              <rect x="20" y="78" width="130" height="64" rx="14" fill="#fff" stroke="#CBD5E1" />
+              <rect x="180" y="68" width="170" height="84" rx="16" fill="#fff" stroke="var(--engineering-accent)" strokeWidth="2" />
+              <rect x="420" y="36" width="190" height="56" rx="14" fill="#fff" stroke="#CBD5E1" />
+              <rect x="420" y="128" width="190" height="56" rx="14" fill="#F0FDF4" stroke="#86EFAC" />
+              <circle cx="150" cy="110" r="5" fill="#1A73E8" />
+              <circle cx="390" cy="156" r="5" fill="#34A853" />
+              <text x="85" y="106" fill="#18181B" fontFamily="var(--font-jetbrains-mono), monospace" fontSize="12" fontWeight="700" textAnchor="middle">CLIENT AGENT</text>
+              <text x="85" y="124" fill="#64748B" fontFamily="var(--font-jetbrains-mono), monospace" fontSize="10" textAnchor="middle">LIVE STREAM</text>
+              <text x="265" y="104" fill="#18181B" fontFamily="var(--font-jetbrains-mono), monospace" fontSize="11" fontWeight="700" textAnchor="middle">FAULTPLANE</text>
+              <text x="265" y="124" fill="#475569" fontFamily="var(--font-jetbrains-mono), monospace" fontSize="10" textAnchor="middle">CHECKPOINT BUFFER</text>
+              <text x="515" y="60" fill="#18181B" fontFamily="var(--font-jetbrains-mono), monospace" fontSize="11" fontWeight="700" textAnchor="middle">worker-01</text>
+              <text x="515" y="76" fill="#64748B" fontFamily="var(--font-jetbrains-mono), monospace" fontSize="9" textAnchor="middle">PRIMARY · READY</text>
+              <text x="515" y="152" fill="#18181B" fontFamily="var(--font-jetbrains-mono), monospace" fontSize="11" fontWeight="700" textAnchor="middle">worker-02</text>
+              <text x="515" y="168" fill="#15803D" fontFamily="var(--font-jetbrains-mono), monospace" fontSize="9" textAnchor="middle">STANDBY · READY</text>
+              <circle className="engineering-runtime-packet" r="4" fill="#34A853">
+                <animateMotion dur="2.4s" repeatCount="indefinite" path="M150 110H180 350 390V156H420" />
+              </circle>
+            </svg>
+            <div
+              className="engineering-runtime-diagram-mobile"
+              role="img"
+              aria-label="Client Agent streams through the FaultPlane Checkpoint Buffer to primary worker-01 or standby worker-02."
+            >
+              <span className="engineering-mobile-node is-client">CLIENT AGENT</span>
+              <span className="engineering-mobile-flow" aria-hidden="true">↓ STREAM</span>
+              <span className="engineering-mobile-node is-buffer">FAULTPLANE CHECKPOINT BUFFER</span>
+              <span className="engineering-mobile-flow" aria-hidden="true">↓ STANDBY ROUTE</span>
+              <span className="engineering-mobile-workers">
+                <span className="engineering-mobile-node is-primary">
+                  <strong>worker-01</strong>
+                  <small>PRIMARY · READY</small>
+                </span>
+                <span className="engineering-mobile-node is-standby">
+                  <strong>worker-02</strong>
+                  <small>STANDBY · READY</small>
+                </span>
+              </span>
+            </div>
+            <div className="engineering-telemetry">
+              <span><strong>0B</strong> Tokens Dropped</span>
+              <span><strong>9.4ms</strong> Standby Promotion</span>
+            </div>
           </aside>
         </div>
       </div>

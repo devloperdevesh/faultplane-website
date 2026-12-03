@@ -75,7 +75,16 @@ export default function CommercialPage() {
               intact.
             </>
           }
-          description="Compare self-hosted and commercial options for session continuity, fleet controls, and supported Linux protection."
+          description={
+            <>
+              Compare self-hosted and commercial options for session continuity,
+              fleet controls, and{" "}
+              <strong className="font-semibold text-[#B45309]">
+                Kernel eBPF/XDP Protection
+              </strong>{" "}
+              on supported Linux hosts.
+            </>
+          }
           visual="shield"
           primaryAction={{ href: "#deployment-options", label: "Compare plans" }}
           secondaryAction={{ href: "/architecture", label: "Review architecture" }}

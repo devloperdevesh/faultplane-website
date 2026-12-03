@@ -20,7 +20,7 @@ const events = [
     label: "SIMULATED SIGNAL",
     title: "Upstream failure scenario selected",
     source: "browser/demo",
-    detail: "The page advances an illustrative browser-only failure timeline.",
+    detail: "The page advances a browser-only simulated failure timeline.",
   },
   {
     number: "02",
@@ -85,7 +85,7 @@ export default function FailureLabPage() {
             </span>
           </>
         }
-        description="Trigger an illustrative infrastructure condition and follow the browser-rendered timeline from signal detection through checkpoint and worker handoff."
+        description="Trigger a simulated infrastructure condition and follow the browser-rendered timeline from signal detection through checkpoint and worker handoff."
         visual="network"
         primaryAction={{ href: "#failure-simulator", label: "Run the simulation" }}
         secondaryAction={{ href: "/architecture", label: "Review architecture" }}
@@ -95,7 +95,7 @@ export default function FailureLabPage() {
         <div className="container lab-shell">
           <div className="lab-top">
             <div>
-              <span className="section-label">ILLUSTRATIVE BROWSER SIMULATION</span>
+              <span className="section-label">BROWSER-ONLY SIMULATION</span>
               <h2>Network degradation</h2>
               <p>
                 Follow the browser-rendered network-degradation timeline from

@@ -140,7 +140,7 @@ export default function BenchmarkExplorer() {
             />
           </label>
           <small>
-            The starter values are illustrative. Replace them with measured
+            The starter values are examples. Replace them with measured
             values from your workload.
           </small>
         </div>
@@ -150,7 +150,7 @@ export default function BenchmarkExplorer() {
             <div className="benchmark-chart">
               <div className="benchmark-chart-heading">
                 <span>MODELED WORK TO REPLAY</span>
-                <span>ILLUSTRATIVE</span>
+                <span>SAMPLE MODEL</span>
               </div>
               <div className="benchmark-bar-row">
                 <div className="benchmark-bar-label">

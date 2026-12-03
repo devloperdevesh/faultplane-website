@@ -31,17 +31,23 @@ function GuideCardIllustration({ guide }: { guide: EngineeringGuide }) {
           {isPreemption ? (
             <>
               <stop offset="0" stopColor="#0B1120" />
-              <stop offset="1" stopColor="#173D76" />
+                <stop offset=".42" stopColor="#173D76" />
+                <stop offset=".76" stopColor="#123C36" />
+                <stop offset="1" stopColor="#142844" />
             </>
           ) : isGateway ? (
             <>
-              <stop offset="0" stopColor="#ECFDF5" />
-              <stop offset="1" stopColor="#EEF2FF" />
+                <stop offset="0" stopColor="#EFF6FF" />
+                <stop offset=".38" stopColor="#ECFDF5" />
+                <stop offset=".72" stopColor="#FEFCE8" />
+                <stop offset="1" stopColor="#FFF1F2" />
             </>
           ) : (
             <>
-              <stop offset="0" stopColor="#FFFBEB" />
-              <stop offset="1" stopColor="#FFF1F2" />
+                <stop offset="0" stopColor="#FEFCE8" />
+                <stop offset=".36" stopColor="#FFF1F2" />
+                <stop offset=".7" stopColor="#EFF6FF" />
+                <stop offset="1" stopColor="#ECFDF5" />
             </>
           )}
         </linearGradient>
@@ -60,8 +66,8 @@ function GuideCardIllustration({ guide }: { guide: EngineeringGuide }) {
       {isPreemption && (
         <>
           <rect fill={`url(#${guide.slug}-grid)`} height="300" width="640" />
-          <path d="M80 142H250L320 90H470" stroke="#8EC5FF" strokeWidth="4" />
-          <path d="M250 142V212H470" stroke="#86EFAC" strokeDasharray="9 10" strokeWidth="4" />
+          <path className="guide-art-stream-path" d="M80 142H250L320 90H470" stroke="#8EC5FF" strokeWidth="4" />
+          <path className="guide-art-stream-path" d="M250 142V212H470" stroke="#86EFAC" strokeDasharray="9 10" strokeWidth="4" />
           <rect x="36" y="98" width="92" height="88" rx="20" fill="#15243B" stroke="#3B82F6" strokeWidth="2" />
           <circle cx="82" cy="142" r="13" fill="#34A853" />
           <circle cx="250" cy="142" r="13" fill="#EA4335" />
@@ -77,7 +83,7 @@ function GuideCardIllustration({ guide }: { guide: EngineeringGuide }) {
         <>
           <rect x="38" y="62" width="238" height="176" rx="22" fill="#FFFFFF" stroke="#D8E0EB" strokeWidth="2" />
           <rect x="364" y="62" width="238" height="176" rx="22" fill="#FFFFFF" stroke="#C7D2FE" strokeWidth="2" />
-          <path d="M94 150H190M450 150H550" stroke="#64748B" strokeWidth="4" />
+          <path className="guide-art-stream-path" d="M94 150H190M450 150H550" stroke="#64748B" strokeWidth="4" />
           <rect x="78" y="120" width="68" height="60" rx="14" fill="#E8F0FE" stroke="#1A73E8" strokeWidth="2" />
           <rect x="190" y="120" width="58" height="60" rx="14" fill="#FFF7E0" stroke="#D89B00" strokeWidth="2" />
           <path d="M290 150H344" stroke="#EA4335" strokeDasharray="7 8" strokeWidth="4" />
@@ -91,7 +97,7 @@ function GuideCardIllustration({ guide }: { guide: EngineeringGuide }) {
       )}
       {!isPreemption && !isGateway && (
         <>
-          <path d="M86 150H218M420 150H554" stroke="#B45309" strokeWidth="4" />
+          <path className="guide-art-stream-path" d="M86 150H218M420 150H554" stroke="#B45309" strokeWidth="4" />
           <path d="M100 112L124 150L148 106L172 150L196 115" stroke="#EA4335" strokeLinecap="round" strokeLinejoin="round" strokeWidth="5" />
           <circle cx="100" cy="112" r="8" fill="#EA4335" />
           <circle cx="196" cy="115" r="8" fill="#EA4335" />

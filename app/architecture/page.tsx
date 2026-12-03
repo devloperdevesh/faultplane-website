@@ -130,7 +130,7 @@ export default function Architecture() {
 
         <InnerPageCTA
           title="See the failover sequence."
-          description="Compare the runtime boundaries with the illustrative browser simulation."
+          description="Compare the runtime boundaries with the browser-based simulation."
           additionalLink={{ href: "/failure-lab", label: "Open Failure Lab" }}
         />
       </main>

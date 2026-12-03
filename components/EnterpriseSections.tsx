@@ -169,7 +169,7 @@ export function BottomConversionBanner() {
           <div
             className="bottom-conversion-visual"
             role="img"
-            aria-label="Illustrative architecture: an existing AI agent connects through the FaultPlane Go runtime to a pool of GPU workers."
+            aria-label="Architecture: an existing AI agent connects through the FaultPlane Go runtime to a pool of GPU workers."
           >
             <div className="bottom-conversion-visual-header">
               <span>FAULTPLANE / RUNTIME MAP</span>
@@ -223,7 +223,7 @@ export function BottomConversionBanner() {
                 <Activity size={13} aria-hidden="true" />
                 Runtime signals
               </span>
-              <span>Illustrative · deployment-dependent</span>
+              <span>REFERENCE CONFIGURATION · deployment-dependent</span>
             </div>
           </div>
         </div>
