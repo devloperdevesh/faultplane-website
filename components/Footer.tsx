@@ -30,6 +30,8 @@ const footerSections = [
       { label: "Quickstart CLI", href: "/quickstart" },
       { label: "Documentation", href: "/docs" },
       { label: "Architecture", href: "/architecture" },
+      { label: "Blog", href: "/blog" },
+      { label: "Changelog", href: "/changelog" },
       {
         label: "GitHub Repository",
         href: "https://github.com/devloperdevesh/FaultPlane",

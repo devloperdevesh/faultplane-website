@@ -1014,7 +1014,7 @@ export default function Home() {
   }, [runtimeSequencePlaying]);
 
   return (
-    <main className="w-full max-w-[100vw] overflow-x-clip homepage-main pb-24">
+    <main className="w-full max-w-[100vw] overflow-x-clip homepage-main">
       <SiteNav />
 
       <section className="hero scroll-mt-24">

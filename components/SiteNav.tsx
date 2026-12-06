@@ -8,6 +8,7 @@ import {
   BookOpen,
   Check,
   ChevronDown,
+  Copy,
   FlaskConical,
   Layers3,
   Menu,
@@ -165,6 +166,20 @@ const developerLinks: MenuEntry[] = [
     href: "/guides",
     icon: BookOpen,
     tone: "amber",
+  },
+  {
+    label: "Engineering Blog",
+    description: "Read technical comparisons and engineering notes.",
+    href: "/blog",
+    icon: BookOpen,
+    tone: "blue",
+  },
+  {
+    label: "Changelog",
+    description: "See product releases and runtime updates.",
+    href: "/changelog",
+    icon: Activity,
+    tone: "green",
   },
   {
     label: "Security & VPC Privacy",
@@ -381,9 +396,14 @@ export default function SiteNav() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobilePanel, setMobilePanel] = useState<MenuId | null>(null);
   const [commandOpen, setCommandOpen] = useState(false);
+  const [agentMode, setAgentMode] = useState(false);
+  const [agentDrawerOpen, setAgentDrawerOpen] = useState(false);
+  const [agentContext, setAgentContext] = useState("");
+  const [agentContextLoading, setAgentContextLoading] = useState(false);
+  const [agentContextError, setAgentContextError] = useState("");
+  const [agentCopyStatus, setAgentCopyStatus] = useState("");
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const panelActivation = useRef<"hover" | "click" | null>(null);
-  const scrollProgressRef = useRef<HTMLDivElement>(null);
 
   const cancelPanelClose = () => {
     if (closeTimer.current !== null) {
@@ -430,9 +450,56 @@ export default function SiteNav() {
     setMobilePanel(null);
   };
 
-  useEffect(() => {
-    let progressFrame = 0;
+  const closeAgentDrawer = () => {
+    setAgentMode(false);
+    setAgentDrawerOpen(false);
+    setAgentCopyStatus("");
+  };
 
+  const openAgentDrawer = async () => {
+    setAgentMode(true);
+    setAgentDrawerOpen(true);
+    setAgentContextError("");
+    setAgentCopyStatus("");
+    if (agentContext || agentContextLoading) return;
+
+    setAgentContextLoading(true);
+    try {
+      const response = await fetch("/llms.txt");
+      if (!response.ok) {
+        throw new Error(`Request failed with status ${response.status}`);
+      }
+      const context = await response.text();
+      if (!context.trim()) {
+        throw new Error("The agent context file is empty.");
+      }
+      setAgentContext(context);
+    } catch (error) {
+      setAgentContextError(
+        error instanceof Error
+          ? `Could not load Agent Quickstart Context: ${error.message}`
+          : "Could not load Agent Quickstart Context.",
+      );
+    } finally {
+      setAgentContextLoading(false);
+    }
+  };
+
+  const copyAgentContext = async () => {
+    if (!agentContext) return;
+    try {
+      await navigator.clipboard.writeText(agentContext);
+      setAgentCopyStatus("Context copied to clipboard.");
+    } catch (error) {
+      setAgentCopyStatus(
+        error instanceof Error
+          ? `Could not copy context: ${error.message}`
+          : "Could not copy context.",
+      );
+    }
+  };
+
+  useEffect(() => {
     function closeMenus(event: KeyboardEvent) {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
@@ -444,6 +511,7 @@ export default function SiteNav() {
         setActivePanel(null);
         closeMobileMenu();
         setCommandOpen(false);
+        closeAgentDrawer();
       }
     }
 
@@ -452,35 +520,13 @@ export default function SiteNav() {
       panelActivation.current = null;
       setActivePanel(null);
       closeMobileMenu();
-      updateScrollProgress();
     }
 
-    function updateScrollProgress() {
-      if (progressFrame !== 0) return;
-      progressFrame = window.requestAnimationFrame(() => {
-        progressFrame = 0;
-        const scrollableHeight =
-          document.documentElement.scrollHeight - window.innerHeight;
-        const progress =
-          scrollableHeight > 0
-            ? Math.min(window.scrollY / scrollableHeight, 1)
-            : 0;
-        scrollProgressRef.current?.style.setProperty(
-          "transform",
-          `scaleX(${progress})`,
-        );
-      });
-    }
-
-    updateScrollProgress();
     window.addEventListener("keydown", closeMenus);
     window.addEventListener("resize", resetOnResize);
-    window.addEventListener("scroll", updateScrollProgress, { passive: true });
     return () => {
       window.removeEventListener("keydown", closeMenus);
       window.removeEventListener("resize", resetOnResize);
-      window.removeEventListener("scroll", updateScrollProgress);
-      if (progressFrame !== 0) window.cancelAnimationFrame(progressFrame);
       cancelPanelClose();
     };
   }, []);
@@ -493,13 +539,28 @@ export default function SiteNav() {
         onMouseEnter={cancelPanelClose}
         onMouseLeave={schedulePanelClose}
       >
-      <div
-        ref={scrollProgressRef}
-        aria-hidden="true"
-        className="nav-scroll-progress"
-      />
       <div className="nav-shell w-full max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-10">
-        <Logo />
+        <div className="nav-brand-lockup">
+          <Logo />
+          <div className="mode-switcher" role="group" aria-label="Choose site mode">
+            <button
+              type="button"
+              className={`mode-switcher-option${agentMode ? "" : " is-active"}`}
+              aria-pressed={!agentMode}
+              onClick={closeAgentDrawer}
+            >
+              Human
+            </button>
+            <button
+              type="button"
+              className={`mode-switcher-option${agentMode ? " is-active" : ""}`}
+              aria-pressed={agentMode}
+              onClick={() => void openAgentDrawer()}
+            >
+              Agent
+            </button>
+          </div>
+        </div>
 
         <div className="nav-links">
           {menuGroups.map((group) => (
@@ -511,7 +572,7 @@ export default function SiteNav() {
             >
               <button
                 type="button"
-                className="mega-menu-trigger"
+                className="mega-menu-trigger whitespace-nowrap"
                 aria-haspopup="true"
                 aria-expanded={activePanel === group.id}
                 aria-controls={`${group.id}-mega-panel`}
@@ -533,25 +594,25 @@ export default function SiteNav() {
               </div>
             </div>
           ))}
-          <Link className="nav-direct-link" href="/#pricing">
+          <Link className="nav-direct-link whitespace-nowrap" href="/#pricing">
             Pricing
           </Link>
-          <Link className="nav-direct-link" href="/docs">
+          <Link className="nav-direct-link whitespace-nowrap" href="/docs">
             Docs
           </Link>
-          <button
-            className="nav-command-trigger"
-            type="button"
-            onClick={() => setCommandOpen(true)}
-            aria-haspopup="dialog"
-          >
-            <Search size={14} aria-hidden="true" />
-            Search / Quick Jump
-            <kbd>⌘K</kbd>
-          </button>
         </div>
 
         <div className="nav-actions">
+          <button
+            className="nav-command-trigger px-3 py-1.5 rounded-full border border-zinc-200 bg-white text-xs font-mono text-zinc-600 hover:border-zinc-300 shrink-0"
+            type="button"
+            onClick={() => setCommandOpen(true)}
+            aria-haspopup="dialog"
+            aria-label="Search / Quick Jump"
+          >
+            <Search size={14} aria-hidden="true" />
+            <kbd>⌘K</kbd>
+          </button>
           <a
             className="nav-sign-in"
             href="https://faultplane.vercel.app/login"
@@ -626,6 +687,33 @@ export default function SiteNav() {
             <Link href="/docs" onClick={closeMobileMenu}>
               Docs
             </Link>
+            <div className="nav-mobile-mode">
+              <span>Site mode</span>
+              <div className="mode-switcher" role="group" aria-label="Choose site mode">
+                <button
+                  type="button"
+                  className={`mode-switcher-option${agentMode ? "" : " is-active"}`}
+                  aria-pressed={!agentMode}
+                  onClick={() => {
+                    closeAgentDrawer();
+                    closeMobileMenu();
+                  }}
+                >
+                  Human
+                </button>
+                <button
+                  type="button"
+                  className={`mode-switcher-option${agentMode ? " is-active" : ""}`}
+                  aria-pressed={agentMode}
+                  onClick={() => {
+                    closeMobileMenu();
+                    void openAgentDrawer();
+                  }}
+                >
+                  Agent
+                </button>
+              </div>
+            </div>
             <button
               className="nav-mobile-command-trigger"
               type="button"
@@ -657,6 +745,70 @@ export default function SiteNav() {
         </div>
       </div>
       </nav>
+      {agentDrawerOpen && (
+        <div
+          className="agent-context-backdrop"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) closeAgentDrawer();
+          }}
+        >
+          <section
+            aria-labelledby="agent-context-title"
+            aria-modal="true"
+            className="agent-context-drawer"
+            role="dialog"
+          >
+            <header className="agent-context-header">
+              <div>
+                <span className="agent-context-eyebrow">FAULTPLANE / AGENT MODE</span>
+                <h2 id="agent-context-title">Quickstart context</h2>
+                <p>Copy the architecture and setup notes into your coding agent.</p>
+              </div>
+              <button
+                type="button"
+                className="agent-context-close"
+                onClick={closeAgentDrawer}
+                aria-label="Close Agent Quickstart Context"
+              >
+                <X size={18} aria-hidden="true" />
+              </button>
+            </header>
+            <div className="agent-context-command">
+              <code>curl -s https://faultplane-website.vercel.app/llms.txt</code>
+              <a href="/llms.txt" target="_blank" rel="noopener noreferrer">
+                Open text
+              </a>
+            </div>
+            {agentContextLoading ? (
+              <p className="agent-context-feedback" role="status">
+                Loading the public agent context…
+              </p>
+            ) : agentContextError ? (
+              <p className="agent-context-feedback is-error" role="alert">
+                {agentContextError}
+              </p>
+            ) : (
+              <pre className="agent-context-content">
+                {agentContext || "Agent context is not available."}
+              </pre>
+            )}
+            <footer className="agent-context-footer">
+              <span className="agent-context-feedback" role="status">
+                {agentCopyStatus}
+              </span>
+              <button
+                type="button"
+                className="agent-context-copy"
+                onClick={() => void copyAgentContext()}
+                disabled={!agentContext}
+              >
+                <Copy size={15} aria-hidden="true" />
+                Copy context
+              </button>
+            </footer>
+          </section>
+        </div>
+      )}
       <CommandPalette
         key={commandOpen ? "open" : "closed"}
         open={commandOpen}

@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Check, Copy, Search } from "lucide-react";
+import { ArrowUpRight, Check, Copy, Search, X } from "lucide-react";
 import useCopyFeedback from "./useCopyFeedback";
 
 type Command = {
@@ -101,17 +101,25 @@ export default function CommandPalette({
         aria-modal="true"
         aria-label="Quick navigator"
       >
-        <label className="command-palette-search">
+        <div className="command-palette-search">
           <Search size={18} aria-hidden="true" />
-          <span className="sr-only">Search pages and sections</span>
           <input
             ref={inputRef}
+            aria-label="Search pages and sections"
             value={query}
             onChange={(event) => setQuery(event.currentTarget.value)}
             placeholder="Search pages and sections..."
           />
-          <kbd>ESC</kbd>
-        </label>
+          <kbd aria-hidden="true">Esc</kbd>
+          <button
+            className="command-palette-close"
+            type="button"
+            onClick={onClose}
+            aria-label="Close quick navigator"
+          >
+            <X size={17} aria-hidden="true" />
+          </button>
+        </div>
 
         <div className="command-palette-results">
           {filteredCommands.length ? (
