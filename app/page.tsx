@@ -761,6 +761,9 @@ function FaqAccordionItem({
 export default function Home() {
   const [recoveryStep, setRecoveryStep] = useState(0);
   const [activeQuickstartStep, setActiveQuickstartStep] = useState(0);
+  const [installPlatform, setInstallPlatform] = useState<"unix" | "windows">(
+    "unix",
+  );
   const isPlaying = recoveryStep > 0 && recoveryStep < recoveryStages.length;
 
   useEffect(() => {
@@ -1359,9 +1362,40 @@ response = client.chat.completions.create(
                   {activeQuickstartStep === 0 && (
                     <>
                       <CopyCommand
-                        className="fp-quickstart-console-command"
-                        language="install.sh"
-                        command="curl -fsSL https://faultplane.io/install.sh | bash"
+                        key={installPlatform}
+                        className="fp-quickstart-console-command fp-install-os-command"
+                        language={
+                          installPlatform === "unix"
+                            ? "install.sh"
+                            : "install.ps1"
+                        }
+                        command={
+                          installPlatform === "unix"
+                            ? "curl -fsSL https://faultplane.io/install.sh | bash"
+                            : "irm https://faultplane.io/install.ps1 | iex"
+                        }
+                        toolbarContent={
+                          <div
+                            aria-label="Choose operating system"
+                            className="fp-install-platform-tabs"
+                            role="group"
+                          >
+                            <button
+                              aria-pressed={installPlatform === "unix"}
+                              onClick={() => setInstallPlatform("unix")}
+                              type="button"
+                            >
+                              Linux
+                            </button>
+                            <button
+                              aria-pressed={installPlatform === "windows"}
+                              onClick={() => setInstallPlatform("windows")}
+                              type="button"
+                            >
+                              Windows
+                            </button>
+                          </div>
+                        }
                       />
                       <div
                         aria-label="Install output preview"

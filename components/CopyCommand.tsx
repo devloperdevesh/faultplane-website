@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import useCopyFeedback from "./useCopyFeedback";
 import { Check, Copy } from "lucide-react";
 
@@ -7,6 +8,7 @@ type CopyCommandProps = {
   command: string;
   language: string;
   className?: string;
+  toolbarContent?: ReactNode;
 };
 
 const codeTokens =
@@ -101,6 +103,7 @@ export default function CopyCommand({
   command,
   language,
   className = "",
+  toolbarContent,
 }: CopyCommandProps) {
   const { copied, error, copyToClipboard } = useCopyFeedback();
 
@@ -122,6 +125,7 @@ export default function CopyCommand({
           </span>
           <span className="docs-code-language">{language}</span>
         </div>
+        {toolbarContent}
         <button
           type="button"
           className={`docs-copy-button${copied ? " is-copied" : ""}`}
