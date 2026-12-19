@@ -30,12 +30,22 @@ export default function LandingNav() {
         </div>
 
         <div className="fp-landing-nav-actions">
-          <a className="fp-landing-sign-in" href="https://app.faultplane.io">
+          <a
+            className="fp-landing-sign-in"
+            href="https://faultplane.vercel.app/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             Sign in
           </a>
-          <Link className="fp-home-cta-primary fp-landing-start" href="/#quickstart">
+          <a
+            className="fp-home-cta-primary fp-landing-start"
+            href="https://faultplane.vercel.app/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             Get Started Free
-          </Link>
+          </a>
         </div>
 
         <button
@@ -59,16 +69,23 @@ export default function LandingNav() {
                 {link.label}
               </Link>
             ))}
-            <a href="https://app.faultplane.io" onClick={() => setMobileOpen(false)}>
+            <a
+              href="https://faultplane.vercel.app/"
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => setMobileOpen(false)}
+            >
               Sign in
             </a>
-            <Link
+            <a
               className="fp-home-cta-primary"
-              href="/#quickstart"
+              href="https://faultplane.vercel.app/"
+              target="_blank"
+              rel="noopener noreferrer"
               onClick={() => setMobileOpen(false)}
             >
               Get Started Free
-            </Link>
+            </a>
           </div>
         )}
       </nav>

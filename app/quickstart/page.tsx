@@ -204,7 +204,7 @@ export default function Quickstart() {
           </div>
           <div className="quickstart-cta-actions">
             <a
-              href="https://app.faultplane.io/signup"
+              href="https://faultplane.vercel.app/"
               target="_blank"
               rel="noopener noreferrer"
             >

@@ -634,18 +634,20 @@ export default function SiteNav() {
           </button>
           <a
             className="nav-sign-in"
-            href="https://app.faultplane.io"
+            href="https://faultplane.vercel.app/"
             target="_blank"
             rel="noopener noreferrer"
           >
             Sign in
           </a>
-          <Link
+          <a
             className="nav-primary-cta"
-            href="/#quickstart"
+            href="https://faultplane.vercel.app/"
+            target="_blank"
+            rel="noopener noreferrer"
           >
             Get Started Free <ArrowRight size={14} aria-hidden="true" />
-          </Link>
+          </a>
         </div>
 
         <button
@@ -743,20 +745,22 @@ export default function SiteNav() {
         </div>
         <div className="nav-mobile-actions">
           <a
-            href="https://app.faultplane.io"
+            href="https://faultplane.vercel.app/"
             target="_blank"
             rel="noopener noreferrer"
             onClick={closeMobileMenu}
           >
             Sign in
           </a>
-          <Link
+          <a
             className="nav-mobile-primary"
-            href="/#quickstart"
+            href="https://faultplane.vercel.app/"
+            target="_blank"
+            rel="noopener noreferrer"
             onClick={closeMobileMenu}
           >
             Get Started Free <ArrowRight size={15} aria-hidden="true" />
-          </Link>
+          </a>
         </div>
       </div>
       </nav>

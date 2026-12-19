@@ -176,7 +176,7 @@ export default async function GuidePage({ params }: GuidePageProps) {
             </div>
             <div>
               <a
-                href="https://app.faultplane.io/signup"
+                href="https://faultplane.vercel.app/"
                 target="_blank"
                 rel="noopener noreferrer"
               >

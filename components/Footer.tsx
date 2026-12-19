@@ -9,7 +9,7 @@ const footerSections = [
       { label: "Traffic Protection", href: "/#how-it-works" },
       { label: "Spend & Privacy Guard", href: "https://app.faultplane.io/pro", external: true },
       { label: "GPU Cluster Recovery", href: "/#use-cases" },
-      { label: "Sign In", href: "https://app.faultplane.io", external: true },
+      { label: "Sign In", href: "https://faultplane.vercel.app/", external: true },
     ],
   },
   {

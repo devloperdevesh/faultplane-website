@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useState, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import Image from "next/image";
 import {
   Code2,
@@ -23,7 +23,7 @@ const products = [
     description:
       "Route compatible requests through a local proxy and resume supported sessions from the latest verified checkpoint.",
     action: "Get Started Free",
-    href: "#quickstart",
+    href: "https://faultplane.vercel.app/",
     visual: "core",
     theme: "dark",
   },
@@ -739,39 +739,22 @@ function FaqAccordionItem({
 }: {
   item: (typeof faqItems)[number];
 }) {
-  const [isOpen, setIsOpen] = useState(false);
-  const panelId = useId();
-
   return (
-    <SpotlightCard
-      className={`fp-faq-item rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_1px_3px_rgba(15,23,42,0.03)] sm:p-6${isOpen ? " is-open" : ""}`}
-    >
-      <h3 className="m-0">
-        <button
-          aria-controls={panelId}
-          aria-expanded={isOpen}
-          className="fp-faq-trigger"
-          onClick={() => setIsOpen((open) => !open)}
-          type="button"
-        >
-          <span>{item.question}</span>
-          <span aria-hidden="true" className="fp-faq-toggle">
-            +
-          </span>
-        </button>
-      </h3>
-      <div
-        aria-hidden={!isOpen}
-        className={`fp-faq-panel${isOpen ? " is-open" : ""}`}
-        id={panelId}
-      >
+    <details className="fp-faq-item rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_1px_3px_rgba(15,23,42,0.03)] sm:p-6">
+      <summary className="fp-faq-trigger">
+        <h3 className="m-0">{item.question}</h3>
+        <span aria-hidden="true" className="fp-faq-toggle">
+          +
+        </span>
+      </summary>
+      <div className="fp-faq-panel">
         <div className="min-h-0 overflow-hidden">
           <p className="mb-0 mt-3 text-sm leading-6 text-zinc-600">
             {item.answer}
           </p>
         </div>
       </div>
-    </SpotlightCard>
+    </details>
   );
 }
 
@@ -832,8 +815,9 @@ export default function Home() {
               Crash Recovery for Coding &amp; Research Agents
             </p>
             <h1 className="fp-home-hero-title mx-auto max-w-[820px] bg-gradient-to-b from-slate-950 via-slate-900 to-slate-800 bg-clip-text text-4xl font-bold leading-[1.08] tracking-[-0.03em] text-transparent sm:text-5xl lg:text-[62px]">
-              Keep AI Agents Running{" "}
-              <span className="bg-gradient-to-r from-[#1A73E8] to-[#2563EB] bg-clip-text text-transparent">
+              Keep AI Agents Running
+              <br className="hidden sm:block" />{" "}
+              <span className="italic font-serif font-normal tracking-tight bg-gradient-to-r from-[#1A73E8] to-[#2563EB] bg-clip-text text-transparent">
                 Through Server Failures.
               </span>
             </h1>
@@ -844,7 +828,9 @@ export default function Home() {
             <div className="mt-8 flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row">
               <a
                 className="fp-home-cta-primary fp-hero-primary-cta group w-full shadow-[0_10px_25px_-6px_rgba(26,115,232,0.45)] active:scale-[0.98] sm:w-auto"
-                href="#quickstart"
+                href="https://faultplane.vercel.app/"
+                target="_blank"
+                rel="noopener noreferrer"
               >
                 Get Started Free{" "}
                 <span
@@ -876,6 +862,30 @@ export default function Home() {
                       href={href}
                       key={name}
                       rel="noopener noreferrer"
+                      target="_blank"
+                    >
+                      <Image
+                        alt=""
+                        className="fp-hero-brand-icon"
+                        height={22}
+                        src={icon}
+                        width={22}
+                      />
+                      <span>{name}</span>
+                    </a>
+                  ))}
+                </div>
+                <div
+                  aria-hidden="true"
+                  className="fp-hero-marquee-group"
+                >
+                  {heroIntegrations.map(({ name, icon, href }) => (
+                    <a
+                      className="fp-hero-brand text-slate-700 transition-all duration-200 hover:-translate-y-0.5 hover:text-slate-950"
+                      href={href}
+                      key={name}
+                      rel="noopener noreferrer"
+                      tabIndex={-1}
                       target="_blank"
                     >
                       <Image
@@ -1189,14 +1199,21 @@ response = client.chat.completions.create(
               Open Source · Free
             </p>
             <h2
-              className="text-3xl font-semibold leading-tight tracking-[-0.035em] sm:text-4xl"
+              className="fp-product-suite-heading text-3xl font-semibold leading-tight tracking-[-0.035em] sm:text-4xl"
               id="product"
             >
-              One Runtime. Reliable AI Agent Execution.
+              One Runtime.
+              <br />
+              <span className="whitespace-nowrap bg-gradient-to-r from-[#1A73E8] to-[#2563EB] bg-clip-text text-transparent">
+                Reliable AI Agent Execution.
+              </span>
             </h2>
-            <p className="mb-0 mt-3 text-base leading-7 text-zinc-600">
-              Start with the FaultPlane Core Runtime. Additional products and
-              capabilities are outlined on the roadmap.
+            <p className="fp-product-suite-subheadline mb-0 mt-3 max-w-xl text-base leading-7 text-zinc-600">
+              Start with{" "}
+              <span className="font-semibold text-slate-900">
+                FaultPlane Core Runtime.
+              </span>{" "}
+              Additional products and capabilities are outlined on the roadmap.
             </p>
           </div>
           <div className="grid grid-cols-1 items-stretch gap-5 lg:gap-6">

@@ -148,7 +148,7 @@ export function BottomConversionBanner() {
             <div className="bottom-conversion-actions">
               <a
                 className="bottom-conversion-primary transition-buttery"
-                href="https://app.faultplane.io/signup"
+                href="https://faultplane.vercel.app/"
                 target="_blank"
                 rel="noopener noreferrer"
               >

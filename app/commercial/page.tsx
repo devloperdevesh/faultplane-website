@@ -26,7 +26,7 @@ const tiers = [
       "Community Slack access",
     ],
     action: "Start Sandbox",
-    href: "https://app.faultplane.io/signup",
+    href: "https://faultplane.vercel.app/",
     featured: false,
   },
   {
@@ -42,7 +42,7 @@ const tiers = [
       "Self-Serve Fleet Console + Priority Slack/Email Support",
     ],
     action: "Deploy Shield™ Pro",
-    href: "https://app.faultplane.io/signup?plan=shield-pro",
+    href: "https://faultplane.vercel.app/",
     featured: true,
   },
   {

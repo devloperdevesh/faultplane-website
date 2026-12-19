@@ -25325,8 +25325,8 @@ main.legal-page.editorial-page {
 
 .fp-hero-marquee-track {
   display: flex;
-  width: 100%;
-  animation: fp-logo-marquee 6s linear infinite alternate;
+  width: 200%;
+  animation: fp-logo-marquee 10s linear infinite;
 }
 
 .fp-hero-marquee:hover .fp-hero-marquee-track {
@@ -25335,7 +25335,7 @@ main.legal-page.editorial-page {
 
 .fp-hero-marquee-group {
   display: flex;
-  flex: 0 0 100%;
+  flex: 0 0 50%;
   align-items: center;
   justify-content: space-around;
   gap: 10px 24px;
@@ -25344,7 +25344,7 @@ main.legal-page.editorial-page {
 
 @keyframes fp-logo-marquee {
   to {
-    transform: translateX(-36px);
+    transform: translateX(-50%);
   }
 }
 
@@ -26338,7 +26338,12 @@ main.legal-page.editorial-page {
 
 @media (prefers-reduced-motion: reduce) {
   .fp-hero-marquee-track {
+    width: 100%;
     animation: none;
+  }
+
+  .fp-hero-marquee-group[aria-hidden="true"] {
+    display: none;
   }
 
   .fp-hero-marquee-group {
@@ -27343,7 +27348,12 @@ main.legal-page.editorial-page {
   }
 
   .fp-hero-marquee-track {
+    width: 100%;
     animation: none;
+  }
+
+  .fp-hero-marquee-group[aria-hidden="true"] {
+    display: none;
   }
 
   .fp-hero-marquee-group {
@@ -29250,7 +29260,7 @@ main article.fp-spotlight-card:hover {
 .fp-faq-trigger {
   display: flex;
   width: 100%;
-  min-height: 32px;
+  min-height: 44px;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
@@ -29263,6 +29273,16 @@ main article.fp-spotlight-card:hover {
   line-height: 1.5;
   text-align: left;
   cursor: pointer;
+  touch-action: manipulation;
+  list-style: none;
+}
+
+.fp-faq-trigger::-webkit-details-marker {
+  display: none;
+}
+
+.fp-faq-trigger h3 {
+  font: inherit;
 }
 
 .fp-faq-trigger:focus-visible {
@@ -29291,25 +29311,11 @@ main article.fp-spotlight-card:hover {
     background-color 300ms ease;
 }
 
-.fp-faq-item.is-open .fp-faq-toggle {
+.fp-faq-item[open] .fp-faq-toggle {
   transform: rotate(45deg);
   border-color: rgba(26, 115, 232, .28);
   background: rgba(26, 115, 232, .07);
   color: #1a73e8;
-}
-
-.fp-faq-panel {
-  display: grid;
-  grid-template-rows: 0fr;
-  opacity: 0;
-  transition:
-    grid-template-rows 300ms ease-out,
-    opacity 300ms ease-out;
-}
-
-.fp-faq-panel.is-open {
-  grid-template-rows: 1fr;
-  opacity: 1;
 }
 
 :is(
@@ -30286,4 +30292,12 @@ main a.fp-spotlight-card[href]:focus-visible {
   font-family: var(--font-jetbrains-mono), monospace;
   font-size: 11px;
   font-weight: 600;
+}
+
+#product-suite .fp-product-suite-heading {
+  font-size: clamp(1.25rem, 6.4vw, 2.25rem);
+}
+
+#product-suite .fp-product-suite-subheadline {
+  max-width: 36rem;
 }

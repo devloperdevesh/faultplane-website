@@ -46,7 +46,7 @@ const commands: Command[] = [
   {
     label: "Control Plane",
     description: "Open the FaultPlane workspace sign-in",
-    href: "https://app.faultplane.io",
+    href: "https://faultplane.vercel.app/",
     external: true,
   },
 ];
