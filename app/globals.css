@@ -21755,6 +21755,7 @@ body {
 }
 
 .docs-code-language {
+  flex: 0 0 auto;
   max-width: 100%;
   border: 1px solid rgba(148, 163, 184, .24);
   border-radius: 9999px;
@@ -21763,7 +21764,7 @@ body {
   padding: 4px 9px;
   font: 600 9px var(--font-jetbrains-mono), monospace;
   letter-spacing: .025em;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
 }
 
 .docs-code pre {
@@ -30193,6 +30194,46 @@ main article.fp-spotlight-card:hover {
 }
 
 @media (max-width: 639px) {
+  .docs-code-toolbar {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    row-gap: 8px;
+    padding-block: 8px;
+  }
+
+  .docs-code-toolbar-meta {
+    flex: 1 0 100%;
+  }
+
+  .docs-code-toolbar .docs-copy-button {
+    min-height: 44px;
+    margin-left: auto;
+  }
+
+  .nav-mobile-mode .mode-switcher-option,
+  .nav-mobile-command-trigger {
+    min-height: 44px;
+  }
+
+  .site-footer .footer-link-column a {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+  }
+
+  .site-footer .footer-social-links a {
+    width: 44px;
+    height: 44px;
+  }
+
+  .fp-home-hero .fp-hero-brand {
+    min-height: 44px;
+  }
+
+  .fp-open-source-links a {
+    min-height: 44px;
+  }
+
   .fp-quickstart-step {
     padding: 16px;
   }
@@ -30207,6 +30248,7 @@ main article.fp-spotlight-card:hover {
   .fp-install-os-command .docs-code-toolbar-meta {
     grid-column: 1;
     grid-row: 1;
+    flex: initial;
   }
 
   .fp-install-os-command .fp-install-platform-tabs {
@@ -30218,11 +30260,46 @@ main article.fp-spotlight-card:hover {
   .fp-install-os-command .docs-copy-button {
     grid-column: 2;
     grid-row: 1;
+    margin-left: 0;
+  }
+
+  .fp-install-platform-tabs button {
+    min-height: 44px;
+    padding-inline: 12px;
+    font-size: 11px;
   }
 
   .fp-quickstart-console-command pre {
     padding-inline: 12px;
     font-size: 12.5px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .fp-quickstart-console-command .docs-code-language {
+    white-space: nowrap;
+    overflow-wrap: normal;
+  }
+}
+
+@media (max-width: 380px) {
+  .fp-install-os-command .docs-code-toolbar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .fp-install-os-command .docs-code-toolbar-meta {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .fp-install-os-command .fp-install-platform-tabs {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .fp-install-os-command .docs-copy-button {
+    grid-column: 1;
+    grid-row: 3;
+    justify-self: end;
   }
 }
 
