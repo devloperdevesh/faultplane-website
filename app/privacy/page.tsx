@@ -2,9 +2,30 @@ import type { Metadata } from "next";
 import LegalDocument, { type LegalSection } from "@/components/LegalDocument";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy | FaultPlane",
+  title: "Privacy Policy",
   description: "How FaultPlane handles account, service, and website data.",
   alternates: { canonical: "/privacy" },
+  openGraph: {
+    type: "website",
+    url: "/privacy",
+    siteName: "FaultPlane",
+    title: "FaultPlane Privacy Policy",
+    description: "How FaultPlane handles account, service, and website data.",
+    images: [
+      {
+        url: "/opengraph-image",
+        width: 1200,
+        height: 630,
+        alt: "FaultPlane — Keep AI Agents Running Through Server Failures.",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "FaultPlane Privacy Policy",
+    description: "How FaultPlane handles account, service, and website data.",
+    images: ["/opengraph-image"],
+  },
 };
 
 const sections: LegalSection[] = [

@@ -24,7 +24,7 @@ export default function InnerPageCTA({
       <div className="inner-page-cta-actions">
         <a
           className="inner-page-cta-primary"
-          href="https://faultplane.vercel.app/signup"
+          href="https://app.faultplane.io/signup"
           target="_blank"
           rel="noopener noreferrer"
         >
@@ -32,7 +32,7 @@ export default function InnerPageCTA({
         </a>
         <a
           className="inner-page-cta-secondary"
-          href="https://github.com/devloperdevesh/FaultPlane"
+          href="https://github.com/FaultPlane/FaultPlane"
           target="_blank"
           rel="noopener noreferrer"
         >

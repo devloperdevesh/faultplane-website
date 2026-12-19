@@ -11,6 +11,29 @@ export const metadata: Metadata = {
   description:
     "Quickstart, local Go daemon API routes, architecture, and engineering resources for FaultPlane.",
   alternates: { canonical: "/docs" },
+  openGraph: {
+    type: "website",
+    url: "/docs",
+    siteName: "FaultPlane",
+    title: "FaultPlane Documentation & API Reference",
+    description:
+      "Quickstart, local Go daemon API routes, architecture, and engineering resources for FaultPlane.",
+    images: [
+      {
+        url: "/opengraph-image",
+        width: 1200,
+        height: 630,
+        alt: "FaultPlane — Keep AI Agents Running Through Server Failures.",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "FaultPlane Documentation & API Reference",
+    description:
+      "Quickstart, local Go daemon API routes, architecture, and engineering resources for FaultPlane.",
+    images: ["/opengraph-image"],
+  },
 };
 
 const coreRoutes: [string, string][] = [
@@ -59,7 +82,15 @@ function RouteTable({
           {rows.map(([path, description]) => (
             <tr key={path}>
               <td>
-                <code>{path}</code>
+                <code
+                  className={
+                    path === "/health"
+                      ? "docs-api-path-pill rounded bg-blue-50 px-1.5 py-0.5 font-mono text-[#1A73E8]"
+                      : undefined
+                  }
+                >
+                  {path}
+                </code>
               </td>
               <td>{description}</td>
             </tr>
@@ -96,14 +127,15 @@ export default function DocsPage() {
             <span className="docs-eyebrow">LOCAL DEVELOPMENT</span>
             <h2>Start the daemon</h2>
             <p>
-              The public Go configuration defaults to host <code>0.0.0.0</code>
+              The public Go configuration defaults to host{" "}
+              <code>0.0.0.0</code>{" "}
               and port <code>8080</code>. Set <code>FAULTPLANE_HOST</code> or{" "}
               <code>FAULTPLANE_PORT</code> to override those defaults.
             </p>
           </div>
           <CopyCommand
             language="shell"
-            command="git clone https://github.com/devloperdevesh/FaultPlane.git && cd FaultPlane && go build ./... && go run ./cmd/daemon"
+            command="git clone https://github.com/FaultPlane/FaultPlane.git && cd FaultPlane && go build ./... && go run ./cmd/daemon"
           />
         </section>
 
@@ -129,7 +161,11 @@ export default function DocsPage() {
           <p className="docs-api-note">
             The public Go daemon provides local management and telemetry
             routes. OpenAI-compatible SDK traffic uses a gateway configured
-            to expose <code>/v1/chat/completions</code>.
+            to expose{" "}
+            <code className="docs-api-path-pill rounded bg-blue-50 px-1.5 py-0.5 font-mono text-[#1A73E8]">
+              /v1/chat/completions
+            </code>
+            .
           </p>
         </section>
 

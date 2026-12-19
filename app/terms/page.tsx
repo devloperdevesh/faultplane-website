@@ -2,9 +2,30 @@ import type { Metadata } from "next";
 import LegalDocument, { type LegalSection } from "@/components/LegalDocument";
 
 export const metadata: Metadata = {
-  title: "Terms & Conditions | FaultPlane",
+  title: "Terms & Conditions",
   description: "Terms governing use of FaultPlane software and services.",
   alternates: { canonical: "/terms" },
+  openGraph: {
+    type: "website",
+    url: "/terms",
+    siteName: "FaultPlane",
+    title: "FaultPlane Terms & Conditions",
+    description: "Terms governing use of FaultPlane software and services.",
+    images: [
+      {
+        url: "/opengraph-image",
+        width: 1200,
+        height: 630,
+        alt: "FaultPlane — Keep AI Agents Running Through Server Failures.",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "FaultPlane Terms & Conditions",
+    description: "Terms governing use of FaultPlane software and services.",
+    images: ["/opengraph-image"],
+  },
 };
 
 const sections: LegalSection[] = [

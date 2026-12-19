@@ -16,22 +16,22 @@ const commands: Command[] = [
   {
     label: "Live Failover Demo",
     description: "Jump to the interactive browser simulation",
-    href: "/#failure-lab",
+    href: "/#demo",
   },
   {
-    label: "Savings Calculator",
-    description: "Model interruption exposure from your inputs",
-    href: "/#production-economics",
+    label: "Spot GPU Preemption Guide",
+    description: "Read about Spot GPU interruptions and agent recovery",
+    href: "/guides/spot-gpu-preemptions-ai-agents",
   },
   {
     label: "Architecture",
     description: "Explore the runtime topology",
-    href: "/#architecture",
+    href: "/architecture",
   },
   {
     label: "Pricing & Shield",
     description: "Review commercial plans",
-    href: "/#pricing",
+    href: "/pricing#deployment-options",
   },
   {
     label: "Quickstart CLI",
@@ -46,7 +46,7 @@ const commands: Command[] = [
   {
     label: "Control Plane",
     description: "Open the FaultPlane workspace sign-in",
-    href: "https://faultplane.vercel.app/login",
+    href: "https://app.faultplane.io",
     external: true,
   },
 ];

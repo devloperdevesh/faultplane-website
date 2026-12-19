@@ -1,2309 +1,1508 @@
 "use client";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { PricingRoadmap } from "../components/LossImpactExperience";
-import FailureLabWorkspace from "../components/FailureLabWorkspace";
-import GuideCards from "../components/GuideCards";
-import BenchmarkExplorer from "../components/BenchmarkExplorer";
-import PolicyGenerator from "../components/PolicyGenerator";
-import CopyCommand from "../components/CopyCommand";
-import {
-  BenefitsGrid,
-  BottomConversionBanner,
-  EngineeringProof,
-} from "../components/EnterpriseSections";
-import {
-  EngineeringUpdates,
-  ProductShowcase,
-} from "../components/ProductShowcase";
-import Footer from "../components/Footer";
-import {
-  IntegrationSwitcher,
-} from "../components/IntegrationAndCalculator";
-import SiteNav from "../components/SiteNav";
 
-import Link from "next/link";
+import { useEffect, useId, useState, type CSSProperties } from "react";
 import Image from "next/image";
-import { motion, useReducedMotion } from "framer-motion";
 import {
-  Activity,
-  ArrowRight,
-  Check,
-  Layers3,
-  Network,
-  Pause,
+  Code2,
   Play,
   RotateCcw,
-  Shield,
-  Terminal,
-  Unplug,
-  Zap,
+  Search,
 } from "lucide-react";
+import CopyCommand from "../components/CopyCommand";
+import Footer from "../components/Footer";
+import SpotlightCard from "../components/SpotlightCard";
+import SiteNav from "../components/SiteNav";
 
-const productionFailureModes = [
-  {
-    number: "01",
-    title: "Spot GPU Preemptions",
-    text: "Cloud providers reclaim Spot H100/A100 instances with short notice, terminating 40+ minute agent tasks mid-execution.",
-    accent: "#EA4335",
-    iconBackground: "#FCE8E6",
-    Icon: Zap,
-  },
-  {
-    number: "02",
-    title: "Mid-Stream Socket Drops",
-    text: "An upstream 502 or TCP stall during multi-step tool calls breaks the stream and forces full token recomputation.",
-    accent: "#B06000",
-    iconBackground: "#FEF7E0",
-    Icon: Unplug,
-  },
-  {
-    number: "03",
-    title: "Cascading Retry Multipliers",
-    text: "Standard application retries restart reasoning chains from step 1—multiplying inference spend by 3x–5x.",
-    accent: "#1A73E8",
-    iconBackground: "#E8F0FE",
-    Icon: RotateCcw,
-  },
-];
+type ProductVisualKind = "core" | "traffic" | "shield" | "inferguard";
 
-const loopSteps = [
-  ["01", "SIGNAL DETECTION", "Monitor Linux socket transitions, EPOLLRDHUP, TCP_INFO, and upstream token stalls.", "EPOLLRDHUP · TCP_INFO", "Detect the broken path"],
-  ["02", "STATE CHECKPOINTING", "Track SSE frames, tool-call chunks, and stream offsets in the Go transport runtime.", "LOCK-FREE RING BUFFER", "Preserve stream offsets"],
-  ["03", "SUB-KERNEL HOT-SWAP", "Promote a healthy standby and continue from the last acknowledged checkpoint.", "STANDBY HOT-SWAP", "Promote the standby"],
-];
-
-const faqEntries = [
+const products = [
   {
-    number: "01",
-    question: "How is FaultPlane different from LiteLLM, Nginx, or Temporal?",
-    answer:
-      "Gateways such as LiteLLM and Nginx operate at the request boundary; workflow engines such as Temporal coordinate application workflows and usually require application-level integration. FaultPlane is a Go session runtime focused on Linux transport signals and stream-offset tracking. For supported proxy routes, integration can use a base-URL change instead of a workflow-SDK rewrite.",
+    name: "FaultPlane Core Runtime",
+    tier: "Open Source · Free",
+    title: "A recovery layer for supported AI agent workloads.",
+    description:
+      "Route compatible requests through a local proxy and resume supported sessions from the latest verified checkpoint.",
+    action: "Get Started Free",
+    href: "#quickstart",
+    visual: "core",
+    theme: "dark",
   },
   {
-    number: "02",
-    question: "Does FaultPlane work with serverless GPUs or hosted model APIs without kernel access?",
-    answer:
-      "The Go runtime can run in userspace without root privileges. eBPF/XDP protection requires a compatible Linux host with the required capabilities. A hosted or serverless model endpoint can be used only when its traffic can be routed through a FaultPlane endpoint; provider-specific routing and recovery must be validated for the deployment.",
+    name: "FaultPlane Traffic Mesh",
+    tier: "Open Source / Pro",
+    title: "Prevent sudden traffic spikes from crashing your AI product.",
+    description:
+      "Automatically smooths out heavy user surges and isolates slow services so every customer gets a fast response.",
+    action: "Explore Traffic Mesh",
+    href: "https://github.com/FaultPlane/FaultPlane",
+    visual: "traffic",
+    theme: "light",
   },
   {
-    number: "03",
-    question: "Can eBPF/XDP programs cause a Linux kernel panic?",
-    answer:
-      "The Linux eBPF verifier checks programs before loading, including control flow and memory-access constraints. That safety check reduces risk, but it is not a blanket guarantee against every kernel, driver, or hardware failure; validate Shield on the supported kernel configurations you plan to run.",
+    name: "FaultPlane Shield™",
+    tier: "Pro & Enterprise",
+    title: "Stop runaway agent loops and lock down private company data.",
+    description:
+      "Protects your budget with automatic hourly spending limits and keeps sensitive data inside your private network.",
+    action: "Explore Shield™",
+    href: "https://app.faultplane.io/pro",
+    visual: "shield",
+    theme: "light",
   },
   {
-    number: "04",
-    question: "What prevents FaultPlane from becoming a single point of failure?",
-    answer:
-      "The public deployment guidance does not define active-active replicas with shared checkpoint state or a universal fail-open guarantee. Treat proxy-node availability as part of your deployment architecture: use your orchestrator and health checks, then test node-loss and upstream-failure behavior before production.",
-  },
-  {
-    number: "05",
-    question: "How are external tool calls and side effects handled?",
-    answer:
-      "FaultPlane can track acknowledged stream progress, but that does not make external tool execution exactly-once. Add application-level idempotency keys or deduplication and reconcile side effects before retrying a tool call; the runtime does not promise to inject Idempotency-Key headers automatically.",
-  },
-  {
-    number: "06",
-    question: "How does FaultPlane scale across large multi-GPU clusters?",
-    answer:
-      "The runtime uses per-connection Go ring buffers without a shared global mutex, while Shield can apply packet filtering through XDP on supported Linux hosts. Practical capacity depends on buffer sizing, CPU, memory, network conditions, and workload; benchmark the target cluster and treat the ring buffer as runtime state, not a distributed durable workflow database.",
-  },
-  {
-    number: "07",
-    question: "Why won't cloud providers or model APIs replace this?",
-    answer:
-      "A provider can manage requests to its own service, but continuity across providers or between a hosted API and a self-hosted model needs routing and session state outside any one provider. Spot GPU capacity is also interruptible by design, so recovery behavior should be validated in the workload's deployment environment.",
-  },
-  {
-    number: "08",
-    question: "What is open source and what is commercial?",
-    answer:
-      "The Go session runtime is Apache-2.0 and can be self-hosted. Commercial FaultPlane Shield™ adds supported-deployment eBPF/XDP protections, fleet controls, configurable spend limits, and hosted Control Plane features; confirm the exact capabilities and support in the selected plan.",
+    name: "FaultPlane InferGuard™",
+    tier: "Commercial · GPU Fleet",
+    title: "Recover interrupted AI workloads when cloud GPUs shut down.",
+    description:
+      "Saves expensive compute bills by moving active tasks onto healthy servers without losing hours of progress.",
+    action: "Schedule Architecture Call →",
+    href: "/contact",
+    visual: "inferguard",
+    theme: "dark",
   },
 ] as const;
 
-const kernelStages = [
-  {
-    label: "SIGNAL",
-    color: "#1A73E8",
-    title: "Observe socket state",
-    mechanism: "EPOLLRDHUP + TCP_INFO event observation",
-    detail:
-      "Watch connection-close and TCP state signals at the socket boundary; available signals vary by kernel and workload.",
-  },
-  {
-    label: "STATE",
-    color: "#FBBC04",
-    title: "Track stream offsets",
-    mechanism: "Go runtime checkpoint and ring-buffer model",
-    detail:
-      "Represent acknowledged stream progress in the runtime; resumability depends on protocol and application semantics.",
-  },
-  {
-    label: "POLICY",
-    color: "#EA4335",
-    title: "Evaluate standby readiness",
-    mechanism: "Deployment-defined health and latency policy",
-    detail:
-      "Choose an eligible target from configured health and placement signals; policy inputs are deployment-specific.",
-  },
-  {
-    label: "RECOVERY",
-    color: "#34A853",
-    title: "Validate transport recovery",
-    mechanism: "Standby handoff · measure in your environment",
-    detail:
-      "Inspect recovery behavior and timing with your own provider, protocol, kernel, and workload before relying on it.",
-  },
-];
-
-const runtimeLayers = [
-  {
-    title: "Go Session Runtime",
-    description: "Coordinates local process state and recovery workflow.",
-    color: "#1A73E8",
-    tags: ["Lock-Free Ring Buffer", "Zero SDK Changes"],
-  },
-  {
-    title: "Linux Socket & Transport",
-    description: "Observes connection health at the transport boundary.",
-    color: "#B45309",
-    tags: ["EPOLLRDHUP", "TCP_INFO", "Socket Boundary"],
-  },
-  {
-    title: "FaultPlane Shield™ eBPF/XDP",
-    description: "Applies supported kernel-level network and workload controls.",
-    color: "#137333",
-    tags: ["Rust + eBPF/XDP", "$/hr Token Cap"],
-  },
-];
-
-const comparisonRows = [
-  ["Integration", "Gateway configuration", "Application workflow SDK", "Published local management API"],
-  ["Live session failure", "A request retry can restart an active stream", "Application-defined recovery", "Checkpoint-led transport recovery for supported sessions"],
-  ["Recovery point", "Request boundary", "Application checkpoint", "Live socket and stream state"],
-  ["Tokens lost mid-flight", "A retry can replay generated tokens", "Recovery follows application checkpoints", "Resume from recorded offsets for supported protocols"],
-  ["Handoff", "Request retry", "Workflow-defined replay", "Standby promotion from the last acknowledged checkpoint"],
-];
-
-const comparisonHeaders = [
-  { title: "Capability", subtext: "Failure behavior" },
-  { title: "Stateless HTTP Gateways", subtext: "Standard API & reverse proxies" },
-  { title: "Application Workflow SDKs", subtext: "Code-intrusive state frameworks" },
-  { title: "FaultPlane", subtext: "Go runtime + Rust eBPF Shield™" },
-];
-
-function highlightMetrics(text: string) {
-  const parts = text.split(
-    /(0 lines|FaultPlane Shield™|\bEPOLLRDHUP\b|\bTCP_INFO\b|\balive\b|\bSIGKILL\b|\bSTREAM LOST\b)/gi,
-  );
-
-  return parts.map((part, index) => {
-    if (index % 2 === 0) return part;
-    if (/^(EPOLLRDHUP|TCP_INFO)$/i.test(part)) {
-      return (
-        <code className="engineering-signal" key={`${part}-${index}`}>
-          {part}
-        </code>
-      );
-    }
-
-    if (/^(SIGKILL|STREAM LOST)$/i.test(part)) {
-      return (
-        <span className="metric-highlight-danger" key={`${part}-${index}`}>
-          {part}
-        </span>
-      );
-    }
-
-    const isGreen = /^(0 lines|alive)$/i.test(part);
-    return (
-      <span
-        className={isGreen ? "metric-highlight-green" : "metric-highlight-blue"}
-        key={`${part}-${index}`}
-      >
-        {part}
-      </span>
-    );
-  });
-}
-
-function SignalDetectionDiagram({ isActive }: { isActive: boolean }) {
-  return (
-    <div
-      className={`stage-diagram stage-diagram-signal min-h-[160px] rounded-xl border border-rose-200/60 bg-gradient-to-br from-rose-50/70 via-white to-zinc-50 p-4 flex flex-col justify-center${isActive ? " is-active" : ""}`}
-      role="img"
-      aria-label="Event trace: socket 14 transitions from healthy to timed out"
-    >
-      <div className="stage-diagram-topline">
-        <code>socket_fd=14 · EPOLLRDHUP</code>
-        <span className="stage-fault-label">
-          <i className="stage-fault-dot" aria-hidden="true" />
-          FAULT SIGNAL
-        </span>
-      </div>
-      <div className="stage-signal-sequence">
-        <span className="stage-signal-state is-healthy">200 OK</span>
-        <svg aria-hidden="true" width="28" height="14" viewBox="0 0 28 14">
-          <path className="stage-signal-arrow" d="M1 7h23m-5-5 5 5-5 5" />
-        </svg>
-        <span className="stage-signal-state is-timeout">TIMEOUT_ERR</span>
-      </div>
-    </div>
-  );
-}
-
-function RingBufferDiagram({ isActive }: { isActive: boolean }) {
-  const slots = ["0x01", "0x02", "0x03", "0x04", "0x05", "0x06"];
-
-  return (
-    <div
-      className={`stage-diagram stage-diagram-checkpoint min-h-[160px] rounded-xl border border-blue-200/60 bg-gradient-to-br from-blue-50/70 via-white to-indigo-50/50 p-4 flex flex-col justify-center${isActive ? " is-active" : ""}`}
-      role="img"
-      aria-label="Six-slot ring buffer with the cursor at slot 0x04"
-    >
-      <div className="stage-buffer-heading">
-        <span>LOCK-FREE RING BUFFER</span>
-        <span>6 SLOTS</span>
-      </div>
-      <div className="stage-buffer-slots">
-        {slots.map((slot, index) => (
-          <div
-            className={`stage-buffer-slot${index === 3 ? " is-cursor" : ""}`}
-            key={slot}
-          >
-            <span>{slot}</span>
-            {index === 3 && <span>CURSOR</span>}
-          </div>
-        ))}
-      </div>
-      <span className="stage-checkpoint-pill">
-        CHECKPOINT OFFSET TRACKED
-      </span>
-    </div>
-  );
-}
-
-function WorkerHandoffDiagram({ isActive }: { isActive: boolean }) {
-  return (
-    <div
-      className={`stage-diagram stage-diagram-handoff min-h-[160px] rounded-xl border border-emerald-200/70 bg-gradient-to-br from-emerald-50/70 via-white to-teal-50/50 p-4 flex flex-col justify-center${isActive ? " is-active" : ""}`}
-      role="img"
-      aria-label="Worker 01 offline; stream is handed off to active worker 02. Measure promotion time in your deployment."
-    >
-      <div className="stage-worker-pair">
-        <div className="stage-worker-node is-offline">
-          <strong>worker-01</strong>
-          <span>OFFLINE</span>
-        </div>
-        <div className="stage-worker-node is-active">
-          <strong>worker-02</strong>
-          <span>ACTIVE · RECOVERED</span>
-        </div>
-      </div>
-      <svg
-        className="stage-handoff-arrow w-full max-w-full h-auto"
-        aria-hidden="true"
-        width="100%"
-        height="34"
-        viewBox="0 0 320 34"
-        preserveAspectRatio="none"
-      >
-        <defs>
-          <marker id="worker-flow-arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
-            <path d="M0 0 6 3 0 6" fill="none" stroke="#059669" strokeWidth="1.2" />
-          </marker>
-          <linearGradient id="worker-flow-gradient">
-            <stop offset="0%" stopColor="#1a73e8" />
-            <stop offset="100%" stopColor="#34a853" />
-          </linearGradient>
-        </defs>
-        <path
-          className="stage-handoff-path"
-          d="M44 3 C92 30 225 30 276 3"
-          fill="none"
-          stroke="url(#worker-flow-gradient)"
-          strokeWidth="2"
-          strokeDasharray="6 5"
-          markerEnd="url(#worker-flow-arrow)"
-        />
-      </svg>
-      <span className="stage-handoff-pill">
-        STANDBY PROMOTED
-      </span>
-    </div>
-  );
-}
-
-type ConsoleTab = "topology" | "checkpoints" | "rules";
-
-const checkpointSessions = [
-  { name: "agent-coder-09", offset: 211_776 },
-  { name: "deep-research-04", offset: 185_344 },
-  { name: "voice-orchestrator-12", offset: 98_112 },
-];
-
-const recoveryRules = [
-  { label: "EPOLLRDHUP Auto-Hot-Swap", detail: "Promote a standby when the upstream socket closes." },
-  { label: "Rust Token-Runaway Guard", detail: "Apply the configured spend limit." },
-  { label: "XDP Flood Drop", detail: "Drop malformed or flood traffic before it reaches workers." },
-];
-
-type StackLogo = {
-  src: string;
-  width: number;
-  height: number;
-};
-
-type StackBadge = {
-  id: string;
-  label: string;
-  logos: StackLogo[];
-};
-
-const stackBadges: StackBadge[] = [
-  {
-    id: "openai",
-    label: "OpenAI",
-    logos: [{ src: "/stack-logos/openai.svg", width: 24, height: 24 }],
-  },
-  {
-    id: "anthropic",
-    label: "Anthropic",
-    logos: [{ src: "/stack-logos/anthropic.svg", width: 24, height: 24 }],
-  },
-  {
-    id: "vllm",
-    label: "vLLM",
-    logos: [
-      {
-        src: "/stack-logos/vllm.svg",
-        width: 1600,
-        height: 525,
-      },
-    ],
-  },
-  {
-    id: "hugging-face-tgi",
-    label: "Hugging Face TGI",
-    logos: [
-      {
-        src: "/stack-logos/huggingface.svg",
-        width: 1500,
-        height: 1500,
-      },
-    ],
-  },
-  {
-    id: "langgraph",
-    label: "LangGraph",
-    logos: [
-      {
-        src: "/stack-logos/langgraph.svg",
-        width: 189,
-        height: 40,
-      },
-    ],
-  },
-  {
-    id: "langchain",
-    label: "LangChain",
-    logos: [
-      {
-        src: "/stack-logos/langchain.svg",
-        width: 189,
-        height: 40,
-      },
-    ],
-  },
-  {
-    id: "crewai",
-    label: "CrewAI",
-    logos: [{ src: "/stack-logos/crewai.svg", width: 24, height: 24 }],
-  },
-  {
-    id: "linux-ebpf",
-    label: "Linux & eBPF",
-    logos: [
-      { src: "/stack-logos/linux.svg", width: 24, height: 24 },
-      {
-        src: "/stack-logos/ebpf.svg",
-        width: 106,
-        height: 37,
-      },
-    ],
-  },
-];
-
-function LiveControlPlaneWidget() {
-  const [activeTab, setActiveTab] = useState<ConsoleTab>("topology");
-  const [enabledRules, setEnabledRules] = useState([true, true, true]);
-  const [offsets, setOffsets] = useState(checkpointSessions.map(({ offset }) => offset));
-  const [faultInjected, setFaultInjected] = useState(false);
-  const reducedMotion = useReducedMotion();
+function ProductVisual({
+  kind,
+  dark,
+}: {
+  kind: ProductVisualKind;
+  dark: boolean;
+}) {
+  const [activeNode, setActiveNode] = useState<string | null>(null);
+  const [isCompact, setIsCompact] = useState(false);
+  const titleId = `product-visual-${kind}-title`;
+  const descriptionId = `product-visual-${kind}-description`;
+  const blue = dark ? "#60A5FA" : "#1A73E8";
+  const green = dark ? "#34D399" : "#188038";
+  const red = dark ? "#F87171" : "#D93025";
+  const text = dark ? "#F8FAFC" : "#1E293B";
+  const node = dark ? "#162238" : "#FFFFFF";
+  const surface = dark ? "#090D16" : "#F8FAFC";
 
   useEffect(() => {
-    if (reducedMotion) return;
+    const compactViewport = window.matchMedia("(max-width: 640px)");
+    const updateViewport = () => setIsCompact(compactViewport.matches);
+    updateViewport();
+    compactViewport.addEventListener("change", updateViewport);
 
-    const timer = window.setInterval(() => {
-      setOffsets((current) => current.map((offset) => offset + 256));
-    }, 1400);
-
-    return () => window.clearInterval(timer);
-  }, [reducedMotion]);
-
-  const tabs: { id: ConsoleTab; label: string }[] = [
-    { id: "topology", label: "Cluster Topology" },
-    { id: "checkpoints", label: "Active Checkpoints" },
-    { id: "rules", label: "Recovery Rules" },
-  ];
+    return () => compactViewport.removeEventListener("change", updateViewport);
+  }, []);
 
   return (
-    <div className="fp-console-window">
-      <div className="fp-console-topbar">
-        <div className="fp-console-titlebar-leading">
-          <span className="fp-console-window-dots" aria-hidden="true">
-            <i />
-            <i />
-            <i />
-          </span>
-          <span className="fp-console-path">
-            console.faultplane.io / clusters / prod-gpu-mumbai-01
-          </span>
-        </div>
-        <div className="fp-console-header-actions">
-          <span className="fp-console-health">
-            <i aria-hidden="true" />
-            PREVIEW TELEMETRY
-          </span>
-          <button
-            type="button"
-            className="fp-console-fault-button"
-            aria-pressed={faultInjected}
-            onClick={() => setFaultInjected((current) => !current)}
-          >
-            {faultInjected ? "Reset fault simulation" : "Inject Fault on gpu-worker-01"}
-          </button>
-          <a
-            className="fp-console-link"
-            href="https://faultplane.vercel.app/login"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Open Live Workspace <ArrowRight size={13} aria-hidden="true" />
-          </a>
-        </div>
-      </div>
-
-      <p className="fp-console-preview-note" style={{ padding: "10px 18px 0" }}>
-        Interactive preview · simulated worker state only; no live cluster is connected.
-      </p>
-
-      <div className="fp-console-tabs" role="tablist" aria-label="Control plane views">
-        {tabs.map((tab) => (
-          <button
-            key={tab.id}
-            id={`console-tab-${tab.id}`}
-            type="button"
-            role="tab"
-            aria-selected={activeTab === tab.id}
-            aria-controls={`console-panel-${tab.id}`}
-            onClick={() => setActiveTab(tab.id)}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </div>
-
-      <div
-        className="fp-console-panel"
-        id={`console-panel-${activeTab}`}
-        role="tabpanel"
-        aria-labelledby={`console-tab-${activeTab}`}
-      >
-        {activeTab === "topology" && (
+    <svg
+      aria-labelledby={`${titleId} ${descriptionId}`}
+      className="product-suite-flow-diagram block h-auto w-full"
+      data-active-node={activeNode ?? "none"}
+      role="img"
+      viewBox={kind === "core" && isCompact ? "0 0 280 330" : "0 0 640 200"}
+    >
+      <title id={titleId}>
+        {kind === "core"
+          ? "Illustrative supported-session recovery flow"
+          : kind === "traffic"
+            ? "Traffic protection"
+            : kind === "shield"
+              ? "Spending and privacy protection"
+              : "GPU workload recovery"}
+      </title>
+      <desc id={descriptionId}>
+        {kind === "core"
+          ? "A supported agent session can resume from a verified checkpoint on a configured healthy standby."
+          : kind === "traffic"
+            ? "Requests are smoothed during a traffic spike so healthy workers can keep responding."
+            : kind === "shield"
+              ? "Incoming requests are checked against spending limits and privacy rules before entering the workspace."
+              : "An interrupted task saves progress and resumes on a backup server."}
+      </desc>
+      <defs>
+        {kind === "core" && (
           <>
-            <div className="fp-console-topology grid grid-cols-1 lg:grid-cols-12">
-              <svg className="fp-console-network w-full max-w-full h-auto" aria-hidden="true" viewBox="0 0 1000 100" preserveAspectRatio="none">
-                <path className={`fp-console-network-route${faultInjected ? " is-fault" : ""}`} d="M165 50H500" />
-                <path className={`fp-console-network-route${faultInjected ? " is-recovery" : ""}`} d="M500 50H835" />
-                {!reducedMotion && (
-                  <>
-                    <circle r="4" fill={faultInjected ? "#EA4335" : "#1A73E8"}>
-                      <animateMotion dur="3s" repeatCount="indefinite" path="M165 50H500" />
-                    </circle>
-                    <circle r="4" fill="#34A853">
-                      <animateMotion dur="3.6s" repeatCount="indefinite" path="M500 50H835" />
-                    </circle>
-                  </>
-                )}
-              </svg>
-              <article className={`fp-console-node fp-console-node-worker${faultInjected ? " is-fault" : " is-active"} lg:col-span-4`}>
-                <span className={faultInjected ? "fp-node-fault" : "fp-node-healthy"}>
-                  {faultInjected ? "SIMULATED FAULT · TRAPPED" : "PRIMARY · HEALTHY"}
-                </span>
-                <h3>gpu-worker-01</h3>
-                <p>
-                  {faultInjected ? "Fault state shown for preview only." : "Preview active stream owner."}
-                </p>
-                <span className={`fp-console-badge${faultInjected ? " is-fault" : ""}`}>
-                  {faultInjected ? "FAULT TRAPPED" : "ACTIVE STREAM OWNER"}
-                </span>
-              </article>
-              <article className={`fp-console-node fp-console-node-worker${faultInjected ? " is-active" : " is-standby"} lg:col-span-4`}>
-                <span className={faultInjected ? "fp-node-healthy" : "fp-node-standby"}>
-                  {faultInjected ? "PROMOTED IN SIMULATION" : "STANDBY · SAMPLE"}
-                </span>
-                <h3>gpu-worker-02</h3>
-                <p>
-                  {faultInjected ? "Preview active stream owner." : "Preview standby target."}
-                </p>
-                <span className={`fp-console-badge${faultInjected ? " is-green" : " is-neutral"}`}>
-                  {faultInjected ? "ACTIVE STREAM OWNER" : "STANDBY"}
-                </span>
-              </article>
-              <article className="fp-console-node lg:col-span-4">
-                <span className="fp-node-policy">POLICY PREVIEW</span>
-                <h3>faultplane-shield-xdp</h3>
-                <p>Protection and admission layer preview.</p>
-                <span className="fp-console-badge is-neutral">PREVIEW</span>
-              </article>
-            </div>
-            <p className="sr-only" aria-live="polite">
-              {faultInjected
-                ? "Fault simulation enabled. Worker one is shown fault trapped and worker two as the active stream owner."
-                : "Fault simulation reset. Worker one is shown as the active stream owner and worker two as standby."}
-            </p>
-            <div className="fp-console-metrics">
-              <div className="fp-console-live-chart">
-                <div className="fp-console-chart-heading">
-                  <span>STREAM OFFSET &amp; TRAFFIC TRACE</span>
-                  <span>SAMPLE DATA</span>
-                </div>
-                <svg
-                  className="fp-console-chart w-full max-w-full h-auto"
-                  viewBox="0 0 720 120"
-                  role="img"
-                  aria-label="Sample stream offset and traffic trace shown as a simulated preview"
-                  preserveAspectRatio="none"
-                >
-                  <path className="fp-console-chart-grid" d="M0 24H720M0 60H720M0 96H720" />
-                  <path
-                    className="fp-console-chart-traffic"
-                    d={faultInjected
-                      ? "M0 70 C55 68 70 35 125 43 S200 74 250 56 S325 36 370 61 S430 91 475 72 S540 42 585 64 S655 79 720 42"
-                      : "M0 69 C55 62 70 42 125 51 S200 58 250 47 S325 32 370 45 S430 67 475 53 S540 35 585 46 S655 60 720 38"}
-                  />
-                  <path
-                    className="fp-console-chart-offset"
-                    d="M0 96 C55 91 78 87 125 83 S195 80 250 72 S322 69 370 62 S430 57 475 51 S540 47 585 39 S655 35 720 27"
-                  />
-                  {!reducedMotion && (
-                    <circle className="fp-console-chart-cursor" cx="240" r="4" cy={faultInjected ? "61" : "45"}>
-                      <animateMotion dur="5s" repeatCount="indefinite" path="M0 60H720" />
-                    </circle>
-                  )}
-                </svg>
-                <div className="fp-console-chart-legend">
-                  <span><i className="is-traffic" />Traffic shape · example</span>
-                  <span><i className="is-offset" />Sample offset · {offsets[0].toLocaleString("en-US")} B</span>
-                  <span>Latency varies by deployment</span>
-                </div>
-              </div>
-            </div>
+            <pattern
+              height="20"
+              id="product-core-dot-grid"
+              patternUnits="userSpaceOnUse"
+              width="20"
+            >
+              <circle cx="1" cy="1" fill="#FFFFFF" fillOpacity=".42" r=".8" />
+            </pattern>
+            <radialGradient id="product-core-grid-fade">
+              <stop offset="0%" stopColor="#FFFFFF" stopOpacity="1" />
+              <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+            </radialGradient>
+            <mask id="product-core-grid-mask">
+              <rect
+                fill="url(#product-core-grid-fade)"
+                height={isCompact ? "330" : "200"}
+                width={isCompact ? "280" : "640"}
+              />
+            </mask>
+            <radialGradient id="product-core-aurora-blue">
+              <stop offset="0%" stopColor="#1A73E8" stopOpacity=".22" />
+              <stop offset="100%" stopColor="#1A73E8" stopOpacity="0" />
+            </radialGradient>
+            <radialGradient id="product-core-aurora-rose">
+              <stop offset="0%" stopColor="#F43F5E" stopOpacity=".15" />
+              <stop offset="100%" stopColor="#F43F5E" stopOpacity="0" />
+            </radialGradient>
+            <radialGradient id="product-core-aurora-emerald">
+              <stop offset="0%" stopColor="#10B981" stopOpacity=".19" />
+              <stop offset="100%" stopColor="#10B981" stopOpacity="0" />
+            </radialGradient>
+            <linearGradient id="product-core-node-glass" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0%" stopColor="#FFFFFF" stopOpacity=".09" />
+              <stop offset="100%" stopColor="#FFFFFF" stopOpacity=".02" />
+            </linearGradient>
+            <linearGradient
+              id="product-core-flow-gradient"
+              gradientUnits="userSpaceOnUse"
+              x1={isCompact ? "140" : "170"}
+              x2={isCompact ? "206" : "445"}
+              y1={isCompact ? "84" : "100"}
+              y2={isCompact ? "242" : "145"}
+            >
+              <stop offset="0%" stopColor="#60A5FA" stopOpacity=".12" />
+              <stop offset="48%" stopColor="#93C5FD" />
+              <stop offset="100%" stopColor="#34D399" />
+            </linearGradient>
           </>
         )}
+        {(["blue", "green", "red"] as const).map((tone) => (
+          <marker
+            id={`product-arrow-${kind}-${tone}`}
+            key={tone}
+            markerHeight="8"
+            markerWidth="8"
+            orient="auto"
+            refX="7"
+            refY="4"
+            viewBox="0 0 8 8"
+          >
+            <path
+              d="M0 0L8 4L0 8Z"
+              fill={tone === "blue" ? blue : tone === "green" ? green : red}
+            />
+          </marker>
+        ))}
+      </defs>
+      <rect
+        fill={surface}
+        height={kind === "core" && isCompact ? "330" : "200"}
+        rx="18"
+        width={kind === "core" && isCompact ? "280" : "640"}
+      />
 
-        {activeTab === "checkpoints" && (
-          <div className="fp-console-checkpoints">
-            <div className="w-full max-w-full overflow-x-auto -mx-1 px-1">
-              <table className="fp-checkpoint-table">
-                <thead>
-                  <tr>
-                    <th scope="col">AGENT SESSION</th>
-                    <th scope="col">CHECKPOINT OFFSET</th>
-                    <th scope="col">STREAM STATE</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {checkpointSessions.map((session, index) => (
-                    <tr key={session.name}>
-                      <td>{session.name}</td>
-                      <td className="fp-offset" aria-live="polite">
-                        {offsets[index].toLocaleString("en-US")} B
-                      </td>
-                      <td><span className="fp-lost-pill">OFFSET TRACKED</span></td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        )}
+      {kind === "core" && !isCompact && (
+        <>
+          <ellipse
+            className="product-suite-aurora product-suite-aurora-blue"
+            cx={isCompact ? "140" : "285"}
+            cy={isCompact ? "145" : "89"}
+            fill="url(#product-core-aurora-blue)"
+            rx={isCompact ? "160" : "285"}
+            ry={isCompact ? "190" : "112"}
+          />
+          <ellipse
+            className="product-suite-aurora product-suite-aurora-rose"
+            cx={isCompact ? "214" : "530"}
+            cy={isCompact ? "242" : "54"}
+            fill="url(#product-core-aurora-rose)"
+            rx={isCompact ? "96" : "155"}
+            ry={isCompact ? "94" : "82"}
+          />
+          <ellipse
+            className="product-suite-aurora product-suite-aurora-emerald"
+            cx={isCompact ? "206" : "525"}
+            cy={isCompact ? "252" : "148"}
+            fill="url(#product-core-aurora-emerald)"
+            rx={isCompact ? "104" : "170"}
+            ry={isCompact ? "94" : "88"}
+          />
+          <rect
+            className="product-suite-dot-grid"
+            fill="url(#product-core-dot-grid)"
+            height={isCompact ? "330" : "200"}
+            mask="url(#product-core-grid-mask)"
+            width={isCompact ? "280" : "640"}
+          />
+          <path
+            className="product-suite-core-path product-suite-core-path-blue"
+            d="M170 100 C188 100 197 100 215 100"
+            stroke={blue}
+            strokeWidth="1.5"
+          />
+          <path
+            className="product-suite-core-path product-suite-core-path-failed"
+            d="M365 100 C405 100 412 55 445 55"
+            stroke={red}
+            strokeDasharray="4 7"
+            strokeWidth="1.5"
+          />
+          <path
+            className="product-suite-core-path product-suite-core-path-healthy"
+            d="M365 100 C405 100 412 145 445 145"
+            stroke={green}
+            strokeWidth="1.5"
+          />
+          <path
+            className="product-suite-core-beam product-suite-core-beam-blue"
+            d="M170 100 C188 100 197 100 215 100"
+            stroke="url(#product-core-flow-gradient)"
+            strokeWidth="2"
+          />
+          <path
+            className="product-suite-core-beam product-suite-core-beam-healthy"
+            d="M365 100 C405 100 412 145 445 145"
+            stroke="url(#product-core-flow-gradient)"
+            strokeWidth="2"
+          />
+          <circle
+            aria-hidden="true"
+            className="product-suite-data-packet product-suite-data-packet-blue"
+            r="2.5"
+          >
+            <animateMotion
+              dur="1.35s"
+              path="M170 100 C188 100 197 100 215 100"
+              repeatCount="indefinite"
+            />
+          </circle>
+          <circle
+            aria-hidden="true"
+            className="product-suite-data-packet product-suite-data-packet-green"
+            r="3"
+          >
+            <animateMotion
+              begin="1.35s"
+              dur="1.8s"
+              path="M365 100 C405 100 412 145 445 145"
+              repeatCount="indefinite"
+            />
+          </circle>
+          <g
+            aria-label="Live AI Agent"
+            className="product-suite-core-node"
+            data-node="agent"
+            onBlur={() => setActiveNode(null)}
+            onFocus={() => setActiveNode("agent")}
+            onMouseEnter={() => setActiveNode("agent")}
+            onMouseLeave={() => setActiveNode(null)}
+            tabIndex={0}
+          >
+            <rect height="58" rx="16" width="150" x="20" y="71" />
+            <path d="M36 72 H154" />
+            <circle className="product-suite-node-dot-blue" cx="40" cy="100" r="4" />
+            <text fill={text} fontSize="14.5" fontWeight="600" x="55" y="105">Live AI Agent</text>
+          </g>
+          <g
+            aria-label="Progress Saved"
+            className="product-suite-core-node"
+            data-node="progress"
+            onBlur={() => setActiveNode(null)}
+            onFocus={() => setActiveNode("progress")}
+            onMouseEnter={() => setActiveNode("progress")}
+            onMouseLeave={() => setActiveNode(null)}
+            tabIndex={0}
+          >
+            <rect height="58" rx="16" width="150" x="215" y="71" />
+            <path d="M231 72 H349" />
+            <circle className="product-suite-node-dot-blue" cx="235" cy="100" r="4" />
+            <text fill={text} fontSize="14.5" fontWeight="600" x="250" y="105">Progress Saved</text>
+          </g>
+          <g
+            aria-label="Failed Server"
+            className="product-suite-core-node product-suite-core-node-failed"
+            data-node="failed"
+            onBlur={() => setActiveNode(null)}
+            onFocus={() => setActiveNode("failed")}
+            onMouseEnter={() => setActiveNode("failed")}
+            onMouseLeave={() => setActiveNode(null)}
+            tabIndex={0}
+          >
+            <rect height="58" rx="16" width="155" x="445" y="26" />
+            <path d="M461 27 H584" />
+            <circle className="product-suite-node-dot-red" cx="465" cy="55" r="4" />
+            <text fill={text} fontSize="14.5" fontWeight="600" x="480" y="60">Failed Server</text>
+          </g>
+          <g
+            aria-label="Healthy Standby"
+            className="product-suite-core-node product-suite-core-node-healthy"
+            data-node="healthy"
+            onBlur={() => setActiveNode(null)}
+            onFocus={() => setActiveNode("healthy")}
+            onMouseEnter={() => setActiveNode("healthy")}
+            onMouseLeave={() => setActiveNode(null)}
+            tabIndex={0}
+          >
+            <rect height="58" rx="16" width="155" x="445" y="116" />
+            <path d="M461 117 H584" />
+            <circle className="product-suite-node-dot-green" cx="465" cy="145" r="4" />
+            <text fill={text} fontSize="14.5" fontWeight="600" x="480" y="150">Healthy Standby</text>
+          </g>
+        </>
+      )}
 
-        {activeTab === "rules" && (
-          <div className="fp-rule-list">
-            {recoveryRules.map((rule, index) => (
-              <div className="fp-rule-row" key={rule.label}>
-                <div>
-                  <strong>{rule.label}</strong>
-                  <small>{rule.detail}</small>
-                </div>
-                <button
-                  type="button"
-                  className="fp-toggle"
-                  role="switch"
-                  aria-checked={enabledRules[index]}
-                  aria-label={rule.label}
-                  onClick={() => {
-                    setEnabledRules((current) =>
-                      current.map((enabled, ruleIndex) =>
-                        ruleIndex === index ? !enabled : enabled,
-                      ),
-                    );
-                  }}
-                />
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-    </div>
+      {kind === "core" && isCompact && (
+        <>
+          <path
+            className="product-suite-core-path product-suite-core-path-blue"
+            d="M140 84 C140 96 140 106 140 118"
+            stroke={blue}
+            strokeWidth="1.5"
+          />
+          <path
+            className="product-suite-core-path product-suite-core-path-failed"
+            d="M140 182 C140 212 74 208 74 242"
+            stroke={red}
+            strokeDasharray="4 7"
+            strokeWidth="1.5"
+          />
+          <path
+            className="product-suite-core-path product-suite-core-path-healthy"
+            d="M140 182 C140 212 206 208 206 242"
+            stroke={green}
+            strokeWidth="1.5"
+          />
+          <path
+            className="product-suite-core-beam product-suite-core-beam-blue"
+            d="M140 84 C140 96 140 106 140 118"
+            stroke="url(#product-core-flow-gradient)"
+            strokeWidth="2"
+          />
+          <path
+            className="product-suite-core-beam product-suite-core-beam-healthy"
+            d="M140 182 C140 212 206 208 206 242"
+            stroke="url(#product-core-flow-gradient)"
+            strokeWidth="2"
+          />
+          <circle
+            aria-hidden="true"
+            className="product-suite-data-packet product-suite-data-packet-blue"
+            r="2.5"
+          >
+            <animateMotion
+              dur="1.1s"
+              path="M140 84 C140 96 140 106 140 118"
+              repeatCount="indefinite"
+            />
+          </circle>
+          <circle
+            aria-hidden="true"
+            className="product-suite-data-packet product-suite-data-packet-green"
+            r="2.5"
+          >
+            <animateMotion
+              begin="1.1s"
+              dur="1.5s"
+              path="M140 182 C140 212 206 208 206 242"
+              repeatCount="indefinite"
+            />
+          </circle>
+          <g
+            aria-label="Live AI Agent"
+            className="product-suite-core-node"
+            data-node="agent"
+            onBlur={() => setActiveNode(null)}
+            onFocus={() => setActiveNode("agent")}
+            onMouseEnter={() => setActiveNode("agent")}
+            onMouseLeave={() => setActiveNode(null)}
+            tabIndex={0}
+          >
+            <rect height="64" rx="16" width="248" x="16" y="20" />
+            <path d="M32 21 H248" />
+            <circle className="product-suite-node-dot-blue" cx="38" cy="52" r="4" />
+            <text fill={text} fontSize="15" fontWeight="600" x="53" y="57">Live AI Agent</text>
+          </g>
+          <g
+            aria-label="Progress Saved"
+            className="product-suite-core-node"
+            data-node="progress"
+            onBlur={() => setActiveNode(null)}
+            onFocus={() => setActiveNode("progress")}
+            onMouseEnter={() => setActiveNode("progress")}
+            onMouseLeave={() => setActiveNode(null)}
+            tabIndex={0}
+          >
+            <rect height="64" rx="16" width="248" x="16" y="118" />
+            <path d="M32 119 H248" />
+            <circle className="product-suite-node-dot-blue" cx="38" cy="150" r="4" />
+            <text fill={text} fontSize="15" fontWeight="600" x="53" y="155">Progress Saved</text>
+          </g>
+          <g
+            aria-label="Failed Server"
+            className="product-suite-core-node product-suite-core-node-failed"
+            data-node="failed"
+            onBlur={() => setActiveNode(null)}
+            onFocus={() => setActiveNode("failed")}
+            onMouseEnter={() => setActiveNode("failed")}
+            onMouseLeave={() => setActiveNode(null)}
+            tabIndex={0}
+          >
+            <rect height="68" rx="16" width="116" x="16" y="242" />
+            <path d="M28 243 H120" />
+            <circle className="product-suite-node-dot-red" cx="29" cy="276" r="3.5" />
+            <text fill={text} fontSize="10.5" fontWeight="600" x="41" y="280">Failed Server</text>
+          </g>
+          <g
+            aria-label="Healthy Standby"
+            className="product-suite-core-node product-suite-core-node-healthy"
+            data-node="healthy"
+            onBlur={() => setActiveNode(null)}
+            onFocus={() => setActiveNode("healthy")}
+            onMouseEnter={() => setActiveNode("healthy")}
+            onMouseLeave={() => setActiveNode(null)}
+            tabIndex={0}
+          >
+            <rect height="68" rx="16" width="116" x="148" y="242" />
+            <path d="M160 243 H252" />
+            <circle className="product-suite-node-dot-green" cx="161" cy="276" r="3.5" />
+            <text fill={text} fontSize="9.5" fontWeight="600" x="173" y="280">Healthy Standby</text>
+          </g>
+        </>
+      )}
+
+      {kind === "traffic" && (
+        <>
+          <path
+            className="product-suite-flow-path product-suite-flow-path-blue"
+            d="M180 100H230"
+            markerEnd={`url(#product-arrow-${kind}-blue)`}
+            stroke={blue}
+            strokeWidth="3"
+          />
+          <path
+            className="product-suite-flow-path product-suite-flow-path-green"
+            d="M410 100H460"
+            markerEnd={`url(#product-arrow-${kind}-green)`}
+            stroke={green}
+            strokeWidth="3"
+          />
+          <rect fill={dark ? "#382B1D" : "#FFF7ED"} height="64" rx="15" stroke={dark ? "#FBBF24" : "#D97706"} strokeOpacity=".75" width="160" x="20" y="68" />
+          <rect fill={dark ? "#172B48" : "#EFF6FF"} height="64" rx="15" stroke={blue} strokeOpacity=".75" width="180" x="230" y="68" />
+          <rect fill={dark ? "#12372F" : "#ECFDF3"} height="64" rx="15" stroke={green} strokeOpacity=".75" width="160" x="460" y="68" />
+          <text fill={text} fontSize="19" fontWeight="600" textAnchor="middle" x="100" y="106">Traffic Spike</text>
+          <text fill={text} fontSize="19" fontWeight="600" textAnchor="middle" x="320" y="106">Smart Load Shield</text>
+          <text fill={text} fontSize="15" fontWeight="600" textAnchor="middle" x="540" y="106">Healthy Workers</text>
+        </>
+      )}
+
+      {kind === "shield" && (
+        <>
+          <path
+            className="product-suite-flow-path product-suite-flow-path-blue"
+            d="M175 110H225"
+            markerEnd={`url(#product-arrow-${kind}-blue)`}
+            stroke={blue}
+            strokeWidth="3"
+          />
+          <path
+            className="product-suite-flow-path product-suite-flow-path-green"
+            d="M415 110H465"
+            markerEnd={`url(#product-arrow-${kind}-green)`}
+            stroke={green}
+            strokeWidth="3"
+          />
+          <rect fill={node} height="62" rx="15" stroke={blue} strokeOpacity=".55" width="160" x="15" y="79" />
+          <rect fill={node} height="62" rx="15" stroke={green} strokeOpacity=".7" width="190" x="225" y="79" />
+          <rect fill={node} height="62" rx="15" stroke={green} strokeOpacity=".55" width="160" x="465" y="79" />
+          <rect fill={dark ? "#20324F" : "#EFF6FF"} height="28" rx="14" stroke={blue} strokeOpacity=".35" width="142" x="249" y="32" />
+          <text fill={blue} fontSize="15" fontWeight="700" textAnchor="middle" x="320" y="51">Hourly Spend Cap</text>
+          <text fill={text} fontSize="17" fontWeight="600" textAnchor="middle" x="95" y="115">Inbound Requests</text>
+          <text fill={text} fontSize="14" fontWeight="600" textAnchor="middle" x="320" y="115">Spend &amp; Privacy Guard ✓</text>
+          <text fill={text} fontSize="16" fontWeight="600" textAnchor="middle" x="545" y="115">Protected Workspace</text>
+        </>
+      )}
+
+      {kind === "inferguard" && (
+        <>
+          <path
+            className="product-suite-flow-path product-suite-flow-path-blue"
+            d="M190 100H232"
+            markerEnd={`url(#product-arrow-${kind}-blue)`}
+            stroke={blue}
+            strokeWidth="3"
+          />
+          <path
+            className="product-suite-flow-path product-suite-flow-path-green"
+            d="M408 100H450"
+            markerEnd={`url(#product-arrow-${kind}-green)`}
+            stroke={green}
+            strokeWidth="3"
+          />
+          <rect fill={dark ? "#382B1D" : "#FFF7ED"} height="64" rx="15" stroke={dark ? "#FBBF24" : "#D97706"} strokeOpacity=".75" width="172" x="18" y="68" />
+          <rect fill={dark ? "#172B48" : "#EFF6FF"} height="64" rx="15" stroke={blue} strokeOpacity=".75" width="176" x="232" y="68" />
+          <rect fill={dark ? "#12372F" : "#ECFDF3"} height="64" rx="15" stroke={green} strokeOpacity=".75" width="172" x="450" y="68" />
+          <text fill={text} fontSize="15" fontWeight="600" textAnchor="middle" x="104" y="106">Interrupted Task</text>
+          <text fill={text} fontSize="15" fontWeight="600" textAnchor="middle" x="320" y="106">Progress Saved</text>
+          <text fill={text} fontSize="14" fontWeight="600" textAnchor="middle" x="536" y="106">Resumed on Backup</text>
+        </>
+      )}
+    </svg>
   );
 }
 
-const marketPositions = [
+const recoveryStages = [
+  "Agent starts",
+  "Worker unavailable",
+  "Restore checkpoint",
+  "Resume execution",
+];
+
+const recoveryOutput = [
+  "Streaming tokens...",
+  "Worker-01 SIGKILL detected",
+  "Checkpoint offset verified",
+  "Resumed on Worker-02 · 0 tokens lost",
+];
+
+const quickstartSteps = [
   {
-    id: "gateway",
-    category: "STATELESS GATEWAYS",
-    status: "HTTP / REQUEST LAYER",
-    tone: "coral",
-    title: "LiteLLM · Nginx · Envoy",
-    summary:
-      "Gateways route and retry HTTP requests. Recovering a full in-flight agent task, including its application and tool state, requires state handling beyond request routing.",
-    href: "/guides/stateless-gateways-live-llm-streams",
-    link: "Read about stream recovery",
-    featured: false,
+    label: "STEP 01 — INSTALL",
+    title: "Install",
+    description: "Install the local FaultPlane runtime.",
   },
   {
-    id: "workflow",
-    category: "WORKFLOW ENGINES",
-    status: "APPLICATION / WORKFLOW STATE",
-    tone: "amber",
-    title: "Temporal · Restate",
-    summary:
-      "Workflow engines persist application execution through their own APIs and programming models. Adopting one can involve expressing work in framework-specific primitives; migration effort varies by stack.",
-    href: "/architecture",
-    link: "Review the architecture",
-    featured: false,
+    label: "STEP 02 — CONNECT",
+    title: "Connect",
+    description: "Point your compatible client to the local proxy.",
   },
   {
-    id: "faultplane",
-    category: "OS-BOUNDARY SESSION RUNTIME",
-    status: "TRANSPORT-STATE RECOVERY DESIGN",
-    tone: "green",
-    title: "FaultPlane",
-    summary:
-      "OS-boundary Go session runtime with optional Rust + Linux eBPF/XDP kernel protection. Checkpoints live stream offsets in a lock-free ring buffer and hot-swaps failed workers with 0 lines of SDK code changed.",
-    href: "/architecture",
-    link: "Explore the architecture",
-    featured: true,
+    label: "STEP 03 — VERIFY",
+    title: "Verify",
+    description:
+      "Check runtime health, then run the recovery simulator from the FaultPlane repository root.",
+  },
+];
+
+const heroIntegrations = [
+  {
+    name: "OpenAI",
+    icon: "/stack-logos/openai.svg",
+    href: "https://developers.openai.com/api/docs",
+  },
+  {
+    name: "Anthropic",
+    icon: "/stack-logos/anthropic-mark.svg",
+    href: "https://platform.claude.com/docs/en/home",
+  },
+  {
+    name: "LangGraph",
+    icon: "/stack-logos/langgraph-mark.svg",
+    href: "https://docs.langchain.com/oss/python/langgraph/overview",
+  },
+  {
+    name: "Claude Code",
+    icon: "/stack-logos/claude.svg",
+    href: "https://code.claude.com/docs/en/overview",
+  },
+  {
+    name: "Cursor",
+    icon: "/stack-logos/cursor.svg",
+    href: "https://cursor.com/",
+  },
+  {
+    name: "vLLM",
+    icon: "/stack-logos/vllm-mark.svg",
+    href: "https://docs.vllm.ai/en/stable/",
+  },
+];
+
+const useCases = [
+  {
+    title: "Coding Agents",
+    description: (
+      <>
+        Never lose <strong>multi-file code generation</strong> when an API
+        times out or a worker drops.
+      </>
+    ),
+    Icon: Code2,
+    color: "#6366F1",
+  },
+  {
+    title: "Research Agents",
+    description: (
+      <>
+        Preserve completed search steps and long-context answers{" "}
+        <strong>without restarting from zero</strong>.
+      </>
+    ),
+    Icon: Search,
+    color: "#0EA5E9",
   },
 ] as const;
 
-function PositioningCard({
-  position,
-}: {
-  position: (typeof marketPositions)[number];
-}) {
-  const card = (
-    <article
-      className={`blue-ocean-card min-w-0 w-full h-full flex flex-col justify-between${position.featured ? " blue-ocean-card-featured" : ""}`}
-    >
-      <div className="blue-ocean-card-topline">
-        <span className="blue-ocean-category">{position.category}</span>
-        <span className={`blue-ocean-status blue-ocean-status-${position.tone}`}>
-          {position.status}
+const faqItems = [
+  {
+    question: "What does FaultPlane save when a server fails?",
+    answerText:
+      "It preserves acknowledged response stream progress and active session state—so your AI agent resumes from where it stopped instead of restarting from zero.",
+    answer: (
+      <>
+        It preserves{" "}
+        <span className="font-semibold text-slate-900">
+          acknowledged response stream progress
+        </span>{" "}
+        and active session state—so your AI agent{" "}
+        <span className="font-semibold text-[#1A73E8]">
+          resumes from where it stopped
+        </span>{" "}
+        instead of restarting from zero.
+      </>
+    ),
+  },
+  {
+    question: "Does recovery repeat payments or database writes?",
+    answerText:
+      "No. FaultPlane only resumes active response streams—external tool actions still rely on your application's idempotency keys so side effects never run twice.",
+    answer: (
+      <>
+        <span className="font-semibold text-slate-900">No.</span>{" "}
+        FaultPlane only resumes active response streams—external tool actions
+        still rely on{" "}
+        <span className="font-semibold text-[#1A73E8]">
+          your application&apos;s idempotency keys
+        </span>{" "}
+        so side effects never run twice.
+      </>
+    ),
+  },
+  {
+    question: "Which AI tools and servers are supported?",
+    answerText:
+      "Works with any OpenAI-compatible client (OpenAI, Anthropic, LangGraph, Claude Code) across Linux, macOS, and Windows via a 1-line base_url swap.",
+    answer: (
+      <>
+        Works with any{" "}
+        <span className="font-semibold text-slate-900">
+          OpenAI-compatible client
+        </span>{" "}
+        (OpenAI, Anthropic, LangGraph, Claude Code) across Linux, macOS, and
+        Windows via a{" "}
+        <span className="font-semibold text-[#1A73E8]">
+          1-line base_url swap
         </span>
-      </div>
-      <PositioningDiagram type={position.id} />
-      <h3>{position.title}</h3>
-      <p>{position.summary}</p>
-      <Link
-        className={`blue-ocean-link relative z-20 cursor-pointer mt-5 inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition-all sm:text-sm ${
-          position.featured
-            ? "is-featured bg-[#1A73E8] text-white shadow-xs hover:bg-[#1557B0]"
-            : "bg-zinc-100 text-zinc-900 hover:bg-zinc-200/80"
-        }`}
-        href={position.href}
-      >
-        {position.link} <ArrowRight size={15} aria-hidden="true" />
-      </Link>
-    </article>
-  );
+        .
+      </>
+    ),
+  },
+];
 
-  if (!position.featured) return card;
+const siteUrl = "https://faultplane.io";
+const pageStructuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "HowTo",
+      "@id": `${siteUrl}/#quickstart-howto`,
+      name: "Install, connect, and verify FaultPlane",
+      isPartOf: { "@id": `${siteUrl}/#website` },
+      step: [
+        {
+          "@type": "HowToStep",
+          position: 1,
+          name: "Install FaultPlane runtime",
+          text: "Install FaultPlane runtime",
+        },
+        {
+          "@type": "HowToStep",
+          position: 2,
+          name: "Connect an OpenAI-compatible client",
+          text: "Point OpenAI-compatible client base_url to localhost:9090/v1",
+        },
+        {
+          "@type": "HowToStep",
+          position: 3,
+          name: "Verify the recovery setup",
+          text: "Verify health and run local recovery simulator",
+        },
+      ],
+    },
+    {
+      "@type": "FAQPage",
+      "@id": `${siteUrl}/#faq`,
+      isPartOf: { "@id": `${siteUrl}/#website` },
+      mainEntity: faqItems.map(({ question, answerText }) => ({
+        "@type": "Question",
+        name: question,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: answerText,
+        },
+      })),
+    },
+  ],
+};
 
-  return (
-    <div className="blue-ocean-featured-frame min-w-0 w-full h-full" key={position.id}>
-      {card}
-    </div>
-  );
-}
-
-function PositioningDiagram({
-  type,
+function FaqAccordionItem({
+  item,
 }: {
-  type: (typeof marketPositions)[number]["id"];
+  item: (typeof faqItems)[number];
 }) {
-  const labels = {
-    gateway: "Request gateway path with a broken stream segment",
-    workflow: "Application code enclosed by a workflow SDK",
-    faultplane: "Transport path across the OS socket boundary",
-  };
+  const [isOpen, setIsOpen] = useState(false);
+  const panelId = useId();
 
   return (
-    <div className={`blue-ocean-diagram blue-ocean-diagram-${type} w-full min-w-0`}>
-      <svg
-        className="w-full max-w-full h-auto"
-        viewBox="0 0 480 96"
-        role="img"
-        aria-label={labels[type]}
-        preserveAspectRatio="xMidYMid meet"
-      >
-        {type === "gateway" && (
-          <>
-            <rect className="blue-ocean-diagram-node" x="16" y="27" width="92" height="38" rx="9" />
-            <text className="blue-ocean-diagram-label" x="62" y="50" textAnchor="middle">CLIENT</text>
-            <path className="blue-ocean-diagram-line" d="M108 46H173" />
-            <rect className="blue-ocean-diagram-node" x="173" y="27" width="110" height="38" rx="9" />
-            <text className="blue-ocean-diagram-label" x="228" y="50" textAnchor="middle">HTTP ROUTE</text>
-            <path className="blue-ocean-diagram-break" d="M283 46H340" />
-            <path className="blue-ocean-diagram-cross" d="m306 37 18 18m0-18-18 18" />
-            <rect className="blue-ocean-diagram-node" x="350" y="27" width="114" height="38" rx="9" />
-            <text className="blue-ocean-diagram-label" x="407" y="50" textAnchor="middle">WORKER</text>
-            <text className="blue-ocean-diagram-caption" x="305" y="82" textAnchor="middle">REQUEST RETRY ≠ SESSION RESTORE</text>
-          </>
-        )}
-        {type === "workflow" && (
-          <>
-            <rect className="blue-ocean-diagram-node" x="22" y="27" width="90" height="38" rx="9" />
-            <text className="blue-ocean-diagram-label" x="67" y="50" textAnchor="middle">APP CODE</text>
-            <path className="blue-ocean-diagram-line" d="M112 46H150" />
-            <rect className="blue-ocean-diagram-wrapper" x="150" y="14" width="184" height="64" rx="12" />
-            <text className="blue-ocean-diagram-caption" x="242" y="29" textAnchor="middle">WORKFLOW SDK</text>
-            <rect className="blue-ocean-diagram-node" x="169" y="38" width="146" height="27" rx="7" />
-            <text className="blue-ocean-diagram-label" x="242" y="56" textAnchor="middle">DURABLE EXECUTION</text>
-            <path className="blue-ocean-diagram-line" d="M334 46H372" />
-            <rect className="blue-ocean-diagram-node" x="372" y="27" width="90" height="38" rx="9" />
-            <text className="blue-ocean-diagram-label" x="417" y="50" textAnchor="middle">WORKER</text>
-          </>
-        )}
-        {type === "faultplane" && (
-          <>
-            <rect className="blue-ocean-diagram-node" x="18" y="27" width="88" height="38" rx="9" />
-            <text className="blue-ocean-diagram-label" x="62" y="50" textAnchor="middle">AGENT</text>
-            <path className="blue-ocean-diagram-live-line" d="M106 46H184" />
-            <rect className="blue-ocean-diagram-shield" x="184" y="25" width="116" height="42" rx="11" />
-            <text className="blue-ocean-diagram-label" x="242" y="43" textAnchor="middle">OS SOCKET</text>
-            <text className="blue-ocean-diagram-caption" x="242" y="57" textAnchor="middle">INTENDED PATH</text>
-            <path className="blue-ocean-diagram-live-line" d="M300 46H376" />
-            <rect className="blue-ocean-diagram-node" x="376" y="27" width="88" height="38" rx="9" />
-            <text className="blue-ocean-diagram-label" x="420" y="50" textAnchor="middle">STANDBY</text>
-            <circle className="blue-ocean-diagram-pulse" cx="130" cy="46" r="4" />
-          </>
-        )}
-      </svg>
-    </div>
-  );
-}
-
-function BlueOceanPositioning() {
-  return (
-    <section
-      aria-labelledby="blue-ocean-heading"
-      className="section blue-ocean-positioning-section scroll-mt-24"
-      id="market-positioning"
+    <SpotlightCard
+      className={`fp-faq-item rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_1px_3px_rgba(15,23,42,0.03)] sm:p-6${isOpen ? " is-open" : ""}`}
     >
-      <div className="container w-full max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-10">
-        <div className="section-heading">
-          <span className="section-kicker">
-            A DISTINCT LAYER FOR SESSION CONTINUITY
+      <h3 className="m-0">
+        <button
+          aria-controls={panelId}
+          aria-expanded={isOpen}
+          className="fp-faq-trigger"
+          onClick={() => setIsOpen((open) => !open)}
+          type="button"
+        >
+          <span>{item.question}</span>
+          <span aria-hidden="true" className="fp-faq-toggle">
+            +
           </span>
-          <h2 id="blue-ocean-heading">
-            A different boundary from gateways and workflow engines.
-          </h2>
-          <p>
-            Gateways route requests, workflow SDKs persist application state,
-            and FaultPlane focuses on transport recovery at the OS boundary.
-            Each layer complements the others in a production agent stack.
+        </button>
+      </h3>
+      <div
+        aria-hidden={!isOpen}
+        className={`fp-faq-panel${isOpen ? " is-open" : ""}`}
+        id={panelId}
+      >
+        <div className="min-h-0 overflow-hidden">
+          <p className="mb-0 mt-3 text-sm leading-6 text-zinc-600">
+            {item.answer}
           </p>
         </div>
-        <div className="blue-ocean-grid grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
-          {marketPositions.map((position) => (
-            <PositioningCard key={position.id} position={position} />
-          ))}
-        </div>
       </div>
-    </section>
-  );
-}
-
-function DeveloperWorkflowShowcase() {
-  return (
-    <section
-      aria-labelledby="developer-workflow-heading"
-      className="section developer-workflow-section scroll-mt-24"
-      id="developer-workflows"
-    >
-      <div className="container w-full max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-10">
-        <div className="section-heading">
-          <span className="section-kicker">DEVELOPER WORKFLOWS</span>
-          <h2 id="developer-workflow-heading">
-            Start the daemon. Verify a documented route.
-          </h2>
-          <p>
-            Follow the local quickstart, then check the routes exposed by the
-            current public Go daemon before wiring model-provider traffic.
-          </p>
-        </div>
-
-        <div className="developer-workflow-grid">
-          <article className="developer-workflow-card">
-            <div className="developer-workflow-visual developer-workflow-visual-terminal">
-              <div className="developer-workflow-window-bar">
-                <span className="developer-workflow-window-dots" aria-hidden="true">
-                  <i />
-                  <i />
-                  <i />
-                </span>
-                <span>LOCAL TERMINAL</span>
-                <span className="developer-workflow-window-label">
-                  GO RUNTIME
-                </span>
-              </div>
-              <div className="developer-terminal-content" aria-label="Local daemon commands">
-                <p>
-                  <span aria-hidden="true">$</span> go build ./...
-                </p>
-                <p>
-                  <span aria-hidden="true">$</span> go run ./cmd/daemon
-                </p>
-              </div>
-              <div
-                className="developer-terminal-trace"
-                role="img"
-                aria-label="Recovery flow from signal to checkpoint to standby."
-              >
-                <span className="developer-terminal-trace-caption">
-                  <i aria-hidden="true" />
-                  REFERENCE FLOW · SIGNAL → CHECKPOINT → STANDBY
-                </span>
-                <div className="developer-terminal-trace-steps" aria-hidden="true">
-                  <span>SIGNAL</span>
-                  <ArrowRight size={13} />
-                  <span>CHECKPOINT</span>
-                  <ArrowRight size={13} />
-                  <span>STANDBY</span>
-                </div>
-              </div>
-              <Link
-                className="developer-workflow-action relative z-20 cursor-pointer"
-                href="/quickstart"
-              >
-                <span className="developer-workflow-action-label">
-                  <Terminal size={15} aria-hidden="true" />
-                  RUN THE LOCAL DAEMON
-                </span>
-                <span className="developer-workflow-action-icon">
-                  <ArrowRight size={16} aria-hidden="true" />
-                </span>
-              </Link>
-            </div>
-            <div className="developer-workflow-copy">
-              <span className="developer-workflow-eyebrow">01 / LOCAL RUNTIME</span>
-              <h3>Build and run the public Go daemon.</h3>
-              <p>
-                Start with the repository quickstart for the supported local
-                configuration and route map.
-              </p>
-            </div>
-          </article>
-
-          <article className="developer-workflow-card">
-            <div className="developer-workflow-visual developer-workflow-visual-editor">
-              <div className="developer-editor-window">
-                <div className="developer-editor-header">
-                  <span className="developer-editor-tab">health-check.sh</span>
-                  <span className="developer-editor-route">DOCUMENTED ROUTE</span>
-                </div>
-                <div className="developer-editor-code">
-                  <span className="developer-editor-line-number">01</span>
-                  <code>
-                    <span className="developer-editor-command">curl</span>{" "}
-                    http://localhost:8080/health
-                  </code>
-                </div>
-              </div>
-              <a
-                className="developer-workflow-action relative z-20 cursor-pointer"
-                href="https://faultplane.vercel.app/signup"
-                rel="noopener noreferrer"
-                target="_blank"
-              >
-                <span className="developer-workflow-action-label">
-                  GET STARTED WITH FAULTPLANE
-                </span>
-                <span className="developer-workflow-action-icon">
-                  <ArrowRight size={16} aria-hidden="true" />
-                </span>
-              </a>
-            </div>
-            <div className="developer-workflow-copy">
-              <span className="developer-workflow-eyebrow">02 / API CHECK</span>
-              <h3>Confirm the route before integrating.</h3>
-              <p>
-                The published Go daemon provides local health and telemetry
-                routes. See the API reference for current endpoints and
-                provider-integration options.
-              </p>
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
+    </SpotlightCard>
   );
 }
 
 export default function Home() {
-  const [dailyAgentRuns, setDailyAgentRuns] = useState(300);
-  const [averageInferenceCost, setAverageInferenceCost] = useState(2.5);
-  const [activeStep, setActiveStep] = useState(0);
-  const [hoveredStep, setHoveredStep] = useState<number | null>(null);
-  const [runtimeStage, setRuntimeStage] = useState(0);
-  const [runtimeSequencePlaying, setRuntimeSequencePlaying] = useState(false);
-  const [architectureLayer, setArchitectureLayer] = useState(0);
-  const [heroFailure, setHeroFailure] = useState(false);
-  const [expandedFaq, setExpandedFaq] = useState<string | null>(null);
-  const stageTabRefs = useRef<Array<HTMLButtonElement | null>>([]);
-  const prefersReducedMotion = useReducedMotion();
-  const highlightedStep = hoveredStep ?? activeStep;
-  const annualLoss = Math.round(
-    dailyAgentRuns * averageInferenceCost * 0.04 * 365,
-  );
+  const [recoveryStep, setRecoveryStep] = useState(0);
+  const [activeQuickstartStep, setActiveQuickstartStep] = useState(0);
+  const isPlaying = recoveryStep > 0 && recoveryStep < recoveryStages.length;
 
   useEffect(() => {
-    if (prefersReducedMotion) return;
+    if (!isPlaying) return;
 
-    const timer = window.setInterval(() => {
-      setActiveStep((current) => (current + 1) % kernelStages.length);
-    }, 4200);
+    const timer = window.setTimeout(() => {
+      setRecoveryStep((step) => step + 1);
+    }, 1100);
 
-    return () => window.clearInterval(timer);
-  }, [prefersReducedMotion]);
+    return () => window.clearTimeout(timer);
+  }, [isPlaying, recoveryStep]);
 
-  useEffect(() => {
-    if (!runtimeSequencePlaying) return;
+  function playRecovery() {
+    setRecoveryStep(1);
+  }
 
-    const timer = window.setInterval(() => {
-      setRuntimeStage((current) => (current + 1) % loopSteps.length);
-    }, 600);
-
-    return () => window.clearInterval(timer);
-  }, [runtimeSequencePlaying]);
+  function resetRecovery() {
+    setRecoveryStep(0);
+  }
 
   return (
-    <main className="w-full max-w-[100vw] overflow-x-clip homepage-main">
+    <main className="landing-page min-h-screen w-full overflow-x-clip bg-white text-zinc-950">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(pageStructuredData).replace(/</g, "\\u003c"),
+        }}
+      />
+      <aside className="fp-announcement-bar" aria-label="Site announcement">
+        <div className="fp-announcement-inner">
+          <div className="fp-announcement-message">
+            <span className="fp-announcement-badge">NEW</span>
+            <p>Reliable Execution for Long-Running AI Agents</p>
+          </div>
+          <a className="fp-announcement-link" href="#how-it-works">
+            Explore the platform <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </aside>
       <SiteNav />
 
-      <section className="hero scroll-mt-24">
-        <div className="hero-ambient-aura" aria-hidden="true" />
-        <div className="hero-grid" />
-
-        <div className="container w-full max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-10 hero-inner grid grid-cols-1 lg:grid-cols-12 gap-12 items-center pt-10 pb-16">
-          <motion.div
-            className="hero-copy lg:col-span-6 text-left"
-            initial={false}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55 }}
+      <section
+        className="fp-home-hero relative overflow-hidden border-b border-slate-200"
+      >
+        <div className="relative z-10 mx-auto flex w-full max-w-[1360px] flex-col items-center gap-10 px-5 pb-10 pt-12 text-center sm:px-8 sm:pb-12 sm:pt-16 lg:px-10 lg:pt-20">
+          <div className="max-w-[820px]">
+            <p className="fp-home-hero-eyebrow">
+              <span
+                aria-hidden="true"
+                className="mr-2 h-2 w-2 shrink-0 rounded-full bg-[#1A73E8] animate-pulse"
+              />
+              Crash Recovery for Coding &amp; Research Agents
+            </p>
+            <h1 className="fp-home-hero-title mx-auto max-w-[820px] bg-gradient-to-b from-slate-950 via-slate-900 to-slate-800 bg-clip-text text-4xl font-bold leading-[1.08] tracking-[-0.03em] text-transparent sm:text-5xl lg:text-[62px]">
+              Keep AI Agents Running{" "}
+              <span className="bg-gradient-to-r from-[#1A73E8] to-[#2563EB] bg-clip-text text-transparent">
+                Through Server Failures.
+              </span>
+            </h1>
+            <p className="fp-home-hero-copy mx-auto mt-6 max-w-[680px] text-base leading-7 sm:text-lg sm:leading-8">
+              Save progress as your AI agent works. When a server or API fails
+              mid-task, FaultPlane resumes on a healthy worker—<span className="font-semibold text-slate-900">without rewriting your code.</span>
+            </p>
+            <div className="mt-8 flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row">
+              <a
+                className="fp-home-cta-primary fp-hero-primary-cta group w-full shadow-[0_10px_25px_-6px_rgba(26,115,232,0.45)] active:scale-[0.98] sm:w-auto"
+                href="#quickstart"
+              >
+                Get Started Free{" "}
+                <span
+                  aria-hidden="true"
+                  className="transition-transform group-hover:translate-x-1"
+                >
+                  →
+                </span>
+              </a>
+              <a
+                className="fp-hero-secondary-cta w-full rounded-full border border-slate-200/90 bg-white/85 px-6 py-3 text-slate-900 shadow-sm backdrop-blur-md transition-all hover:bg-white hover:shadow-md sm:w-auto"
+                href="#quickstart"
+              >
+                Run Locally
+              </a>
+            </div>
+          </div>
+          <div
+            className="fp-hero-logo-strip w-full text-slate-700"
+            id="integrations"
           >
-            <div className="eyebrow hero-eyebrow-pill">
-              <span className="eyebrow-dot" aria-hidden="true" />
-              AUTONOMOUS AGENT CONTINUITY · OS-BOUNDARY SESSION RUNTIME
+            <p className="text-slate-700">Works out of the box with:</p>
+            <div className="fp-hero-marquee">
+              <div className="fp-hero-marquee-track">
+                <div className="fp-hero-marquee-group">
+                  {heroIntegrations.map(({ name, icon, href }) => (
+                    <a
+                      className="fp-hero-brand text-slate-700 transition-all duration-200 hover:-translate-y-0.5 hover:text-slate-950"
+                      href={href}
+                      key={name}
+                      rel="noopener noreferrer"
+                      target="_blank"
+                    >
+                      <Image
+                        alt=""
+                        className="fp-hero-brand-icon"
+                        height={22}
+                        src={icon}
+                        width={22}
+                      />
+                      <span>{name}</span>
+                    </a>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section
+        className="fp-recovery-section scroll-mt-24 bg-[#0B1020] py-16 text-white"
+        id="demo"
+        aria-labelledby="interactive-demo-heading"
+      >
+        <div className="mx-auto w-full max-w-5xl px-5 sm:px-8 lg:px-10">
+          <div className="mx-auto mb-6 max-w-3xl text-center">
+            <h2
+              className="text-3xl font-semibold leading-tight tracking-[-0.025em] text-white sm:text-5xl"
+              id="interactive-demo-heading"
+            >
+              Real Recovery. Verified Results.
+            </h2>
+            <p className="mb-0 mt-4 text-sm leading-6 text-slate-300 sm:text-base">
+              See a worker failure, checkpoint restoration, and agent recovery
+              in a local simulation. Review reproducible tests and benchmark
+              methodology.
+            </p>
+          </div>
+
+          <div
+            className={`fp-recovery-card fp-recovery-shell rounded-2xl border border-white/10 bg-[#0B101B]/90 p-6 shadow-2xl backdrop-blur-xl${isPlaying ? " is-playing" : ""}`}
+            aria-busy={isPlaying}
+          >
+            <span className="fp-dark-horizon-light" aria-hidden="true" />
+            <svg
+              aria-hidden="true"
+              className="fp-recovery-packet-flow"
+              focusable="false"
+              preserveAspectRatio="none"
+              viewBox="0 0 1000 8"
+            >
+              <path className="fp-recovery-packet-track" d="M0 4H1000" />
+              <circle className="fp-recovery-packet fp-recovery-packet-blue" r="2.5">
+                <animateMotion
+                  dur="3.2s"
+                  path="M0 4H1000"
+                  repeatCount="indefinite"
+                />
+              </circle>
+              <circle className="fp-recovery-packet fp-recovery-packet-green" r="2">
+                <animateMotion
+                  begin="1.6s"
+                  dur="3.8s"
+                  path="M0 4H1000"
+                  repeatCount="indefinite"
+                />
+              </circle>
+            </svg>
+            <div className="fp-recovery-header flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-4">
+              <ol
+                className="fp-recovery-steps"
+                aria-label="Recovery demonstration steps"
+              >
+                {recoveryStages.map((stage, index) => {
+                  const activeStage = Math.min(
+                    Math.max(recoveryStep - 1, 0),
+                    recoveryStages.length - 1,
+                  );
+                  const isComplete = index < activeStage;
+                  const isActive = index === activeStage;
+
+                  return (
+                    <li
+                      className={`fp-recovery-step${isActive ? " is-active" : ""}${isComplete ? " is-complete" : ""}`}
+                      key={stage}
+                      aria-current={isActive ? "step" : undefined}
+                    >
+                      <span className="fp-recovery-step-number">
+                        {isComplete ? "✓" : `0${index + 1}`}
+                      </span>
+                      <span>{stage}</span>
+                    </li>
+                  );
+                })}
+              </ol>
+              <div className="fp-recovery-actions flex shrink-0 items-center gap-2">
+                <button
+                  className="fp-home-cta-primary disabled:cursor-wait disabled:opacity-70"
+                  type="button"
+                  aria-pressed={isPlaying}
+                  onClick={playRecovery}
+                  disabled={isPlaying}
+                >
+                  <Play size={15} aria-hidden="true" fill="currentColor" />
+                  {isPlaying ? "Recovering..." : "Play Recovery"}
+                </button>
+                <button
+                  className="fp-home-cta-secondary"
+                  type="button"
+                  onClick={resetRecovery}
+                  disabled={recoveryStep === 0 && !isPlaying}
+                >
+                  <RotateCcw size={14} aria-hidden="true" />
+                  Reset
+                </button>
+              </div>
             </div>
 
-              <h1 className="break-words text-4xl font-bold leading-[1.06] tracking-[-0.035em] text-zinc-950 sm:text-5xl lg:text-[56px]">
-                Keep <span className="hero-value-gradient">AI agents alive</span> when underlying servers <span className="hero-value-gradient">fail</span>.
-            </h1>
+            <div className="fp-recovery-grid mt-5 grid grid-cols-1 gap-5 lg:grid-cols-2">
+              <div className="fp-recovery-code-panel fp-recovery-terminal">
+                <div className="fp-recovery-panel-heading">
+                  <span>OpenAI / LangGraph client</span>
+                  <span>Python</span>
+                </div>
+                <pre><code>{`from openai import OpenAI
+client = OpenAI(
+    base_url="http://localhost:9090/v1",
+)
+response = client.chat.completions.create(
+    model="gpt-4o",
+    stream=True,
+)`}</code></pre>
+              </div>
 
-            <p className="hero-sub mt-5 max-w-xl text-base leading-relaxed text-zinc-600 sm:text-lg">
-              Checkpoint live agent streams at the Linux socket boundary and
-              hot-swap failed GPU workers with{" "}
-              <strong className="font-semibold text-[#137333]">
-                9.4ms standby failover
-              </strong>
-              —with{" "}
-              <strong className="font-semibold text-[#1A73E8]">
-                zero SDK changes
-              </strong>{" "}
-              and{" "}
-              <strong className="font-semibold text-[#EA4335]">
-                0 lost tokens
-              </strong>
-              .
-            </p>
+              <div className="fp-recovery-code-panel fp-recovery-terminal fp-recovery-output-panel">
+                <div className="fp-recovery-panel-heading">
+                  <span>Live Recovery Output</span>
+                  <span>LIVE</span>
+                </div>
+                <div className="fp-recovery-log" role="log" aria-live="polite">
+                  {recoveryOutput.map((line, index) => {
+                    const isComplete =
+                      recoveryStep === recoveryStages.length ||
+                      index < recoveryStep - 1;
+                    const isActive =
+                      isPlaying && index === recoveryStep - 1;
 
-          </motion.div>
-
-          <div className="fp-hero-visual lg:col-span-6">
-            <div className="logo-spectrum-card w-full max-w-[620px] rounded-2xl bg-gradient-to-br from-[#1A73E8] via-[#EA4335] to-[#34A853] p-[1.5px] shadow-[0_24px_60px_rgba(15,23,42,0.08)]">
-              <div className="logo-spectrum-inner hero-stream-card-content w-full rounded-[14px] bg-white p-4 sm:p-6">
-                <div className="hero-simulation-controls">
-                  <div className="hero-simulation-topbar">
-                    <span className="hero-simulation-eyebrow">LIVE STREAM FAILOVER</span>
-                    <div
-                      className="hero-simulation-tabs"
-                      role="group"
-                      aria-label="Choose a stream failover simulation"
-                    >
-                      <button
-                        type="button"
-                        aria-pressed={!heroFailure}
-                        onClick={() => setHeroFailure(false)}
+                    return (
+                      <p
+                        className={`fp-recovery-log-line${isActive ? " is-active" : ""}${isComplete ? " is-complete" : ""}`}
+                        key={line}
                       >
-                        {!heroFailure && (
-                          <motion.span
-                            layoutId="hero-mode-indicator"
-                            className="hero-mode-indicator"
-                            transition={
-                              prefersReducedMotion
-                                ? { duration: 0 }
-                                : { type: "spring", stiffness: 440, damping: 34 }
-                            }
-                          />
-                        )}
-                        <span className="hero-mode-label">
-                          <span className="hero-mode-dot" aria-hidden="true">●</span>
-                          Normal Stream
+                        <span className="fp-recovery-log-number">
+                          [{String(index + 1).padStart(2, "0")}]
                         </span>
-                      </button>
-                      <button
-                        type="button"
-                        aria-pressed={heroFailure}
-                        onClick={() => setHeroFailure(true)}
-                      >
-                        {heroFailure && (
-                          <motion.span
-                            layoutId="hero-mode-indicator"
-                            className="hero-mode-indicator"
-                            transition={
-                              prefersReducedMotion
-                                ? { duration: 0 }
-                                : { type: "spring", stiffness: 440, damping: 34 }
-                            }
-                          />
-                        )}
-                        <span className="hero-mode-label">
-                          <Zap size={13} aria-hidden="true" />
-                          Simulate Worker-01 Crash
-                        </span>
-                      </button>
-                    </div>
-                  </div>
+                        <span>{line}</span>
+                      </p>
+                    );
+                  })}
                 </div>
-                <div className="hero-stream-outcomes w-full grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <article className="hero-stream-comparison hero-stream-comparison-before rounded-2xl bg-rose-50/60 p-4 sm:p-5">
-                    <h2 className="text-xs font-semibold tracking-wider text-stone-600">
-                      WITHOUT FAULTPLANE
-                    </h2>
-                    <p className="hero-stream-status-pill mb-0 mt-2">
-                      <span
-                        className={`hero-stream-status-icon${heroFailure ? " is-failed" : " is-active"}`}
-                        aria-hidden="true"
-                      >
-                        {heroFailure ? "✕" : "●"}
-                      </span>
-                      <span className="hero-stream-status-copy">
-                        {heroFailure
-                          ? "worker-01 SIGKILL · Stream dropped"
-                          : "worker-01 → Stream active"}
-                      </span>
-                    </p>
-                  </article>
-                  <article className="hero-stream-comparison hero-stream-comparison-after rounded-2xl bg-emerald-50/60 p-4 sm:p-5">
-                    <h2 className="text-xs font-semibold tracking-wider text-stone-700">
-                      WITH FAULTPLANE
-                    </h2>
-                    <p className="hero-stream-status-pill mb-0 mt-2">
-                      <span className="hero-stream-status-icon is-healthy" aria-hidden="true">
-                        ✓
-                      </span>
-                      <span className="hero-stream-status-copy">
-                        {heroFailure
-                          ? "worker-02 active · 0 tokens lost"
-                          : "worker-01 serving · Stream healthy"}
-                      </span>
-                    </p>
-                  </article>
-                </div>
-
-                <div className="hero-stream-progress w-full rounded-xl border border-zinc-200/80 bg-zinc-50 p-3.5">
-                  <div className="hero-stream-progress-heading">
-                    <span id="hero-stream-progress-label">
-                      CHECKPOINT RING BUFFER
-                    </span>
-                    <div className="hero-stream-progress-values">
-                      <strong>4,820 / 4,820 tokens · 100% Preserved</strong>
-                    </div>
-                  </div>
-                  <div
-                    className="hero-stream-progress-track"
-                    role="progressbar"
-                    aria-labelledby="hero-stream-progress-label"
-                    aria-valuemin={0}
-                    aria-valuemax={100}
-                    aria-valuenow={100}
-                    aria-valuetext="4,820 of 4,820 tokens preserved"
-                  >
-                    <motion.span
-                      initial={prefersReducedMotion ? false : { width: 0 }}
-                      animate={{ width: "100%" }}
-                      transition={{
-                        duration: prefersReducedMotion ? 0 : 1.15,
-                        ease: "easeOut",
-                        delay: prefersReducedMotion ? 0 : 0.18,
-                      }}
-                    />
-                  </div>
-                </div>
-
                 <div
-                  className={`hero-routing${heroFailure ? " is-failed-over" : ""}`}
-                  aria-label={`Stream from client agent through the FaultPlane ring buffer to worker-${heroFailure ? "02" : "01"}`}
-                >
-                  <svg
-                    className="hero-routing-svg w-full max-w-full h-auto"
-                    aria-hidden="true"
-                    viewBox="0 0 560 104"
-                  >
-                    <path className="hero-routing-path hero-routing-client-path" d="M150 52H180" />
-                    <path className="hero-routing-path hero-routing-primary-path" d="M350 52H380" />
-                    <rect className="hero-routing-node hero-routing-client" x="20" y="30" width="130" height="44" rx="10" />
-                    <rect className="hero-routing-node hero-routing-buffer" x="180" y="30" width="170" height="44" rx="10" />
-                    <rect className={`hero-routing-node ${heroFailure ? "hero-routing-worker-standby is-active" : "hero-routing-worker-primary is-active"}`} x="380" y="30" width="160" height="44" rx="10" />
-                    <text className="hero-routing-node-label" x="85" y="57" textAnchor="middle">Client Agent</text>
-                    <text className="hero-routing-node-label" x="265" y="57" textAnchor="middle">FaultPlane Ring Buffer</text>
-                    <text className="hero-routing-node-label" x="460" y="57" textAnchor="middle">worker-{heroFailure ? "02" : "01"}</text>
-                    <circle className="hero-routing-packet hero-routing-packet-primary" r="4">
-                      <animateMotion dur="1.8s" repeatCount="indefinite" path="M150 52H180 350 380" />
-                    </circle>
-                  </svg>
-                </div>
-
-                <div
-                  className="hero-simulation-telemetry"
+                  className={`fp-recovery-outcome fp-recovery-status-pill${recoveryStep === recoveryStages.length ? " is-recovered" : ""}`}
                   role="status"
                   aria-live="polite"
                 >
-                  <span className="hero-simulation-signal">
-                    <span className="hero-live-dot" aria-hidden="true" />
-                    STREAM HEALTHY
-                  </span>
-                  <span className="hero-simulation-metric-inline">
-                    HANDOFF: <strong>0.4ms / 9.4ms</strong>
-                  </span>
-                  <span className="hero-simulation-metric-inline">
-                    TOKENS LOST: <strong>0</strong>
-                  </span>
-                </div>
-
-              </div>
-            </div>
-          </div>
-
-        </div>
-      </section>
-
-      <section
-        aria-label="Framework compatibility"
-        className="compatibility-strip scroll-mt-24 border-y border-stone-200/80 bg-white/60 py-5"
-        id="integrations"
-      >
-        <div className="container compatibility-container w-full max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-10">
-          <p className="compatibility-heading mb-3 text-center font-mono text-xs uppercase tracking-wider text-stone-400">
-            AI INFRASTRUCTURE ECOSYSTEMS
-          </p>
-          <div className="ecosystem-logo-row flex flex-wrap items-center justify-center gap-8 py-6 opacity-80 sm:gap-12">
-            {stackBadges.map(({ id, label, logos }) => (
-              <span
-                className="ecosystem-logo-item inline-flex items-center justify-center"
-                key={id}
-                role="img"
-                aria-label={label}
-                title={label}
-              >
-                <span className="inline-flex items-center gap-2" aria-hidden="true">
-                  {logos.map(({ src, width, height }) => (
-                    <Image
-                      key={src}
-                      src={src}
-                      alt=""
-                      width={width}
-                      height={height}
-                      className="ecosystem-logo h-[22px] w-auto object-contain"
-                    />
-                  ))}
-                </span>
-              </span>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section
-        aria-labelledby="why-now-heading"
-        className="why-now-section"
-        id="why-now"
-      >
-        <div className="container w-full max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-10">
-          <div className="why-now-frame">
-            <div className="why-now-surface">
-              <div className="why-now-copy">
-                <span className="why-now-kicker">THE 2026 SHIFT · WHY NOW</span>
-                <h2 id="why-now-heading">
-                  AI moved from <span className="why-now-blue">2-second prompts</span> to{" "}
-                  <span className="why-now-green">2-hour autonomous sessions.</span>
-                </h2>
-                <p>
-                  Legacy HTTP gateways were built for stateless web requests—when a GPU
-                  worker fails mid-task, the stream breaks and the agent restarts from
-                  scratch. FaultPlane introduces an OS-boundary session runtime that
-                  keeps long-running agents alive across hardware failures with zero
-                  SDK changes.
-                </p>
-              </div>
-              <div
-                className="why-now-timeline"
-                role="group"
-                aria-label="How agent workloads have changed"
-              >
-                <article className="why-now-era-card">
-                  <div className="why-now-era-heading">
-                    <span className="why-now-era-dot is-muted" aria-hidden="true" />
-                    <span>2023–2024 · Stateless Chat</span>
-                    <span className="why-now-era-badge is-muted">HTTP</span>
-                  </div>
-                  <p>Single request-response · Retry on failure works</p>
-                </article>
-                <article className="why-now-era-card is-current">
-                  <div className="why-now-era-heading">
-                    <span className="why-now-era-dot is-current" aria-hidden="true" />
-                    <span>2026+ · Multi-Hour Autonomous Agents</span>
-                    <span className="why-now-era-badge is-current">CONTINUOUS</span>
-                  </div>
-                  <p>
-                    Continuous tool chains · Socket checkpointing + 9.4ms standby
-                    failover + $/hr eBPF token caps
-                  </p>
-                </article>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <DeveloperWorkflowShowcase />
-      <ProductShowcase />
-
-      <section className="section section-muted scroll-mt-24" id="production-economics">
-        <div className="container w-full max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-10">
-          <div
-            className="section-heading text-left max-w-2xl"
-            style={{ maxWidth: "42rem", margin: 0, textAlign: "left" }}
-          >
-            <span className="section-kicker">PRODUCTION ECONOMICS</span>
-            <h2 className="production-economics-heading tracking-[-0.035em]">
-              What mid-flight failures actually cost.
-            </h2>
-            <p>
-              Spot GPU preemptions and upstream socket drops rarely show up in
-              local tests, but compound quickly across daily agent runs.
-            </p>
-          </div>
-
-          <div className="production-failure-grid grid grid-cols-1 items-stretch gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {productionFailureModes.map((mode) => (
-              <article
-                className="production-mode-card flex h-full flex-col rounded-2xl border border-zinc-200/90 bg-white p-6 shadow-[0_2px_10px_rgba(0,0,0,0.03)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_30px_rgba(26,115,232,0.08)]"
-                key={mode.number}
-              >
-                <div className="mb-5 flex items-center justify-between">
-                  <span className="font-mono text-xs font-semibold text-zinc-500">
-                    {mode.number}
-                  </span>
-                  <span
-                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full"
-                    style={{
-                      backgroundColor: mode.iconBackground,
-                      color: mode.accent,
-                    }}
-                  >
-                    <mode.Icon size={16} strokeWidth={2} aria-hidden="true" />
-                  </span>
-                </div>
-                <h3 className="mb-3 text-lg font-semibold text-zinc-900">
-                  {mode.title}
-                </h3>
-                <p className="mb-0 text-sm leading-6 text-zinc-600">
-                  {mode.text}
-                </p>
-              </article>
-            ))}
-          </div>
-
-          <div className="production-estimator-card mt-8 grid grid-cols-1 items-stretch gap-6 rounded-2xl border border-zinc-200/90 bg-white p-6 shadow-[0_2px_10px_rgba(0,0,0,0.03)] md:p-8 lg:grid-cols-12">
-            <div className="flex flex-col justify-center gap-6 lg:col-span-6">
-              <label className="grid gap-3 text-sm font-medium text-zinc-800">
-                <span className="flex items-center justify-between gap-4">
-                  <span>Daily Agent Runs</span>
-                  <strong className="economics-control-value font-mono tabular-nums text-zinc-950">
-                    {dailyAgentRuns.toLocaleString("en-US")}
+                  <span>SIMULATION STATUS:</span>
+                  <strong>
+                    {recoveryStep === recoveryStages.length
+                      ? "RECOVERED"
+                      : isPlaying
+                        ? "RECOVERING"
+                        : "Ready to play"}
                   </strong>
-                </span>
-                <input
-                  type="range"
-                  min="50"
-                  max="5000"
-                  step="50"
-                  value={dailyAgentRuns}
-                  onChange={(event) =>
-                    setDailyAgentRuns(Number(event.currentTarget.value))
-                  }
-                  aria-label="Daily Agent Runs"
-                  className="w-full accent-[#1A73E8]"
-                />
-              </label>
-
-              <label className="grid gap-3 text-sm font-medium text-zinc-800">
-                <span className="flex items-center justify-between gap-4">
-                  <span>Average Inference Cost per Run</span>
-                  <strong className="economics-control-value font-mono tabular-nums text-zinc-950">
-                    ${averageInferenceCost.toFixed(2)}
-                  </strong>
-                </span>
-                <input
-                  type="range"
-                  min="0.5"
-                  max="20"
-                  step="0.5"
-                  value={averageInferenceCost}
-                  onChange={(event) =>
-                    setAverageInferenceCost(Number(event.currentTarget.value))
-                  }
-                  aria-label="Average Inference Cost per Run"
-                  className="w-full accent-[#1A73E8]"
-                />
-              </label>
-
-              <p className="mb-0 text-xs leading-5 text-zinc-500">
-                Estimates use a 4% mid-flight interruption rate across 365 days.
-                Adjust the assumptions to model your workload&apos;s exposure.
-              </p>
-            </div>
-
-            <div className="grid content-center gap-4 lg:col-span-6">
-              <div className="rounded-xl border border-rose-200/80 bg-rose-50/50 p-5">
-                <span className="block text-sm text-zinc-600">
-                  Estimated Annual Compute at Risk
-                </span>
-                <strong
-                  className="economics-result-value mt-2 block font-mono tabular-nums text-2xl font-semibold text-[#EA4335] sm:text-3xl"
-                  aria-live="polite"
-                >
-                  ${annualLoss.toLocaleString("en-US")} / yr
-                </strong>
-              </div>
-              <div className="rounded-xl border border-emerald-200/80 bg-emerald-50/50 p-5">
-                <span className="block text-sm text-zinc-600">
-                  Target recovery state with FaultPlane
-                </span>
-                <strong className="economics-status-value mt-2 block font-mono text-2xl font-semibold tabular-nums text-[#137333] sm:text-3xl">
-                  ${annualLoss.toLocaleString("en-US")} / yr preserved
-                </strong>
-                <Link
-                  className="mt-3 inline-flex items-center gap-2 rounded-full bg-[#137333] px-4 py-2 text-xs font-semibold text-white shadow-xs transition-all hover:bg-[#0F5A28]"
-                  href="/quickstart"
-                >
-                  Start saving with FaultPlane <ArrowRight size={14} aria-hidden="true" />
-                </Link>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-
-
-
-
-
-
-
-
-
-
-
-
-      <section className="section scroll-mt-24" id="product">
-        <div className="container w-full max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-10">
-          <span id="platform" className="block scroll-mt-24" aria-hidden="true" />
-          <div className="section-heading">
-            <span className="section-kicker">
-              RUNTIME, VISUALIZED · LIVE SESSION RECOVERY
-            </span>
-
-            <h2>A three-stage path from socket signal to standby.</h2>
-
-            <div className="runtime-stage-heading-row">
-              <p>
-                The runtime detects a broken upstream, checkpoints unacknowledged
-                stream data, and moves the active transport to a warm standby.
-              </p>
-              <button
-                type="button"
-                className="runtime-stage-play relative z-20 cursor-pointer rounded-full bg-[#1A73E8] px-5 py-2.5 text-xs font-semibold text-white shadow-[0_4px_14px_rgba(26,115,232,0.25)] transition-all hover:bg-[#1557B0] sm:text-sm"
-                aria-pressed={runtimeSequencePlaying}
-                onClick={() => setRuntimeSequencePlaying((playing) => !playing)}
-              >
-                {runtimeSequencePlaying ? <Pause size={14} /> : <Play size={14} />}
-                {runtimeSequencePlaying
-                  ? "Pause sequence"
-                  : "Play 3-Stage Recovery Sequence"}
-              </button>
-            </div>
-          </div>
-
-          <div
-            className="runtime-stage-grid grid grid-cols-1 lg:grid-cols-3 gap-6 w-full items-stretch"
-            role="group"
-            aria-label="Interactive three-stage runtime pipeline"
-          >
-            {loopSteps.map(([number, title, text, mechanism, headline], index) => (
-              <article
-                className={`loop-card runtime-stage-card min-w-0 p-6 sm:p-7 rounded-2xl bg-white border border-zinc-200/90 shadow-2xs hover:border-zinc-300 transition-all flex flex-col justify-between h-full cursor-pointer${runtimeStage === index ? " is-active" : ""}`}
-                key={number}
-                onMouseEnter={() => setRuntimeStage(index)}
-                onFocusCapture={() => setRuntimeStage(index)}
-              >
-                <span className="fp-card-accent" aria-hidden="true" />
-                <button
-                  type="button"
-                  className="runtime-stage-select"
-                  aria-label={`Select stage ${number}: ${title}`}
-                  aria-pressed={runtimeStage === index}
-                  onClick={() => {
-                    setRuntimeSequencePlaying(false);
-                    setRuntimeStage(index);
-                  }}
-                >
-                  <span className="loop-number">{number}</span>
-                  <span>{title}</span>
-                </button>
-                {index === 0 ? (
-                  <SignalDetectionDiagram isActive={runtimeStage === index} />
-                ) : index === 1 ? (
-                  <RingBufferDiagram isActive={runtimeStage === index} />
-                ) : (
-                  <WorkerHandoffDiagram isActive={runtimeStage === index} />
-                )}
-                <h3>{headline}</h3>
-                <p>{highlightMetrics(text)}</p>
-                <span className="runtime-stage-mechanism inline-flex items-center px-2.5 py-1 rounded-md bg-zinc-100 border border-zinc-200/80 text-[11px] font-mono font-medium text-zinc-700 w-fit mt-4">
-                  {mechanism}
-                </span>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <IntegrationSwitcher />
-      <BlueOceanPositioning />
-
-      <section className="section section-muted scroll-mt-24" id="comparison">
-        <div className="container w-full max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-10">
-          <span id="compare" className="block scroll-mt-24" aria-hidden="true" />
-          <div className="section-heading">
-            <span className="section-kicker">WHY FAULTPLANE IS DIFFERENT</span>
-            <h2>Live session continuity at the OS layer.</h2>
-            <p>
-              This comparison describes the intended architectural boundary.
-              Review the public daemon&apos;s registered routes before directing
-              model-provider traffic through it.
-            </p>
-          </div>
-
-          <div className="comparison-table-scroll w-full max-w-full overflow-x-auto -mx-1 px-1 rounded-2xl border border-zinc-200" style={{ marginTop: "32px" }}>
-            <table
-              className="comparison-table w-full min-w-[640px]"
-              aria-label="Comparison of standard gateways, workflow SDKs, and FaultPlane"
-              style={{
-                width: "100%",
-                borderCollapse: "separate",
-                borderSpacing: 0,
-                overflow: "hidden",
-                background: "#fff",
-                textAlign: "left",
-              }}
-            >
-              <colgroup>
-                <col />
-                <col />
-                <col />
-                <col className="comparison-featured-column" />
-              </colgroup>
-              <thead>
-                <tr>
-                  {comparisonHeaders.map(({ title, subtext }, index) => (
-                    <th
-                      key={title}
-                      scope="col"
-                      className={index === 3 ? "comparison-featured-cell" : undefined}
-                      style={{
-                        padding: "18px 16px",
-                        background: index === 3 ? "transparent" : "#f8fafc",
-                        borderBottom: "1px solid rgba(226, 232, 240, 0.9)",
-                        borderLeft: index === 3 ? "1px solid rgba(37, 99, 235, 0.18)" : undefined,
-                        borderRight: index === 3 ? "1px solid rgba(37, 99, 235, 0.18)" : undefined,
-                        color: index === 3 ? "#0f172a" : "#334155",
-                        fontSize: "13px",
-                        lineHeight: 1.4,
-                      }}
-                    >
-                      <span>{title}</span>
-                      <small className="comparison-subtext">{subtext}</small>
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {comparisonRows.map((row) => (
-                  <tr key={row[0]}>
-                    {row.map((cell, index) => (
-                      <td
-                        key={`${row[0]}-${index}`}
-                        className={index === 3 ? "comparison-featured-cell" : undefined}
-                        style={{
-                          padding: "16px",
-                          borderBottom: "1px solid rgba(226, 232, 240, 0.9)",
-                          background: index === 3 ? "transparent" : "#fff",
-                          borderLeft: index === 3 ? "1px solid rgba(37, 99, 235, 0.18)" : undefined,
-                          borderRight: index === 3 ? "1px solid rgba(37, 99, 235, 0.18)" : undefined,
-                          color: index === 3 ? "#0f172a" : "#475569",
-                          fontSize: "13px",
-                          fontWeight: index === 3 ? 650 : 450,
-                          lineHeight: 1.5,
-                          verticalAlign: "top",
-                        }}
-                      >
-                        {index === 3 ? (
-                          <span className="comparison-featured-content">
-                            <span className="comparison-check-badge" aria-hidden="true">
-                              <Check size={12} />
-                            </span>
-                            <span>{highlightMetrics(cell)}</span>
-                          </span>
-                        ) : (
-                          highlightMetrics(cell)
-                        )}
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <div className="container w-full max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-10">
-        <BenchmarkExplorer />
-      </div>
-
-      <section className="section section-muted scroll-mt-24" id="why">
-        <div className="container w-full max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-10 why-grid grid grid-cols-1 lg:grid-cols-12">
-          <div className="section-heading lg:col-span-5">
-            <span className="section-kicker">KERNEL CHECKPOINT LOOP</span>
-
-            <h2>
-              Deterministic failover
-              <br />
-              in four stages.
-            </h2>
-
-            <p>
-              FaultPlane detects worker failure at the Linux socket boundary,
-              checkpoints live state, and resumes the session on a healthy GPU.
-            </p>
-          </div>
-
-          <div className="why-panel lg:col-span-7">
-            <div className="why-panel-label">
-              CONTROL LOOP
-            </div>
-
-            <div
-              className="why-panel-flow"
-              role="tablist"
-              aria-label="Kernel checkpoint stages"
-            >
-              <svg
-                className="why-flow-beam w-full max-w-full h-auto"
-                aria-hidden="true"
-                viewBox="0 0 1000 100"
-                preserveAspectRatio="none"
-              >
-                <defs>
-                  <linearGradient id="kernel-flow-gradient" x1="0" x2="1">
-                    <stop offset="0%" stopColor="#1A73E8" />
-                    <stop offset="36%" stopColor="#FBBC04" />
-                    <stop offset="68%" stopColor="#EA4335" />
-                    <stop offset="100%" stopColor="#34A853" />
-                  </linearGradient>
-                </defs>
-                <path className="why-flow-beam-base" d="M75 50H925" />
-                <path className="why-flow-beam-trace" d="M75 50H925" />
-              </svg>
-              {kernelStages.map((stage, index) => (
-                <button
-                  type="button"
-                  className={`why-flow-step${highlightedStep === index ? " is-active" : ""}`}
-                  key={stage.label}
-                  id={`kernel-stage-tab-${index}`}
-                  role="tab"
-                  aria-selected={activeStep === index}
-                  aria-controls="kernel-stage-detail"
-                  tabIndex={activeStep === index ? 0 : -1}
-                  ref={(element) => {
-                    stageTabRefs.current[index] = element;
-                  }}
-                  onMouseEnter={() => setHoveredStep(index)}
-                  onMouseLeave={() => setHoveredStep(null)}
-                  onFocus={() => setHoveredStep(index)}
-                  onBlur={() => setHoveredStep(null)}
-                  onClick={() => setActiveStep(index)}
-                  onKeyDown={(event) => {
-                    let nextIndex: number | null = null;
-                    if (event.key === "ArrowRight") {
-                      nextIndex = (index + 1) % kernelStages.length;
-                    } else if (event.key === "ArrowLeft") {
-                      nextIndex = (index - 1 + kernelStages.length) % kernelStages.length;
-                    } else if (event.key === "Home") {
-                      nextIndex = 0;
-                    } else if (event.key === "End") {
-                      nextIndex = kernelStages.length - 1;
-                    }
-
-                    if (nextIndex !== null) {
-                      event.preventDefault();
-                      setActiveStep(nextIndex);
-                      stageTabRefs.current[nextIndex]?.focus();
-                    }
-                  }}
-                  style={{ "--step-color": stage.color } as CSSProperties}
-                >
-                  <span className="why-flow-step-index">
-                    0{index + 1} · {stage.label}
-                  </span>
-                  <strong>{stage.title}</strong>
-                </button>
-              ))}
-            </div>
-
-            <div
-              className="why-stage-detail"
-              id="kernel-stage-detail"
-              role="tabpanel"
-              aria-labelledby={`kernel-stage-tab-${highlightedStep}`}
-            >
-              <div>
-                <span className="why-stage-detail-kicker">
-                  STAGE 0{highlightedStep + 1} · {kernelStages[highlightedStep].label}
-                </span>
-                <strong>{kernelStages[highlightedStep].mechanism}</strong>
-                <p>{kernelStages[highlightedStep].detail}</p>
-              </div>
-              <span className="why-stage-detail-note">
-                Reference mechanism · configured by host and policy
-              </span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-
-      <section className="section section-muted scroll-mt-24" id="control-plane">
-        <div className="container w-full max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-10">
-          <div className="section-heading">
-            <span className="section-kicker">CONTROL PLANE &amp; OBSERVABILITY</span>
-            <h2>LLM stream reliability, from node health to recovery.</h2>
-            <p>
-              Explore a browser-based sample cluster view of worker status,
-              stream offsets, and recovery policy.
-            </p>
-          </div>
-          <LiveControlPlaneWidget />
-        </div>
-      </section>
-
-
-
-      <FailureLabWorkspace />
-
-      <section className="section reference-topology-section scroll-mt-24" id="architecture">
-        <div className="container w-full max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-10">
-          <div className="section-heading reference-topology-heading">
-            <span className="section-kicker">
-              REFERENCE TOPOLOGY / EXAMPLE
-            </span>
-
-            <h2>Explore FaultPlane&apos;s three runtime layers.</h2>
-
-            <p>
-                Select a layer to highlight its role in the reference topology.
-                Recovery behavior depends on your protocol and deployment.
-            </p>
-          </div>
-
-          <div className="reference-topology-grid grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-            <div className="reference-topology-layers lg:col-span-5 flex flex-col justify-between gap-3">
-              {runtimeLayers.map((layer, index) => {
-                const icons = [
-                  <Zap key="daemon" size={17} />,
-                  <Shield key="socket" size={17} />,
-                  <Network key="transport" size={17} />,
-                ];
-
-                return (
-                  <button
-                    type="button"
-                    className={`reference-topology-layer h-auto min-h-[88px] p-4 sm:p-5 flex items-start gap-3.5 text-left rounded-2xl border ${
-                      architectureLayer === index ? "is-active" : ""
-                    }`}
-                    key={layer.title}
-                    data-layer={index}
-                    style={{ "--layer-accent": layer.color } as CSSProperties}
-                    aria-pressed={architectureLayer === index}
-                    onClick={() => setArchitectureLayer(index)}
-                  >
-                    <span className="reference-topology-number">
-                      0{index + 1}
-                    </span>
-                    <span className="reference-topology-icon">
-                      {icons[index]}
-                    </span>
-                    <span className="reference-topology-copy">
-                      <strong className="leading-snug">{layer.title}</strong>
-                      <small className="mt-1 leading-relaxed">
-                        {layer.description}
-                      </small>
-                      <span className="reference-topology-tags">
-                        {layer.tags.map((tag) => (
-                          <span key={tag}>{tag}</span>
-                        ))}
-                      </span>
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="reference-topology-diagram lg:col-span-7 h-full flex flex-col justify-between bg-[#0B1120] text-zinc-100 border border-zinc-800 rounded-2xl p-6 sm:p-8 shadow-[0_24px_60px_rgba(15,23,42,0.14)]">
-              <div className="reference-topology-header">
-                <span className="reference-topology-label">
-                  TRANSPORT TOPOLOGY
-                </span>
-                <span className="reference-topology-flow">
-                  REFERENCE PATH
-                </span>
-              </div>
-
-              <div className="reference-topology-node reference-node-client">
-                <strong>Client AI Agent</strong>
-                <span>Open Stream · Port 443</span>
-              </div>
-
-              <svg className="reference-topology-beam w-full max-w-full h-auto" aria-hidden="true" width="100%" height="42" viewBox="0 0 400 42" preserveAspectRatio="none">
-                <path d="M200 0v42" />
-                <circle cx="200" cy="0" r="3">
-                  <animate attributeName="cy" values="0;42" dur="1.7s" repeatCount="indefinite" />
-                </circle>
-              </svg>
-
-              <div
-                className={`reference-topology-node reference-node-runtime ${
-                  architectureLayer <= 1 ? "is-highlighted" : ""
-                }`}
-              >
-                <div className="reference-topology-node-heading">
-                  <strong>FaultPlane Session Runtime</strong>
-                  <span className="reference-topology-state is-green">
-                    RING BUFFER SYNCED · 0B DROPPED
-                  </span>
-                </div>
-                <span
-                  className={`reference-topology-socket ${
-                    architectureLayer === 1 ? "is-highlighted" : ""
-                  }`}
-                >
-                  Linux Socket Boundary
-                </span>
-              </div>
-
-              <svg className="reference-topology-split w-full max-w-full h-auto" aria-hidden="true" width="100%" height="60" viewBox="0 0 400 60" preserveAspectRatio="none">
-                <path className="reference-topology-branch-primary" d="M200 0v14H95v46" />
-                <path className="reference-topology-branch-standby" d="M200 0v14h105v46" />
-                <circle className="reference-topology-handoff-dot" cx="0" cy="0" r="3">
-                  <animateMotion dur="1.8s" repeatCount="indefinite" path="M200 2v12h105v42" />
-                </circle>
-              </svg>
-
-              <div className="reference-topology-workers">
-                <div
-                  className={`reference-topology-worker reference-worker-primary ${
-                    architectureLayer === 1 ? "is-highlighted" : ""
-                  }`}
-                >
-                  <div className="reference-topology-worker-heading">
-                    <strong>worker-01</strong>
-                    <span className="reference-topology-state is-red">
-                      PRIMARY · SIGKILL
-                    </span>
-                  </div>
-                  <span className="reference-topology-worker-detail">
-                    Primary worker
-                  </span>
-                </div>
-                <div
-                  className={`reference-topology-worker reference-worker-standby ${
-                    architectureLayer === 1 ? "is-highlighted" : ""
-                  }`}
-                >
-                  <div className="reference-topology-worker-heading">
-                    <strong>worker-02</strong>
-                    <span className="reference-topology-state is-green">
-                      STANDBY · ACTIVE 9.4ms
-                    </span>
-                  </div>
-                  <span className="reference-topology-worker-detail">
-                    Serving the recovered stream
-                  </span>
                 </div>
               </div>
-              <div
-                className={`reference-topology-node reference-node-shield ${
-                  architectureLayer === 2 ? "is-highlighted" : ""
-                }`}
-              >
-                <strong>FaultPlane Shield™</strong>
-                <span>eBPF/XDP NIC Admission + Runaway Token Guard</span>
+            </div>
+
+            <div className="fp-recovery-action-bar">
+              <div className="fp-recovery-proof-links">
+                <a href="https://github.com/FaultPlane/FaultPlane/tree/main/data-plane/agent_sim" target="_blank" rel="noopener noreferrer">
+                  Explore simulator tests <span aria-hidden="true">↗</span>
+                </a>
+                <a href="https://github.com/FaultPlane/FaultPlane/blob/main/BENCHMARK_METHODOLOGY.md" target="_blank" rel="noopener noreferrer">
+                  Review benchmark methodology <span aria-hidden="true">↗</span>
+                </a>
               </div>
-            </div>
-          </div>
-
-          <div className="section-link topology-link">
-            <Link className="button button-light topology-link-button" href="/architecture">
-              Explore the full architecture
-              <ArrowRight size={15} />
-            </Link>
-          </div>
-        </div>
-      </section>
-
-
-
-      <EngineeringProof />
-      <BenefitsGrid />
-
-      <section className="section section-muted scroll-mt-24" id="faultplane-shield">
-        <div className="container w-full max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-10">
-          <span id="shield" className="block scroll-mt-24" aria-hidden="true" />
-          <div className="section-heading">
-            <span className="section-kicker">FAULTPLANE SHIELD™</span>
-            <h2>
-              {highlightMetrics(
-                "FaultPlane Shield™ adds Linux eBPF protection for GPU fleets.",
-              )}
-            </h2>
-            <p>
-              FaultPlane Shield™ is our closed-source Rust and Linux eBPF/XDP
-              commercial engine. It adds kernel protection, token limits, and load
-              shedding before GPU workers are affected.
-            </p>
-            <span className="shield-engine-badge">
-              PROPRIETARY COMMERCIAL ENGINE
-            </span>
-            <div className="mt-4 flex flex-wrap gap-2">
-              <span className="rounded-md border border-blue-200/80 bg-blue-50 px-2.5 py-1 font-mono text-xs font-semibold text-[#1A73E8]">
-                Configured $/hr token cap
-              </span>
-              <span className="rounded-md border border-[#FBBC04] bg-[#FFF8E1] px-2.5 py-1 font-mono text-xs font-semibold text-[#765800]">
-                Workload-specific policy
-              </span>
-            </div>
-          </div>
-
-          <div
-            className="fp-shield-grid mt-7 grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch"
-          >
-            {[
-              {
-                number: "01",
-                title: "eBPF / XDP Kernel Packet Guard",
-                text: "Drops flood traffic at the NIC before it reaches inference workers.",
-                badge: "XDP · NIC FILTER",
-                Icon: Shield,
-                accent: "#1a73e8",
-                iconBackground: "#eff6ff",
-              },
-              {
-                number: "02",
-                title: "Rust Token-Runaway Cap",
-                text: "Limits token spend and sheds GPU load before runaway loops exceed the configured budget.",
-                badge: "RUST · RATE LIMIT",
-                Icon: Zap,
-                accent: "#34a853",
-                iconBackground: "#ecfdf5",
-              },
-            ].map((capability) => (
-              <article
-                className="fp-feature-card fp-shield-card h-full flex flex-col justify-between p-6 sm:p-7 rounded-2xl bg-white border border-zinc-200/90 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_12px_36px_rgba(15,23,42,0.05)]"
-                key={capability.number}
-              >
-                <div className="shield-card-topline">
-                  <span className="shield-card-index" style={{ color: capability.accent }}>
-                    <span
-                      className="shield-card-icon"
-                      style={{ background: capability.iconBackground }}
-                    >
-                      <capability.Icon size={16} aria-hidden="true" />
-                    </span>
-                    {capability.number}
-                  </span>
-                  <span className="shield-card-badge">
-                    {capability.badge}
-                  </span>
-                </div>
-                <div className="shield-card-copy">
-                  <h3>
-                    {capability.title}
-                  </h3>
-                  <p>
-                    {capability.text}
-                  </p>
-                </div>
-                {capability.number === "01" ? (
-                  <div
-                    className="shield-telemetry-panel shield-telemetry-ingress"
-                    role="group"
-                    aria-label="XDP policy telemetry preview"
-                  >
-                    <div className="shield-telemetry-summary">
-                      <div>
-                        <span className="shield-telemetry-eyebrow">SAMPLE KERNEL TELEMETRY</span>
-                        <strong>NIC Ingress: <span>14.2k <small>req/s</small></span></strong>
-                      </div>
-                      <div className="shield-traffic-sparkline" aria-hidden="true">
-                        {[34, 51, 42, 70, 57, 84, 63, 75, 48, 91, 67, 78].map((height, index) => (
-                          <i key={index} style={{ height: `${height}%`, animationDelay: `${index * 45}ms` }} />
-                        ))}
-                      </div>
-                    </div>
-                    <div className="shield-telemetry-statuses">
-                      <span className="shield-status-clean">
-                        <i aria-hidden="true" />
-                        CLEAN TRAFFIC PASSED
-                      </span>
-                      <span className="shield-status-dropped">
-                        <i aria-hidden="true" />
-                        FLOOD DROPPED AT XDP
-                      </span>
-                    </div>
-                  </div>
-                ) : (
-                  <div
-                    className="shield-telemetry-panel shield-telemetry-budget"
-                    role="group"
-                    aria-label="Configured spend cap preview"
-                  >
-                    <div className="shield-budget-heading">
-                      <span className="shield-telemetry-eyebrow">SAMPLE POLICY METER</span>
-                      <strong>Hourly Budget Cap: <span>$50.00 / hr</span></strong>
-                    </div>
-                    <div
-                      className="shield-budget-meter"
-                      role="img"
-                      aria-label="Policy threshold visualization: 50 dollars per hour"
-                    >
-                      <div className="shield-budget-track">
-                        <span />
-                        <i />
-                      </div>
-                      <div className="shield-budget-scale">
-                        <span>$0</span>
-                        <strong>CAP · $50/hr</strong>
-                      </div>
-                    </div>
-                    <span className="shield-status-armed">
-                      <i aria-hidden="true" />
-                      CIRCUIT BREAKER ARMED
-                    </span>
-                  </div>
-                )}
-              </article>
-            ))}
-          </div>
-
-          <div
-            className="shield-commercial-bar rounded-2xl bg-gradient-to-r from-[#ECFDF5] via-[#F0FDF4] to-[#EFF6FF] border border-emerald-200/80 p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
-          >
-            <div className="shield-commercial-copy">
-              <span>SHIELD PRO · COMMERCIAL LICENSE</span>
-              <p>
-                FaultPlane Shield™ Pro starts at{" "}
-                <strong>$299/mo</strong> plus <strong>$29/node</strong>.
-                Confirm scope and terms before purchase.
-              </p>
-            </div>
-            <a
-              href="https://faultplane.vercel.app/signup?plan=shield-pro"
-              className="button button-dark shield-commercial-cta relative z-20 cursor-pointer"
-            >
-              Request Commercial License <ArrowRight size={15} aria-hidden="true" />
-            </a>
-          </div>
-        </div>
-      </section>
-
-      <PricingRoadmap />
-
-      <div className="container w-full max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-10">
-        <PolicyGenerator />
-      </div>
-
-      <section className="section scroll-mt-24" id="developers">
-        <div className="container w-full max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-10 developer-grid items-stretch">
-          <div className="section-heading">
-            <span className="section-kicker">FOR DEVELOPERS</span>
-
-            <h2>Run it. Inspect it. Change it.</h2>
-
-            <p>
-              Inspect the runtime source, build it locally, and run controlled
-              failure scenarios before deploying it.
-            </p>
-
-            <div className="section-actions">
-              <Link className="button button-dark" href="/quickstart">
-                Quickstart
-                <ArrowRight size={16} />
-              </Link>
-
-              <Link className="button button-light" href="/architecture">
-                Architecture
-                <ArrowRight size={16} />
-              </Link>
-            </div>
-          </div>
-
-          <CopyCommand
-            className="code-panel"
-            language="Go"
-            command={`go build ./...
-go test ./...
-go run ./cmd/daemon`}
-          />
-        </div>
-      </section>
-
-      <section className="section section-muted scroll-mt-24" id="teams">
-        <div className="container w-full max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-10 teams-grid items-stretch">
-          <div className="section-heading teams-editorial-card flex flex-col justify-between p-8 sm:p-10 rounded-3xl bg-white border border-zinc-200/90 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_12px_36px_rgba(15,23,42,0.05)]">
-            <div>
-              <span className="section-kicker">FOR TEAMS</span>
-
-              <h2>Build resilience into the runtime.</h2>
-
-              <p>
-                For teams operating long-running workloads, FaultPlane provides
-                a foundation for explicit resilience policies, runtime
-                enforcement, and operational visibility.
-              </p>
-            </div>
-
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              <Link
-                className="rounded-full bg-[#1A73E8] hover:bg-[#1557B0] text-white text-sm font-semibold px-6 py-2.5 shadow-[0_4px_14px_rgba(26,115,232,0.28)] hover:-translate-y-0.5 transition-all"
-                href="https://faultplane.vercel.app/signup"
-              >
-                Get Started Free →
-              </Link>
-              <Link
-                className="rounded-full bg-zinc-50 hover:bg-zinc-100 border border-zinc-200/90 text-zinc-900 text-sm font-semibold px-4 py-2 transition-all flex items-center gap-2"
-                href="/quickstart"
-              >
-                <span className="teams-quickstart-icon" aria-hidden="true">
-                  <Terminal size={13} />
-                </span>
-                Quickstart CLI
-              </Link>
-            </div>
-          </div>
-
-          <div className="teams-capability-panel">
-            <div className="teams-capability-header">
-              <span>RUNTIME CAPABILITY MAP</span>
-              <span className="teams-capability-status">
-                <i aria-hidden="true" />
-                DESIGN VIEW
-              </span>
-            </div>
-
-            <div
-              className="teams-capability-flow"
-              role="img"
-              aria-label="Runtime sequence: observe infrastructure signals, apply a resilience policy, and coordinate recovery."
-            >
-              <span className="teams-capability-stage is-blue">
-                <i aria-hidden="true" />
-                <Activity size={14} aria-hidden="true" />
-                SIGNAL
-              </span>
-              <i aria-hidden="true" />
-              <span className="teams-capability-stage is-amber">
-                <i aria-hidden="true" />
-                <Layers3 size={14} aria-hidden="true" />
-                POLICY
-              </span>
-              <i aria-hidden="true" />
-              <span className="teams-capability-stage is-green">
-                <i aria-hidden="true" />
-                <Check size={14} aria-hidden="true" />
-                RECOVERY
-              </span>
-            </div>
-
-            <div className="teams-capability-grid">
-              <article className="teams-capability-card cursor-pointer">
-                <span className="teams-capability-icon is-blue">
-                  <Shield size={17} aria-hidden="true" />
-                </span>
-                <span className="teams-capability-number">01 / POLICY</span>
-                <strong>Runtime resilience policies</strong>
-                <small>Define responses for supported failure signals.</small>
-              </article>
-              <article className="teams-capability-card cursor-pointer">
-                <span className="teams-capability-icon is-red">
-                  <Activity size={17} aria-hidden="true" />
-                </span>
-                <span className="teams-capability-number">02 / SIGNALS</span>
-                <strong>Infrastructure signal handling</strong>
-                <small>Connect host and transport events to runtime behavior.</small>
-              </article>
-              <article className="teams-capability-card cursor-pointer">
-                <span className="teams-capability-icon is-green">
-                  <Network size={17} aria-hidden="true" />
-                </span>
-                <span className="teams-capability-number">03 / RECOVERY</span>
-                <strong>Recovery and enforcement controls</strong>
-                <small>Coordinate checkpoint and standby workflows.</small>
-              </article>
-              <article className="teams-capability-card cursor-pointer">
-                <span className="teams-capability-icon is-amber">
-                  <Zap size={17} aria-hidden="true" />
-                </span>
-                <span className="teams-capability-number">04 / VISIBILITY</span>
-                <strong>Observable runtime behaviour</strong>
-                <small>Review runtime events and recovery outcomes.</small>
-              </article>
-            </div>
-
-            <Link className="teams-capability-cta" href="/architecture">
-              Explore team capabilities
-              <ArrowRight size={15} aria-hidden="true" />
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      <section className="section guides-resource-section scroll-mt-24">
-        <div className="container w-full max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-10">
-          <GuideCards />
-        </div>
-      </section>
-
-      <EngineeringUpdates />
-
-      <BottomConversionBanner />
-      <section className="section faq-section scroll-mt-24" id="faq">
-        <div className="faq-layout container w-full max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-          <aside className="faq-sidebar lg:col-span-4 lg:sticky lg:top-28">
-            <div className="faq-editorial-heading">
-              <span className="section-kicker">FAQ</span>
-              <h2>Session continuity, clearly explained.</h2>
-              <p>
-                Everything engineering teams ask before deploying FaultPlane
-                on production GPU clusters.
-              </p>
-            </div>
-            <div className="faq-support-card mt-6 p-5 rounded-2xl bg-[#FAFAFA] border border-zinc-200/80">
-              <p>Need custom multi-cluster architecture review?</p>
-              <a
-                href="mailto:deveshchauhan00001@gmail.com?subject=FaultPlane%20Architecture%20Review"
-                className="relative z-20 cursor-pointer"
-              >
-                Talk to Engineering <ArrowRight size={15} aria-hidden="true" />
+              <a className="fp-recovery-sim-note" href="#quickstart">
+                Want to verify this on your own machine? Run the local simulator
+                in 10 seconds →
               </a>
             </div>
-          </aside>
-          <div className="faq-list lg:col-span-8 space-y-3.5">
-            {faqEntries.map(({ number, question, answer }) => {
-              const isOpen = expandedFaq === number;
-              const answerId = `faq-answer-${number}`;
+          </div>
+        </div>
+      </section>
 
-              return (
-                <article
-                  className={`faq-item${isOpen ? " is-open" : ""}`}
-                  key={number}
+      <section
+        className="fp-why-faultplane-section fp-why-how-section border-y border-slate-200/60 bg-slate-50/70 py-20"
+        id="why-faultplane"
+        aria-labelledby="why-faultplane-heading"
+      >
+        <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-8 lg:px-10">
+          <div className="fp-why-showcase mx-auto max-w-6xl">
+            <div className="relative z-10 mx-auto max-w-3xl text-center">
+              <h2
+                className="text-3xl font-semibold leading-tight tracking-[-0.04em] text-slate-950 sm:text-5xl"
+                id="why-faultplane-heading"
+              >
+                Why FaultPlane?
+              </h2>
+              <p className="mx-auto mb-0 mt-4 max-w-3xl text-base leading-7 text-slate-600 sm:text-lg">
+                Recover interrupted OpenAI, Anthropic, and LangGraph workloads with
+                a{" "}
+                <code className="fp-base-url-pill font-semibold text-[#1A73E8]">
+                  1-line base_url swap
+                </code>
+                —no proprietary workflow SDKs or code rewrites.
+              </p>
+            </div>
+          </div>
+          <div
+            className="fp-how-it-works-block mt-10 scroll-mt-24"
+            id="how-it-works"
+            aria-labelledby="how-it-works-heading"
+          >
+            <h2
+              className="mb-7 text-center text-2xl font-semibold leading-tight tracking-[-0.04em] text-slate-950 sm:text-3xl"
+              id="how-it-works-heading"
+            >
+              How FaultPlane Works
+            </h2>
+            <div className="fp-how-it-works-grid">
+              <SpotlightCard
+                className="fp-how-it-works-card group"
+                href="#quickstart"
+              >
+                <span className="fp-how-it-works-number">01</span>
+                <p>SAVE</p>
+                <h3>Save</h3>
+                <p>Preserve execution checkpoints.</p>
+              </SpotlightCard>
+              <SpotlightCard
+                className="fp-how-it-works-card group"
+                href="#quickstart"
+              >
+                <span className="fp-how-it-works-number">02</span>
+                <p>DETECT</p>
+                <h3>Detect</h3>
+                <p>Identify worker failures.</p>
+              </SpotlightCard>
+              <SpotlightCard
+                className="fp-how-it-works-card group"
+                href="#quickstart"
+              >
+                <span className="fp-how-it-works-number">03</span>
+                <p>RECOVER</p>
+                <h3>Recover</h3>
+                <p>Restore saved state on a healthy worker.</p>
+              </SpotlightCard>
+            </div>
+            <p className="fp-how-it-works-note">
+              External tool actions may require application-level retries and
+              idempotency.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section
+        className="fp-use-cases-section bg-white py-20 sm:py-28"
+        id="use-cases"
+        aria-labelledby="use-cases-heading"
+      >
+        <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-8 lg:px-10">
+          <div className="mx-auto mb-10 max-w-2xl text-center sm:mb-14">
+            <h2
+              className="text-3xl font-semibold leading-tight tracking-[-0.04em] text-slate-950 sm:text-5xl"
+              id="use-cases-heading"
+            >
+              Built for Long-Running AI Agents
+            </h2>
+          </div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {useCases.map(({ title, description, Icon, color }) => (
+              <SpotlightCard
+                className="fp-use-case-card"
+                href="#quickstart"
+                key={title}
+              >
+                <span
+                  className="fp-use-case-icon"
+                  style={{ "--use-case-color": color } as CSSProperties}
                 >
-                  <h3 className="faq-question-heading">
-                    <button
-                      type="button"
-                      className="faq-trigger relative z-20 cursor-pointer"
-                      aria-expanded={isOpen}
-                      aria-controls={answerId}
-                      onClick={() =>
-                        setExpandedFaq(isOpen ? null : number)
-                      }
-                    >
-                      <span className="faq-number">{number}</span>
-                      <span className="faq-question">{question}</span>
-                      <span className="faq-toggle" aria-hidden="true">+</span>
-                    </button>
-                  </h3>
-                  <div
-                    className={`faq-answer${isOpen ? " is-open" : ""}`}
-                    id={answerId}
-                    aria-hidden={!isOpen}
+                  <Icon size={22} strokeWidth={1.8} aria-hidden="true" />
+                </span>
+                <h3>{title}</h3>
+                <p>{description}</p>
+              </SpotlightCard>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section
+        className="scroll-mt-24 bg-slate-50/60 py-20"
+        id="product-suite"
+        aria-labelledby="product-suite-heading"
+      >
+        <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-8 lg:px-10">
+          <div className="mb-8 max-w-2xl">
+            <p className="mb-3 text-sm font-medium text-blue-700">
+              Open Source · Free
+            </p>
+            <h2
+              className="text-3xl font-semibold leading-tight tracking-[-0.035em] sm:text-4xl"
+              id="product"
+            >
+              One Runtime. Reliable AI Agent Execution.
+            </h2>
+            <p className="mb-0 mt-3 text-base leading-7 text-zinc-600">
+              Start with the FaultPlane Core Runtime. Additional products and
+              capabilities are outlined on the roadmap.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 items-stretch gap-5 lg:gap-6">
+            {products.slice(0, 1).map((product) => (
+              <article
+                className={`product-suite-card fp-hover-lift flex h-full min-h-[500px] flex-col overflow-hidden rounded-3xl border p-5 shadow-[0_12px_36px_rgba(15,23,42,0.08)] sm:p-7 ${
+                  product.theme === "dark"
+                    ? "product-suite-card-dark border-[#26344A] bg-[#0F172A] text-white"
+                    : "product-suite-card-light border-zinc-200 bg-white text-zinc-950"
+                }`}
+                onMouseMove={(event) => {
+                  const bounds = event.currentTarget.getBoundingClientRect();
+                  event.currentTarget.style.setProperty(
+                    "--mouse-x",
+                    `${event.clientX - bounds.left}px`,
+                  );
+                  event.currentTarget.style.setProperty(
+                    "--mouse-y",
+                    `${event.clientY - bounds.top}px`,
+                  );
+                }}
+                key={product.name}
+              >
+                {product.theme === "dark" && (
+                  <span className="fp-dark-horizon-light" aria-hidden="true" />
+                )}
+                <div
+                  className={`product-suite-visual overflow-hidden rounded-3xl border ${
+                    product.theme === "dark"
+                      ? "product-suite-visual-dark border-white/10"
+                      : "product-suite-visual-light border-zinc-200/80"
+                  }`}
+                >
+                  <ProductVisual
+                    kind={product.visual}
+                    dark={product.theme === "dark"}
+                  />
+                </div>
+                <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+                  <p className="product-suite-product-name mb-0 text-sm font-semibold">
+                    {product.name}
+                  </p>
+                  <span className="product-suite-tier rounded-full px-3 py-1.5 text-xs font-semibold">
+                    {product.tier}
+                  </span>
+                </div>
+                <h3 className="product-suite-title mt-5 text-2xl font-bold leading-tight tracking-[-0.03em] sm:text-3xl">
+                  {product.title}
+                </h3>
+                <p className="product-suite-description mb-0 mt-3 max-w-xl text-sm leading-6 sm:text-base sm:leading-7">
+                  {product.description}
+                </p>
+                <a
+                  className="fp-home-cta-primary product-suite-cta mt-auto w-fit"
+                  href={product.href}
+                  target={product.href.startsWith("https://") ? "_blank" : undefined}
+                  rel={
+                    product.href.startsWith("https://")
+                      ? "noopener noreferrer"
+                      : undefined
+                  }
+                >
+                  {product.action} <span aria-hidden="true">→</span>
+                </a>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section
+        className="scroll-mt-24 border-y border-slate-200/70 bg-white py-20"
+        id="quickstart"
+        aria-labelledby="quickstart-heading"
+      >
+        <div className="mx-auto w-full px-4 sm:px-6 lg:px-8">
+          <div className="fp-quickstart-shell mx-auto w-full max-w-6xl rounded-3xl border border-slate-200/80 bg-white p-8 shadow-[0_8px_40px_-12px_rgba(15,23,42,0.08)] sm:p-12">
+            <div className="mb-8 max-w-2xl">
+              <p className="mb-3 text-sm font-medium text-blue-700">
+                Start Building With FaultPlane
+              </p>
+              <h2
+                className="text-3xl font-semibold leading-tight tracking-[-0.035em] sm:text-4xl"
+                id="quickstart-heading"
+              >
+                Install. Connect. Verify.
+              </h2>
+              <p className="mb-0 mt-3 text-base leading-7 text-slate-600">
+                Install the local runtime, route a supported client through the
+                proxy, and verify your configuration.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
+              <div className="fp-quickstart-steps relative space-y-3 lg:col-span-5">
+                {quickstartSteps.map((step, index) => (
+                  <button
+                    aria-pressed={activeQuickstartStep === index}
+                    className={`fp-quickstart-step ${
+                      activeQuickstartStep === index ? "is-active" : ""
+                    }`}
+                    key={step.label}
+                    onClick={() => setActiveQuickstartStep(index)}
+                    onMouseMove={(event) => {
+                      const bounds = event.currentTarget.getBoundingClientRect();
+                      event.currentTarget.style.setProperty(
+                        "--mouse-x",
+                        `${event.clientX - bounds.left}px`,
+                      );
+                      event.currentTarget.style.setProperty(
+                        "--mouse-y",
+                        `${event.clientY - bounds.top}px`,
+                      );
+                    }}
+                    type="button"
                   >
-                    <div className="faq-answer-inner">
-                      <p>{answer}</p>
-                    </div>
-                  </div>
-                </article>
-              );
-            })}
+                    <span
+                      className={`fp-quickstart-step-label ${
+                        activeQuickstartStep === index ? "is-active" : ""
+                      }`}
+                    >
+                      {step.label}
+                    </span>
+                    <span className="fp-quickstart-step-title">{step.title}</span>
+                    <span className="fp-quickstart-step-description">
+                      {step.description}
+                    </span>
+                  </button>
+                ))}
+              </div>
+
+              <div className="fp-quickstart-console relative overflow-hidden rounded-3xl border border-white/10 bg-[#0B101B] p-6 shadow-[0_24px_48px_-12px_rgba(15,23,42,0.28)] sm:p-8 lg:col-span-7">
+                <span
+                  aria-hidden="true"
+                  className="fp-quickstart-console-beam"
+                />
+                <div className="relative z-10">
+                  {activeQuickstartStep === 0 && (
+                    <>
+                      <CopyCommand
+                        className="fp-quickstart-console-command"
+                        language="install.sh"
+                        command="curl -fsSL https://faultplane.io/install.sh | bash"
+                      />
+                      <div
+                        aria-label="Install output preview"
+                        className="fp-quickstart-install-output"
+                      >
+                        <span>
+                          <i aria-hidden="true">✓</i> Download complete
+                        </span>
+                        <span>
+                          <i aria-hidden="true">✓</i> Setup complete
+                        </span>
+                      </div>
+                    </>
+                  )}
+                  {activeQuickstartStep === 1 && (
+                    <CopyCommand
+                      className="fp-quickstart-console-command"
+                      language="base_url"
+                      command={'base_url="http://localhost:9090/v1"'}
+                    />
+                  )}
+                  {activeQuickstartStep === 2 && (
+                    <>
+                      <CopyCommand
+                        className="fp-quickstart-console-command"
+                        language="health-check.sh"
+                        command="curl http://localhost:8080/health"
+                      />
+                      <div className="fp-quickstart-console-simulator">
+                        <p>Local recovery simulator</p>
+                        <CopyCommand
+                          className="fp-quickstart-console-command"
+                          language="agent_sim"
+                          command="go run ./data-plane/agent_sim"
+                        />
+                      </div>
+                    </>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-7 flex flex-wrap gap-3">
+              <a className="fp-home-cta-primary" href="/docs">
+                Read Documentation <span aria-hidden="true">→</span>
+              </a>
+              <a className="fp-home-cta-secondary" href="/quickstart">
+                View Quickstart
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section
+        className="scroll-mt-24 border-y border-slate-200/70 bg-zinc-50/80 py-20"
+        id="faq"
+        aria-labelledby="faq-heading"
+      >
+        <div className="mx-auto grid w-full max-w-[1200px] grid-cols-1 gap-8 px-5 sm:px-8 lg:grid-cols-12 lg:gap-12 lg:px-10">
+          <div className="lg:col-span-4">
+            <h2
+              className="text-3xl font-semibold leading-tight tracking-[-0.035em]"
+              id="faq-heading"
+            >
+              Engineering FAQ
+            </h2>
+            <p className="mb-0 mt-3 text-base leading-7 text-zinc-600">
+              Clear boundaries. No magic claims.
+            </p>
+          </div>
+          <div className="space-y-3 lg:col-span-8">
+            {faqItems.map((item) => (
+              <FaqAccordionItem item={item} key={item.question} />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section
+        className="fp-security-section bg-white py-20 sm:py-24"
+        id="security"
+        aria-labelledby="security-heading"
+      >
+        <div className="mx-auto grid w-full max-w-[1200px] grid-cols-1 items-start gap-10 px-5 sm:px-8 lg:grid-cols-[.8fr_1.2fr] lg:gap-16 lg:px-10">
+          <div className="max-w-xl">
+            <p className="mb-3 text-sm font-semibold tracking-wide text-blue-700">
+              Privacy &amp; Security
+            </p>
+            <h2
+              className="text-3xl font-semibold leading-tight tracking-[-0.04em] text-slate-950 sm:text-5xl"
+              id="security-heading"
+            >
+              Your Infrastructure.{" "}
+              <span className="bg-gradient-to-r from-[#1A73E8] to-[#2563EB] bg-clip-text text-transparent">
+                Your Control.
+              </span>
+            </h2>
+            <p className="mb-0 mt-5 text-base leading-7 text-slate-600">
+              Review deployment requirements and data boundaries before
+              connecting production workloads. Capabilities depend on your
+              selected plan, host, and integration.
+            </p>
+          </div>
+          <ul className="fp-security-list">
+            <li><span>Self-hosted deployment options</span></li>
+            <li><span>Infrastructure-level control</span></li>
+            <li><span>Transparent recovery behavior</span></li>
+            <li>
+              <span>Documented security boundaries</span>
+              <a href="/security">Review security details</a>
+            </li>
+            <li>
+              <span>Clear data-handling policies</span>
+              <a href="/privacy">Read the privacy policy</a>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section
+        className="scroll-mt-24 bg-white px-4 py-14 sm:px-6 sm:py-16 lg:px-8"
+        id="community"
+        aria-labelledby="community-heading"
+      >
+        <div className="mx-auto w-full max-w-6xl rounded-3xl border border-slate-200/90 bg-gradient-to-br from-slate-50 via-white to-blue-50/40 p-8 shadow-[0_8px_30px_rgba(15,23,42,0.05)] sm:p-10">
+          <div className="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
+            <div className="max-w-xl">
+              <h2
+                className="text-3xl font-semibold leading-tight tracking-[-0.035em] sm:text-4xl"
+                id="community-heading"
+              >
+                Built in the Open
+              </h2>
+              <p className="mb-0 mt-3 text-base leading-7 text-zinc-600">
+                Inspect the source code, run the local recovery simulator, and
+                review verified developer benchmarks.
+              </p>
+            </div>
+            <div className="fp-open-source-links flex shrink-0 flex-wrap items-center gap-3">
+              <a
+                className="inline-flex cursor-pointer items-center justify-center rounded-full bg-slate-900 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-slate-800 active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+                href="https://github.com/FaultPlane/FaultPlane"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                View Source on GitHub ↗
+              </a>
+              <a
+                className="inline-flex cursor-pointer items-center justify-center rounded-full border border-slate-200/90 bg-white px-5 py-2.5 text-sm font-medium text-slate-800 shadow-xs transition-all hover:-translate-y-0.5 hover:bg-slate-50 active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+                href="/quickstart"
+              >
+                Run Local Benchmarks ↗
+              </a>
+              <a
+                className="inline-flex cursor-pointer items-center justify-center rounded-full border border-blue-200/70 bg-blue-50 px-5 py-2.5 text-sm font-medium text-[#1A73E8] transition-all hover:-translate-y-0.5 hover:bg-blue-100/80 active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+                href="https://github.com/FaultPlane/FaultPlane/blob/main/docs/PIONEERS.md"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Community Pioneers →
+              </a>
+            </div>
           </div>
         </div>
       </section>

@@ -60,7 +60,7 @@ export default function Quickstart() {
               </p>
               <CopyCommand
                 language="shell"
-                command="git clone https://github.com/devloperdevesh/FaultPlane.git && cd FaultPlane && go build ./... && go run ./cmd/daemon"
+                command="git clone https://github.com/FaultPlane/FaultPlane.git && cd FaultPlane && go build ./... && go run ./cmd/daemon"
               />
             </article>
 
@@ -72,9 +72,18 @@ export default function Quickstart() {
               <h3>Check the local HTTP API</h3>
               <p>
                 Verify live daemon health, worker status, and runtime metrics
-                using Python, TypeScript, Go, or cURL.
+                using Python, TypeScript, Go, or cURL. OpenAI-compatible SSE
+                requests use the local proxy endpoint below.
               </p>
               <EndpointTabs />
+              <div className="rounded-xl border border-blue-200/80 bg-blue-50/60 p-4">
+                <span className="block text-xs font-semibold uppercase tracking-wide text-blue-800">
+                  OpenAI-compatible SSE proxy endpoint
+                </span>
+                <code className="mt-2 block break-all text-sm text-zinc-900">
+                  http://localhost:9090/v1/chat/completions
+                </code>
+              </div>
             </article>
 
             <article className="docs-step-card quickstart-step-card docs-step-card-green h-full p-6 sm:p-7 rounded-2xl bg-white border border-zinc-200 flex flex-col gap-4">
@@ -195,7 +204,7 @@ export default function Quickstart() {
           </div>
           <div className="quickstart-cta-actions">
             <a
-              href="https://faultplane.vercel.app/signup"
+              href="https://app.faultplane.io/signup"
               target="_blank"
               rel="noopener noreferrer"
             >
@@ -204,7 +213,7 @@ export default function Quickstart() {
             <Link href="/failure-lab">Try Browser Failure Lab →</Link>
             <Link href="/docs">API Reference →</Link>
             <a
-              href="https://github.com/devloperdevesh/FaultPlane"
+              href="https://github.com/FaultPlane/FaultPlane"
               target="_blank"
               rel="noopener noreferrer"
             >

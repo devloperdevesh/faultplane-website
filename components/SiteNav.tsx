@@ -29,6 +29,7 @@ type MenuEntry = {
   href: string;
   icon: LucideIcon;
   tone: "blue" | "green" | "amber" | "rose";
+  status?: "Supported" | "Roadmap";
   external?: boolean;
 };
 
@@ -37,7 +38,7 @@ const platformFeatures: MenuEntry[] = [
     label: "Live Socket Failover",
     description:
       "Detect broken upstream sockets and hot-swap standby workers mid-stream.",
-    href: "/#product",
+    href: "/#demo",
     icon: Activity,
     tone: "blue",
   },
@@ -45,7 +46,7 @@ const platformFeatures: MenuEntry[] = [
     label: "Zero-Copy Ring Buffer",
     description:
       "Checkpoint SSE frames and tool chunks with explicit stream offsets.",
-    href: "/#product",
+    href: "/#product-suite",
     icon: Layers3,
     tone: "green",
   },
@@ -53,7 +54,7 @@ const platformFeatures: MenuEntry[] = [
     label: "FaultPlane Shield™ (eBPF)",
     description:
       "Kernel-level XDP packet flood protection for supported GPU fleets.",
-    href: "/#shield",
+    href: "/#product-suite",
     icon: Shield,
     tone: "rose",
   },
@@ -61,7 +62,7 @@ const platformFeatures: MenuEntry[] = [
     label: "Runaway Token Guard",
     description:
       "Enforce configured spend limits to help contain runaway agent loops.",
-    href: "/#shield",
+    href: "/#product-suite",
     icon: Zap,
     tone: "amber",
   },
@@ -87,28 +88,28 @@ const solutionUseCases: MenuEntry[] = [
   {
     label: "Autonomous Coding Agents",
     description: "Test recovery for long-running code and tool workflows.",
-    href: "/#teams",
+    href: "/#demo",
     icon: Terminal,
     tone: "blue",
   },
   {
     label: "Multi-Step Tool Workflows",
     description: "Keep session state available across upstream failures.",
-    href: "/#product",
+    href: "/#demo",
     icon: Layers3,
     tone: "green",
   },
   {
     label: "Spot GPU Preemption Recovery",
     description: "Validate a configured standby recovery path.",
-    href: "/#production-economics",
+    href: "/guides/spot-gpu-preemptions-ai-agents",
     icon: Activity,
     tone: "rose",
   },
   {
     label: "Runaway Loop Cost Control",
     description: "Apply configured limits to help manage inference spend.",
-    href: "/#shield",
+    href: "/#product-suite",
     icon: Zap,
     tone: "amber",
   },
@@ -116,32 +117,44 @@ const solutionUseCases: MenuEntry[] = [
 
 const supportedStacks: MenuEntry[] = [
   {
-    label: "OpenAI & Anthropic ecosystems",
-    description: "Review provider-specific integration requirements.",
+    label: "OpenAI & Anthropic APIs",
+    description: "Route compatible provider requests through the local gateway.",
     href: "/docs",
     icon: Network,
     tone: "blue",
+    status: "Supported",
   },
   {
-    label: "vLLM & HuggingFace TGI",
-    description: "Evaluate model-serving options for your architecture.",
+    label: "LangGraph workflows",
+    description: "Recover supported agent workloads through the same gateway.",
     href: "/architecture",
     icon: Layers3,
     tone: "green",
+    status: "Supported",
   },
   {
-    label: "LangGraph & CrewAI",
-    description: "Keep your existing agent framework in the stack.",
-    href: "/#integrations",
+    label: "vLLM endpoints",
+    description: "Connect through OpenAI-compatible chat-completions routes.",
+    href: "/docs",
     icon: Activity,
     tone: "amber",
+    status: "Supported",
   },
   {
-    label: "Linux Kernel 5.15+ & Kubernetes",
-    description: "Review runtime and deployment requirements.",
-    href: "/architecture",
+    label: "CrewAI integrations",
+    description: "Dedicated framework support is on the roadmap.",
+    href: "/roadmap",
     icon: Shield,
     tone: "rose",
+    status: "Roadmap",
+  },
+  {
+    label: "Hugging Face TGI",
+    description: "Dedicated serving support is on the roadmap.",
+    href: "/roadmap",
+    icon: Network,
+    tone: "blue",
+    status: "Roadmap",
   },
 ];
 
@@ -191,7 +204,7 @@ const developerLinks: MenuEntry[] = [
   {
     label: "GitHub Issues & Roadmap",
     description: "Browse the public project and open issues.",
-    href: "https://github.com/devloperdevesh/FaultPlane/issues",
+    href: "https://github.com/FaultPlane/FaultPlane/issues",
     icon: Activity,
     tone: "blue",
     external: true,
@@ -229,13 +242,20 @@ function FeatureLink({
       <span className="mega-feature-copy min-w-0 flex-1 break-words leading-snug">
         <strong>{entry.label}</strong>
         <small>{entry.description}</small>
+        {entry.status && (
+          <span
+            className={`mega-status-pill mega-status-pill-${entry.status.toLowerCase()}`}
+          >
+            {entry.status}
+          </span>
+        )}
       </span>
     </>
   );
 
   return entry.external ? (
     <a
-      className="mega-feature-link min-w-0 flex items-start gap-3.5 p-3 rounded-xl"
+      className="mega-feature-link min-w-0 flex items-start gap-3.5 rounded-xl p-3 transition-colors hover:bg-slate-50"
       href={entry.href}
       target="_blank"
       rel="noopener noreferrer"
@@ -245,7 +265,7 @@ function FeatureLink({
     </a>
   ) : (
     <Link
-      className="mega-feature-link min-w-0 flex items-start gap-3.5 p-3 rounded-xl"
+      className="mega-feature-link min-w-0 flex items-start gap-3.5 rounded-xl p-3 transition-colors hover:bg-slate-50"
       href={entry.href}
       onClick={onNavigate}
     >
@@ -371,7 +391,7 @@ function MenuPanel({
           through the FaultPlane community.
         </p>
         <a
-          href="https://github.com/devloperdevesh/FaultPlane"
+          href="https://github.com/FaultPlane/FaultPlane"
           target="_blank"
           rel="noopener noreferrer"
           onClick={onNavigate}
@@ -594,7 +614,7 @@ export default function SiteNav() {
               </div>
             </div>
           ))}
-          <Link className="nav-direct-link whitespace-nowrap" href="/#pricing">
+          <Link className="nav-direct-link whitespace-nowrap" href="/pricing#deployment-options">
             Pricing
           </Link>
           <Link className="nav-direct-link whitespace-nowrap" href="/docs">
@@ -604,31 +624,28 @@ export default function SiteNav() {
 
         <div className="nav-actions">
           <button
-            className="nav-command-trigger px-3 py-1.5 rounded-full border border-zinc-200 bg-white text-xs font-mono text-zinc-600 hover:border-zinc-300 shrink-0"
+            className="nav-command-trigger"
             type="button"
             onClick={() => setCommandOpen(true)}
             aria-haspopup="dialog"
             aria-label="Search / Quick Jump"
           >
             <Search size={14} aria-hidden="true" />
-            <kbd>⌘K</kbd>
           </button>
           <a
             className="nav-sign-in"
-            href="https://faultplane.vercel.app/login"
+            href="https://app.faultplane.io"
             target="_blank"
             rel="noopener noreferrer"
           >
             Sign in
           </a>
-          <a
+          <Link
             className="nav-primary-cta"
-            href="https://faultplane.vercel.app/signup"
-            target="_blank"
-            rel="noopener noreferrer"
+            href="/#quickstart"
           >
             Get Started Free <ArrowRight size={14} aria-hidden="true" />
-          </a>
+          </Link>
         </div>
 
         <button
@@ -681,7 +698,7 @@ export default function SiteNav() {
                 </div>
               </section>
             ))}
-            <Link href="/#pricing" onClick={closeMobileMenu}>
+            <Link href="/pricing#deployment-options" onClick={closeMobileMenu}>
               Pricing
             </Link>
             <Link href="/docs" onClick={closeMobileMenu}>
@@ -720,28 +737,26 @@ export default function SiteNav() {
               onClick={() => setCommandOpen(true)}
             >
               <Search size={16} aria-hidden="true" />
-              Search / Quick Jump <kbd>⌘K</kbd>
+              Search / Quick Jump
             </button>
           </div>
         </div>
         <div className="nav-mobile-actions">
           <a
-            href="https://faultplane.vercel.app/login"
+            href="https://app.faultplane.io"
             target="_blank"
             rel="noopener noreferrer"
             onClick={closeMobileMenu}
           >
             Sign in
           </a>
-          <a
+          <Link
             className="nav-mobile-primary"
-            href="https://faultplane.vercel.app/signup"
-            target="_blank"
-            rel="noopener noreferrer"
+            href="/#quickstart"
             onClick={closeMobileMenu}
           >
             Get Started Free <ArrowRight size={15} aria-hidden="true" />
-          </a>
+          </Link>
         </div>
       </div>
       </nav>
@@ -774,7 +789,7 @@ export default function SiteNav() {
               </button>
             </header>
             <div className="agent-context-command">
-              <code>curl -s https://faultplane-website.vercel.app/llms.txt</code>
+              <code>curl -s https://faultplane.io/llms.txt</code>
               <a href="/llms.txt" target="_blank" rel="noopener noreferrer">
                 Open text
               </a>

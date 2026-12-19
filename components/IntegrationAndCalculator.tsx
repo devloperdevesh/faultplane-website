@@ -144,7 +144,7 @@ export function IntegrationSwitcher() {
               Local daemon · 127.0.0.1:8080
             </span>
             <span className="integration-foot-note">
-              Management / telemetry routes · no chat-completions endpoint
+              OpenAI-compatible SSE proxy · http://localhost:9090/v1/chat/completions
             </span>
             <span className="integration-copy-status" aria-live="polite">
               {error || (copied ? "Copied to clipboard." : "")}

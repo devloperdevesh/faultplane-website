@@ -27,7 +27,7 @@ export default function Feedback() {
           description="Share a bug report, request a capability, or try the runtime against a real workload."
           visual="guides"
           primaryAction={{
-            href: "https://github.com/devloperdevesh/FaultPlane/issues",
+            href: "https://github.com/FaultPlane/FaultPlane/issues",
             label: "Share feedback",
           }}
           secondaryAction={{ href: "/quickstart", label: "Try the runtime" }}
@@ -36,7 +36,7 @@ export default function Feedback() {
         <section className="feedback-grid items-stretch scroll-mt-24">
           <a
             className="feedback-card h-full flex flex-col justify-between"
-            href="https://github.com/devloperdevesh/FaultPlane/issues"
+            href="https://github.com/FaultPlane/FaultPlane/issues"
             target="_blank"
             rel="noopener noreferrer"
           >
@@ -48,7 +48,7 @@ export default function Feedback() {
 
           <a
             className="feedback-card h-full flex flex-col justify-between"
-            href="https://github.com/devloperdevesh/FaultPlane/issues"
+            href="https://github.com/FaultPlane/FaultPlane/issues"
             target="_blank"
             rel="noopener noreferrer"
           >

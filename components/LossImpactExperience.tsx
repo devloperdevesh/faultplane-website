@@ -158,7 +158,7 @@ export function PricingRoadmap() {
         "Community Slack access",
       ],
       cta: "Start Sandbox",
-      href: "https://faultplane.vercel.app/signup",
+      href: "https://app.faultplane.io/signup",
       featured: false,
     },
     {
@@ -175,7 +175,7 @@ export function PricingRoadmap() {
         "Self-Serve Fleet Console + Priority Slack/Email Support",
       ],
       cta: "Deploy Shield™ Pro",
-      href: "https://faultplane.vercel.app/signup?plan=shield-pro",
+      href: "https://app.faultplane.io/signup?plan=shield-pro",
       featured: true,
     },
     {

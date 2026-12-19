@@ -7,7 +7,10 @@ import CopyCommand from "@/components/CopyCommand";
 import EditorialPageHero from "@/components/EditorialPageHero";
 
 export const metadata: Metadata = {
-  alternates: { canonical: "/commercial" },
+  title: "Pricing & Deployment Options",
+  description:
+    "Compare FaultPlane's open-source runtime, commercial protection, and deployment options.",
+  alternates: { canonical: "/pricing" },
 };
 
 const tiers = [
@@ -23,7 +26,7 @@ const tiers = [
       "Community Slack access",
     ],
     action: "Start Sandbox",
-    href: "https://faultplane.vercel.app/signup",
+    href: "https://app.faultplane.io/signup",
     featured: false,
   },
   {
@@ -39,7 +42,7 @@ const tiers = [
       "Self-Serve Fleet Console + Priority Slack/Email Support",
     ],
     action: "Deploy Shield™ Pro",
-    href: "https://faultplane.vercel.app/signup?plan=shield-pro",
+    href: "https://app.faultplane.io/signup?plan=shield-pro",
     featured: true,
   },
   {

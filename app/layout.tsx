@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import GlobalVisualEffects from "../components/GlobalVisualEffects";
 import "./globals.css";
 
-const siteUrl = "https://faultplane-website.vercel.app";
+const siteUrl = "https://faultplane.io";
 const siteDescription =
-  "FaultPlane pairs an Apache-2.0 Go session runtime with a commercial Rust eBPF/XDP protection layer, focusing on Linux socket health, checkpointing, and recovery coordination for AI workloads.";
+  "Open-source recovery layer for long-running AI agents. Preserves verified execution progress and resumes supported OpenAI-compatible workloads across worker failures with a 1-line base_url swap.";
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
@@ -19,20 +20,23 @@ const jetBrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://faultplane-website.vercel.app"),
+  metadataBase: new URL("https://faultplane.io"),
 
   title: {
-    default:
-      "FaultPlane — OS-Boundary Session Continuity for AI Agents",
+    default: "FaultPlane — Crash Recovery & Session Continuity for AI Agents",
     template: "%s | FaultPlane",
   },
 
-  description:
-    siteDescription,
+  description: siteDescription,
 
   applicationName: "FaultPlane",
 
   keywords: [
+    "AI agent crash recovery",
+    "LLM stream failover",
+    "OpenAI proxy failover",
+    "LangGraph recovery",
+    "self-hosted AI runtime",
     "infrastructure resilience",
     "AI infrastructure",
     "AI agent failover",
@@ -61,7 +65,7 @@ export const metadata: Metadata = {
   authors: [
     {
       name: "FaultPlane",
-      url: "https://github.com/devloperdevesh/FaultPlane",
+      url: "https://github.com/FaultPlane/FaultPlane",
     },
   ],
 
@@ -83,26 +87,24 @@ export const metadata: Metadata = {
     type: "website",
     url: "/",
     siteName: "FaultPlane",
-    title:
-      "FaultPlane — OS-Boundary Session Continuity for AI Agents",
+    title: "FaultPlane — Crash Recovery & Session Continuity for AI Agents",
     description: siteDescription,
     images: [
       {
-        url: "/icon.png",
-        width: 512,
-        height: 512,
+        url: "/opengraph-image",
+        width: 1200,
+        height: 630,
         type: "image/png",
-        alt: "FaultPlane",
+        alt: "FaultPlane — Keep AI Agents Running Through Server Failures.",
       },
     ],
   },
 
   twitter: {
     card: "summary_large_image",
-    title:
-      "FaultPlane — OS-Boundary Session Continuity for AI Agents",
+    title: "FaultPlane — Crash Recovery & Session Continuity for AI Agents",
     description: siteDescription,
-    images: ["/icon.png"],
+    images: ["/opengraph-image"],
   },
 
   robots: {
@@ -126,14 +128,16 @@ const structuredData = {
       "@id": `${siteUrl}/#organization`,
       name: "FaultPlane",
       url: siteUrl,
-      logo: `${siteUrl}/icon.png`,
+      logo: `${siteUrl}/logo/logo.png`,
       sameAs: [
-        "https://github.com/devloperdevesh/FaultPlane",
-        "https://www.linkedin.com/company/faultplane/",
+        "https://github.com/FaultPlane",
+        "https://www.linkedin.com/company/faultplane",
+        "https://x.com/FaultPlane",
       ],
     },
     {
       "@type": "WebSite",
+      "@id": `${siteUrl}/#website`,
       name: "FaultPlane",
       url: siteUrl,
       description: siteDescription,
@@ -143,18 +147,16 @@ const structuredData = {
       "@id": `${siteUrl}/#software`,
       name: "FaultPlane",
       applicationCategory: "DeveloperApplication",
-      operatingSystem: "Linux",
+      operatingSystem: "Linux, macOS, Windows",
+      softwareVersion: "0.1.0",
       description: siteDescription,
       url: siteUrl,
       publisher: { "@id": `${siteUrl}/#organization` },
       license: "https://www.apache.org/licenses/LICENSE-2.0",
       offers: {
         "@type": "Offer",
-        name: "FaultPlane Shield™ Pro",
-        price: "299",
+        price: "0",
         priceCurrency: "USD",
-        url: "https://faultplane.vercel.app/login",
-        category: "Commercial subscription",
       },
       additionalProperty: [
         {
@@ -168,7 +170,7 @@ const structuredData = {
           value: "Apache-2.0",
         },
       ],
-      codeRepository: "https://github.com/devloperdevesh/FaultPlane",
+      codeRepository: "https://github.com/FaultPlane/FaultPlane",
     },
   ],
 };
@@ -188,12 +190,13 @@ export default function RootLayout({
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify(structuredData),
+            __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
           }}
         />
       </head>
 
       <body className="w-full max-w-[100vw] overflow-x-hidden antialiased selection:bg-blue-100 selection:text-blue-900">
+        <GlobalVisualEffects />
         {children}
       </body>
     </html>

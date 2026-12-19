@@ -84,7 +84,7 @@ export default function QuickstartDock() {
       </button>
       <Link href="/quickstart">Quickstart</Link>
       <a
-        href="https://faultplane.vercel.app/signup"
+        href="https://app.faultplane.io/signup"
         target="_blank"
         rel="noopener noreferrer"
       >

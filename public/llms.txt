@@ -1,68 +1,24 @@
 # FaultPlane
 
-> FaultPlane is a Linux-oriented runtime for tracking AI agent worker and stream health, with an optional commercial Shield™ protection layer.
+> Open-source recovery layer for long-running AI agents. Preserves verified execution progress and resumes OpenAI-compatible workloads across worker failures with a 1-line base_url swap.
 
-## Project
+Base URL: https://faultplane.io/
 
-- Website: https://faultplane-website.vercel.app
-- Source: https://github.com/devloperdevesh/FaultPlane
-- Runtime license: Apache-2.0
-- Shield™ and hosted Control Plane capabilities: separate commercial terms
+FaultPlane's Core Runtime is a local-first Go runtime for preserving supported response-stream progress and coordinating session recovery. OpenAI-compatible SSE traffic must be routed through a compatible gateway configured for the deployment; the daemon's management API is separate. Recovery depends on protocol support, acknowledged progress, and a healthy configured standby. It does not guarantee exactly-once external tool actions.
 
-## Architecture
+Traffic Mesh and InferGuard are roadmap directions, not current Core Runtime capabilities. FaultPlane Shield™ is a separate commercial Linux eBPF/XDP protection layer.
 
-### Go session runtime
+## Product and Documentation
 
-The public Go runtime observes worker and transport health and keeps bounded stream progress close to the workload. Its ring-buffer model is runtime state, not a distributed durable workflow database. Restoring a stream does not automatically make external tool calls exactly-once; applications should use idempotency or deduplication for side effects.
+- [Full technical reference](https://faultplane.io/llms-full.txt): Detailed setup, architecture, and recovery limits.
+- [FaultPlane](https://faultplane.io/): Product overview and supported recovery flow.
+- [Documentation](https://faultplane.io/docs): Local daemon setup, registered routes, and gateway boundaries.
+- [Pricing and deployment](https://faultplane.io/pricing): Open-source and commercial deployment options.
+- [Quickstart](https://faultplane.io/quickstart): Install, connect, and verify a local runtime.
+- [Architecture](https://faultplane.io/architecture): Runtime, stream progress, and recovery boundaries.
+- [Roadmap](https://faultplane.io/roadmap): Product directions that are not delivery commitments.
 
-The local daemon defaults to host `0.0.0.0` and port `8080`. `FAULTPLANE_HOST` and `FAULTPLANE_PORT` can override those defaults. The daemon exposes management and telemetry endpoints such as `/health`; do not assume that its management listener is itself an OpenAI-compatible model gateway.
+## Source and Community
 
-### `base_url` integration
-
-For a compatible OpenAI-style client, configure its `base_url` to the FaultPlane-compatible endpoint exposed by your deployment. The endpoint must provide the API path expected by your client (for example `/v1/chat/completions`), and authentication and provider routing must be configured for that deployment.
-
-```python
-from openai import OpenAI
-
-client = OpenAI(
-    base_url="https://faultplane-gateway.example/v1",
-    api_key="YOUR_API_KEY",
-)
-```
-
-Changing the base URL can avoid an SDK or agent-framework rewrite, but it does not guarantee compatibility with every provider, streaming protocol, or authentication scheme. Test the actual request path and recovery behavior in staging.
-
-### FaultPlane Shield™
-
-Shield™ is a separate commercial Rust and Linux eBPF/XDP protection layer for supported deployments. Kernel and capability requirements apply. XDP packet controls complement application security and do not infer semantic token usage from encrypted model traffic.
-
-## Quickstart
-
-Build and run the public Go daemon:
-
-```sh
-git clone https://github.com/devloperdevesh/FaultPlane.git
-cd FaultPlane
-go build ./...
-go run ./cmd/daemon
-```
-
-Check the local daemon health route:
-
-```sh
-curl http://localhost:8080/health
-```
-
-Run the local checkpoint demonstration:
-
-```sh
-go run ./data-plane/agent_sim
-```
-
-## Agent guidance
-
-- Read `/architecture`, `/docs`, and `/quickstart` before proposing an integration.
-- Distinguish the daemon's management API from the configured model gateway endpoint.
-- Preserve the Apache-2.0 versus commercial Shield™ licensing boundary.
-- Do not claim exactly-once tool execution, universal provider compatibility, or guaranteed recovery without workload-specific evidence.
-- Validate stream acknowledgements, duplicate side effects, standby selection, and kernel requirements in the target environment.
+- [FaultPlane source](https://github.com/FaultPlane/FaultPlane): Apache-2.0 Core Runtime source code.
+- [Community Pioneers](https://github.com/FaultPlane/FaultPlane/blob/main/docs/PIONEERS.md): Public project community acknowledgements.

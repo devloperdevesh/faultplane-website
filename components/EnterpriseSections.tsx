@@ -67,7 +67,7 @@ export function EngineeringProof() {
               </p>
               <a
                 className="enterprise-proof-link mt-6 inline-flex items-center gap-2 rounded-full bg-[#1A73E8] px-6 py-2.5 text-sm font-semibold text-white shadow-[0_4px_14px_rgba(26,115,232,0.28)] transition-all hover:-translate-y-0.5 hover:bg-[#1557B0]"
-                href="https://github.com/devloperdevesh/FaultPlane"
+                href="https://github.com/FaultPlane/FaultPlane"
                 target="_blank"
                 rel="noopener noreferrer"
               >
@@ -83,7 +83,7 @@ export function EngineeringProof() {
                 <span>Application SDK code changed</span>
               </li>
               <li className="enterprise-proof-metric border-[#137333]/20 bg-[#137333]/[0.06]">
-                <strong className="text-[#137333]">9.4ms</strong>
+                <strong className="text-[#137333]">Local</strong>
                 <span>Standby worker socket handoff</span>
               </li>
               <li className="enterprise-proof-metric border-[#B45309]/20 bg-[#B45309]/[0.06]">
@@ -139,7 +139,7 @@ export function BottomConversionBanner() {
               START WITH THE OPEN-SOURCE RUNTIME
             </span>
             <h2 className="tracking-[-0.03em]" id="bottom-conversion-title">
-              Keep Your Agents Alive. Worry Less.
+              Start with the open-source runtime.
             </h2>
             <p>
               Start free with our Apache-2.0 Go runtime, or discuss FaultPlane
@@ -148,7 +148,7 @@ export function BottomConversionBanner() {
             <div className="bottom-conversion-actions">
               <a
                 className="bottom-conversion-primary transition-buttery"
-                href="https://faultplane.vercel.app/signup"
+                href="https://app.faultplane.io/signup"
                 target="_blank"
                 rel="noopener noreferrer"
               >
@@ -156,9 +156,9 @@ export function BottomConversionBanner() {
               </a>
               <a
                 className="bottom-conversion-secondary"
-                href="mailto:deveshchauhan00001@gmail.com?subject=FaultPlane%20Architecture%20Call"
+                href="/contact"
               >
-                Book Architecture Call
+                Schedule Architecture Call →
               </a>
               <Link className="bottom-conversion-docs" href="/quickstart">
                 Quickstart Docs <ArrowRight size={15} aria-hidden="true" />

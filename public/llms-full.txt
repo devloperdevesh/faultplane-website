@@ -1,0 +1,100 @@
+# FaultPlane — Technical Reference
+
+> Open-source recovery layer for long-running AI agents. Preserves verified execution progress and resumes supported OpenAI-compatible workloads across worker failures with a 1-line base_url swap.
+
+Base URL: https://faultplane.io/
+
+## Product Overview
+
+FaultPlane Core Runtime is an Apache-2.0 Go runtime for monitoring supported worker and transport health and preserving bounded response-stream progress close to the workload. When a supported worker fails, the runtime can coordinate recovery from acknowledged progress on a configured healthy standby.
+
+FaultPlane is local-first and can be self-hosted. In a self-hosted deployment, model traffic can remain in the customer's environment when the customer configures its runtime and gateway to route it there. Deployment, provider, gateway, and logging configuration determine the actual data path.
+
+The public daemon provides management and telemetry routes, including `GET http://localhost:8080/health`. It is not itself an OpenAI-compatible model gateway. OpenAI-compatible SSE traffic must be routed through a compatible gateway endpoint configured for the deployment. Do not describe the daemon management listener as a model proxy.
+
+## Core Runtime Capabilities
+
+- **Core Runtime:** Go daemon that observes supported worker and transport health and coordinates session recovery.
+- **Stream progress:** Bounded runtime state tracks acknowledged response-stream progress. It is not a distributed durable workflow database.
+- **OpenAI-compatible SSE proxy integration:** Compatible clients can use an OpenAI-style `base_url` that points to a configured gateway exposing the expected API path, such as `/v1/chat/completions`.
+- **Local-first self-hosting:** Run the runtime in the environment that owns the workload and configure network routes, credentials, provider access, and logging there.
+- **Recovery boundary:** A successful recovery depends on protocol support, acknowledged progress, available checkpoint state, and a healthy configured standby.
+- **External side effects:** FaultPlane does not guarantee exactly-once tool actions, payments, or database writes. Applications should use idempotency keys or deduplication for external side effects.
+
+## OpenAI-Compatible Client Setup
+
+Set the compatible client's `base_url` to the gateway endpoint configured for the deployment. The local homepage quickstart uses this example when a compatible gateway is available on port `9090`:
+
+```python
+from openai import OpenAI
+
+client = OpenAI(
+    base_url="http://localhost:9090/v1",
+    api_key="YOUR_API_KEY",
+)
+```
+
+The gateway must expose the request path expected by the client, such as `/v1/chat/completions`, and must be configured for authentication, provider routing, and streaming. Changing `base_url` avoids an SDK or agent-framework rewrite only when the client's request format and the configured gateway are compatible. Validate the actual request path and recovery behavior in a test deployment.
+
+## Install and Verify
+
+The website quickstart presents the install command:
+
+```sh
+curl -fsSL https://faultplane.io/install.sh | bash
+```
+
+The public Go daemon can also be built from source:
+
+```sh
+git clone https://github.com/FaultPlane/FaultPlane.git
+cd FaultPlane
+go build ./...
+go run ./cmd/daemon
+```
+
+Check the daemon management health route:
+
+```sh
+curl http://localhost:8080/health
+```
+
+From the repository root, run the local recovery simulator:
+
+```sh
+go run ./data-plane/agent_sim
+```
+
+The health endpoint verifies the local daemon. It does not by itself verify the configured model gateway, provider credentials, or standby recovery path.
+
+## FaultPlane Shield and Product Roadmap
+
+FaultPlane Shield™ is a separate commercial Rust and Linux eBPF/XDP protection layer for supported deployments. Kernel compatibility, host privileges, and deployment configuration apply. Shield is separate from the Apache-2.0 Core Runtime.
+
+FaultPlane Traffic Mesh and FaultPlane InferGuard™ are presented as roadmap directions. Roadmap descriptions are not shipped capability claims or delivery commitments. See the [roadmap](https://faultplane.io/roadmap) for current descriptions.
+
+## Engineering FAQ
+
+### What does FaultPlane save when a server fails?
+
+It preserves acknowledged response stream progress and active session state—so your AI agent resumes from where it stopped instead of restarting from zero.
+
+### Does recovery repeat payments or database writes?
+
+No. FaultPlane only resumes active response streams—external tool actions still rely on your application's idempotency keys so side effects never run twice.
+
+### Which AI tools and servers are supported?
+
+Works with any OpenAI-compatible client (OpenAI, Anthropic, LangGraph, Claude Code) across Linux, macOS, and Windows via a 1-line base_url swap.
+
+## Policies and Project Resources
+
+- [FaultPlane website](https://faultplane.io/): Overview of the recovery runtime.
+- [Documentation](https://faultplane.io/docs): Daemon setup and registered API routes.
+- [Quickstart](https://faultplane.io/quickstart): Install, connect, and verify steps.
+- [Pricing and deployment](https://faultplane.io/pricing): Deployment and commercial options.
+- [Architecture](https://faultplane.io/architecture): Runtime design and recovery boundaries.
+- [Privacy policy](https://faultplane.io/privacy): Website and service data handling.
+- [Terms](https://faultplane.io/terms): Terms governing software and services.
+- [Source repository](https://github.com/FaultPlane/FaultPlane): Public Core Runtime source.
+- [Community Pioneers](https://github.com/FaultPlane/FaultPlane/blob/main/docs/PIONEERS.md): Community acknowledgements in the source repository.

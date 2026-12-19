@@ -1,12 +1,13 @@
 ﻿import type { MetadataRoute } from "next";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = "https://faultplane-website.vercel.app";
+  const baseUrl = "https://faultplane.io";
 
   const pages = [
     "",
+    "/roadmap",
     "/architecture",
-    "/commercial",
+    "/pricing",
     "/failure-lab",
     "/quickstart",
     "/docs",
