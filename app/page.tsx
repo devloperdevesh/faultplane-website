@@ -814,10 +814,12 @@ export default function Home() {
               />
               Crash Recovery for Coding &amp; Research Agents
             </p>
-            <h1 className="fp-home-hero-title mx-auto max-w-[820px] bg-gradient-to-b from-slate-950 via-slate-900 to-slate-800 bg-clip-text text-4xl font-bold leading-[1.08] tracking-[-0.03em] text-transparent sm:text-5xl lg:text-[62px]">
-              Keep AI Agents Running
+            <h1 className="fp-home-hero-title mx-auto max-w-[820px] font-sans text-4xl font-bold leading-[1.08] tracking-[-0.03em] text-slate-950 sm:text-5xl lg:text-[62px]">
+              <span className="font-bold tracking-[-0.03em] text-slate-950">
+                Keep AI Agents Running
+              </span>
               <br className="hidden sm:block" />{" "}
-              <span className="italic font-serif font-normal tracking-tight bg-gradient-to-r from-[#1A73E8] to-[#2563EB] bg-clip-text text-transparent">
+              <span className="font-bold tracking-[-0.03em] not-italic font-sans bg-gradient-to-r from-[#1A73E8] via-[#2563EB] to-[#6366F1] bg-clip-text text-transparent">
                 Through Server Failures.
               </span>
             </h1>
@@ -1116,9 +1118,9 @@ response = client.chat.completions.create(
             >
               How FaultPlane Works
             </h2>
-            <div className="fp-how-it-works-grid">
+            <div className="fp-how-it-works-grid mx-auto grid max-w-6xl grid-cols-1 items-stretch gap-6 md:grid-cols-3">
               <SpotlightCard
-                className="fp-how-it-works-card group"
+                className="fp-how-it-works-card group h-full p-7"
                 href="#quickstart"
               >
                 <span className="fp-how-it-works-number">01</span>
@@ -1127,7 +1129,7 @@ response = client.chat.completions.create(
                 <p>Preserve execution checkpoints.</p>
               </SpotlightCard>
               <SpotlightCard
-                className="fp-how-it-works-card group"
+                className="fp-how-it-works-card group h-full p-7"
                 href="#quickstart"
               >
                 <span className="fp-how-it-works-number">02</span>
@@ -1136,7 +1138,7 @@ response = client.chat.completions.create(
                 <p>Identify worker failures.</p>
               </SpotlightCard>
               <SpotlightCard
-                className="fp-how-it-works-card group"
+                className="fp-how-it-works-card group h-full p-7"
                 href="#quickstart"
               >
                 <span className="fp-how-it-works-number">03</span>
@@ -1145,10 +1147,13 @@ response = client.chat.completions.create(
                 <p>Restore saved state on a healthy worker.</p>
               </SpotlightCard>
             </div>
-            <p className="fp-how-it-works-note">
-              External tool actions may require application-level retries and
-              idempotency.
-            </p>
+            <div className="mt-8 text-center">
+              <p className="fp-how-it-works-note inline-flex items-center gap-2 rounded-full border border-slate-200/80 bg-slate-100/90 px-4 py-1.5 text-xs text-slate-600">
+                <span aria-hidden="true">ⓘ</span>
+                External tool actions may require application-level retries and
+                idempotency.
+              </p>
+            </div>
           </div>
         </div>
       </section>

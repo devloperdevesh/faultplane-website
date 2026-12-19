@@ -25268,10 +25268,6 @@ main.legal-page.editorial-page {
   background-size: 100% 100%;
 }
 
-.fp-home-hero-title {
-  color: transparent !important;
-}
-
 .fp-home-hero-accent-blue {
   color: #2563eb;
 }
@@ -26562,8 +26558,10 @@ main.legal-page.editorial-page {
 
 .fp-how-it-works-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: 1fr;
+  align-items: stretch;
+  gap: 24px;
 }
 
 .fp-how-it-works-card {
@@ -26888,14 +26886,6 @@ main.legal-page.editorial-page {
   text-align: center;
 }
 
-.fp-how-it-works-note {
-  margin: 18px 0 0;
-  color: #64748b;
-  font-size: 12px;
-  line-height: 1.6;
-  text-align: center;
-}
-
 .fp-architecture-flow {
   display: flex;
   flex-wrap: wrap;
@@ -27061,11 +27051,6 @@ main.legal-page.editorial-page {
     font-size: 11px;
   }
 
-  .fp-how-it-works-card {
-    min-height: 0;
-    padding: 22px;
-  }
-
   .fp-security-list li {
     align-items: flex-start;
     flex-direction: column;
@@ -27098,10 +27083,6 @@ main.legal-page.editorial-page {
   opacity: .18;
   -webkit-mask-image: radial-gradient(ellipse at center, #000 0%, transparent 76%);
   mask-image: radial-gradient(ellipse at center, #000 0%, transparent 76%);
-}
-
-.fp-home-hero-title {
-  color: transparent !important;
 }
 
 .fp-home-hero-copy {
@@ -28116,9 +28097,12 @@ main.editorial-page :is(
 }
 
 .fp-how-it-works-grid {
-  --fp-pipeline-gap: clamp(20px, 3vw, 40px);
-  column-gap: var(--fp-pipeline-gap);
-  row-gap: 18px;
+  --fp-pipeline-gap: 24px;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: 1fr;
+  align-items: stretch;
+  column-gap: 24px;
+  row-gap: 24px;
 }
 
 .fp-how-it-works-card {
@@ -28162,6 +28146,10 @@ main article.fp-how-it-works-card.group:focus-within {
 }
 
 @media (min-width: 768px) {
+  .fp-how-it-works-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
   .fp-how-it-works-card:not(:last-child)::after {
     position: absolute;
     top: 49px;
@@ -28254,11 +28242,7 @@ main article.product-suite-card-dark:hover {
 @media (max-width: 767px) {
   .fp-how-it-works-grid {
     grid-template-columns: minmax(0, 1fr);
-    row-gap: 14px;
-  }
-
-  .fp-how-it-works-card {
-    padding: 22px;
+    row-gap: 24px;
   }
 }
 
@@ -28683,10 +28667,6 @@ main :is(
 .fp-why-how-section {
   border-color: rgba(226, 232, 240, .6);
   background: #f8fafc;
-}
-
-.fp-why-how-section .fp-how-it-works-note {
-  margin-top: 20px;
 }
 
 .fp-use-case-card {
